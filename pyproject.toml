@@ -13,4 +13,5 @@ dependencies = ["requests>=2.31", "trafilatura>=2,<3"]
 newsdragger = "newsdragger.cli:main"
 
 [tool.setuptools]
+package-dir = {"" = "scripts"}
 packages = ["newsdragger"]

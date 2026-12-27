@@ -137,10 +137,10 @@ Each invocation runs once. Schedule repeated invocations externally. Exact URL d
 | File | Responsibility |
 | --- | --- |
 | [scripts/run.py](scripts/run.py) | Launch the installed pipeline from the checkout |
-| [cli.py](newsdragger/cli.py) | Parse options, compute dates, coordinate downloads and report results |
-| [gdelt.py](newsdragger/gdelt.py) | Select archives, filter records and parse tone fields |
-| [articles.py](newsdragger/articles.py) | Fetch publisher HTML and extract article text |
-| [storage.py](newsdragger/storage.py) | Create run paths and write JSON Lines |
+| [cli.py](scripts/newsdragger/cli.py) | Parse options, compute dates, coordinate downloads and report results |
+| [gdelt.py](scripts/newsdragger/gdelt.py) | Select archives, filter records and parse tone fields |
+| [articles.py](scripts/newsdragger/articles.py) | Fetch publisher HTML and extract article text |
+| [storage.py](scripts/newsdragger/storage.py) | Create run paths and write JSON Lines |
 | [Offline tests](tests/test_pipeline.py) | Run with `python -m unittest discover -s tests` |
 | [Jonaitis prototypes](scripts/prototype-jonaitis/) | Original script and notebook preserved for reference |
 
