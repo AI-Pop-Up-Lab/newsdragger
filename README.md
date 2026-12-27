@@ -1,53 +1,107 @@
 # NewsDragger <img src="man/figures/logo.png" align="right" width="180" alt="NewsDragger logo, a robot pulling a trolley full of newspapers">
 
-NewsDragger is a package in development for collecting a day or a week of news and saving the full text of each article.
+NewsDragger collects a day or a week of news for language model personas. It finds article URLs in GDELT’s Global Knowledge Graph (GKG), downloads publisher pages and saves the extracted text alongside the original metadata.
 
-## Overview
+Part of the AI Pop-Up Lab project family with [SynthFrame](https://github.com/AI-Pop-Up-Lab/synthframe).
 
-NewsDragger will supply recent reporting to language model personas so they can draw on current events. It belongs to the same AI Pop-Up Lab project family as [SynthFrame](https://github.com/AI-Pop-Up-Lab/synthframe).
+<br clear="right">
 
 ## Quick start
 
-Use Python 3.10 or newer. From the repository root, install in a virtual environment and try five articles from yesterday (UTC).
+From the repository root, use Python 3.10 or later. These commands set up a virtual environment on Linux or macOS and try five articles from yesterday’s archives.
 
 ```bash
+# Create and activate an isolated Python environment.
 python -m venv .venv
 source .venv/bin/activate
+
+# Install the local checkout and its dependencies.
 python -m pip install -e .
+
+# Try up to five URLs from nos.nl and its subdomains.
 newsdragger --domain nos.nl --limit 5
 ```
 
-The same command is available through `python scripts/run.py`. For a week of coverage ending on 4 May 2025, including both 28 April and 4 May, run
+Look in **`data/output/`** for the articles. Each line in the JSON Lines file contains one article, with its body in `text`.
 
-```bash
-newsdragger --days 7 --end 2025-05-04 --country US --limit 20
+## Pipeline arguments
+
+**Supply at least one of `--domain` and `--country`.** When you supply both, each record must match both. The installed command `newsdragger` and `python scripts/run.py` accept the same arguments.
+
+| Argument | Accepted values | Default | Effect |
+| --- | --- | --- | --- |
+| `--domain` | Publisher hostname or suffix, e.g. `nos.nl`, `nl`, `.nl` | All publishers | Matches the source domain and its subdomains. Ignores case and leading dots. Omit the protocol and path. |
+| `--country` | One GDELT location code, e.g. `US` or `NL` | All locations | Looks for the uppercased code between `#` delimiters in GDELT’s location field. The publisher can be based anywhere. |
+| `--days` | Exactly `1` or `7` | `1` | Number of UTC calendar days, including the end date. |
+| `--end` | ISO calendar date, e.g. `2025-05-04` (`YYYY-MM-DD`) | Yesterday in UTC | Last day of the archive window. Article publication dates can differ. |
+| `--limit` | Integer ≥ 1 | Unlimited | Stops after this many unique article URL attempts. Failed attempts count. |
+| `--data-dir` | Writable directory path, relative or absolute | `data/` in the working directory | Creates `input/`, `processed/` and `output/` beneath this path. |
+| `-h`, `--help` | No value | Off | Prints usage and exits without downloading anything. |
+
+Country codes and domains are matched as strings. A typo can produce zero matches. **Start with a small limit** because an unrestricted run can request many publisher pages.
+
+### Example runs
+
+| Goal | Command |
+| --- | --- |
+| Try ten articles mentioning the US from yesterday | `newsdragger --country US --limit 10` |
+| Try twenty articles from .nl domains over the last seven complete UTC days | `newsdragger --domain nl --days 7 --limit 20` |
+| Collect US mentions on nos.nl from 28 April through 4 May 2025 | `newsdragger --domain nos.nl --country US --days 7 --end 2025-05-04` |
+| Save a single day’s collection under a custom directory | `newsdragger --domain nos.nl --end 2025-05-04 --data-dir ./archive` |
+
+## How a run works
+
+```mermaid
+flowchart TD
+    A["Select 1 or 7 UTC days"] --> B["List GKG archives in date order"]
+    B -.-> M[("Input · archive URLs")]
+    B --> C["Read archives and apply publisher and location filters"]
+    C --> D["Keep the first match for each URL"]
+    D -.-> P[("Processed · article metadata")]
+    D --> E["Download the publisher page and extract text"]
+    E -->|Text found| O[("Output · metadata and text")]
+    E -->|Request failed or no text| F[("Processed · error log")]
+    C -->|Download or ZIP failure| F
+    classDef step fill:#edf4ff,stroke:#38649b,color:#142e51
+    classDef file fill:#e6f6f1,stroke:#237966,color:#103e36
+    classDef error fill:#fff1df,stroke:#b76020,color:#713309
+    class A,B,C,D,E step
+    class M,P,O file
+    class F error
 ```
 
-- Dates refer to GDELT archive timestamps. The default window is yesterday. Use `--days 7` for the preceding seven complete UTC days.
-- Supply at least one filter. Use `--country US` for a location mention, `--domain nl` for Dutch domains, or both for their intersection. Domain matching includes subdomains.
-- The collector reads the GDELT master list and scans matching archives chronologically. It keeps the first record for each exact URL per run. The limit counts unique URLs attempted, including failures. Omitting it can trigger many downloads.
-- Trafilatura extracts the main text from publisher HTML. Some sites may block requests or return incomplete text. Review the results before use.
+*Figure 1. From GDELT archives to article text. Dotted arrows show files written along the way. Each unique matching URL counts toward the limit, whether extraction succeeds or fails. The collector continues after logged failures until it reaches the limit or runs out of archives.*
 
-## Run files
+## Files and exit codes
 
-Each run uses its date range and a UTC timestamp in its filenames. The input manifest lists all selected archive URLs, including any skipped after reaching the limit. The processed JSON Lines file records each attempted URL with its GDELT metadata. The output JSON Lines file adds `text` for successful extractions. Each line is a separate JSON object.
+The four files share a name built from the start date, end date and UTC run timestamp. Paths below are relative to `--data-dir`.
 
-Archive download and article extraction failures go to `data/processed/*.errors.jsonl`. A run with failures exits with status 1 and retains successful results. Runs are independent. There is no built-in schedule or deduplication across runs.
-
-## Repository layout
-
-| Directory | Contents |
+| Path | Contents |
 | --- | --- |
-| [newsdragger/](newsdragger/) | Discovery, article extraction, storage and command orchestration |
-| [scripts/run.py](scripts/run.py) | Command-line entry point |
-| [Original prototypes](scripts/prototype-jonaitis/) | Unmodified Python script and notebook |
-| [data/input/](data/input/) | GDELT archive URL manifests |
-| [data/processed/](data/processed/) | Candidate metadata and failure logs |
-| [data/output/](data/output/) | Daily or weekly article collections for downstream use |
+| `input/<run>.txt` | All selected archive URLs, including any left unread when the limit is reached |
+| `processed/<run>.jsonl` | One record per attempted URL with GDELT identifiers, date, source, URL, themes, locations, people, organizations, tone, image and quotations |
+| `output/<run>.jsonl` | Successful records with an additional `text` field extracted by Trafilatura |
+| `processed/<run>.errors.jsonl` | Failed archive or article URL and error message |
 
-Git ignores the contents of the three data directories so local downloads and generated collections stay out of version control.
+| Exit code | Meaning | What to check |
+| --- | --- | --- |
+| `0` | Completed without logged failures, possibly with zero matches | Check the output count and review text for incomplete pages. |
+| `1` | Collection failed or completed with errors | Check the terminal and error log. A master list failure or empty archive window can stop the run before files exist. |
+| `2` | Invalid arguments | Run `newsdragger --help`. |
 
-Run the offline tests with `python -m unittest discover -s tests`.
+Each invocation runs once. Schedule repeated invocations externally. Exact URL deduplication applies within each run only. Git ignores generated files under the default data directories.
+
+## Code guide
+
+| File | Responsibility |
+| --- | --- |
+| [scripts/run.py](scripts/run.py) | Launch the installed pipeline from the checkout |
+| [cli.py](newsdragger/cli.py) | Parse options, compute dates, coordinate downloads and report results |
+| [gdelt.py](newsdragger/gdelt.py) | Select archives, filter records and parse tone fields |
+| [articles.py](newsdragger/articles.py) | Fetch publisher HTML and extract article text |
+| [storage.py](newsdragger/storage.py) | Create run paths and write JSON Lines |
+| [Offline tests](tests/test_pipeline.py) | Run with `python -m unittest discover -s tests` |
+| [Jonaitis prototypes](scripts/prototype-jonaitis/) | Original script and notebook preserved for reference |
 
 ## License
 
