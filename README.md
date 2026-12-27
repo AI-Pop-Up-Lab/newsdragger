@@ -6,6 +6,47 @@ Part of the AI Pop-Up Lab project family with [SynthFrame](https://github.com/AI
 
 <br clear="right">
 
+## Where does the article sit in the graph?
+
+The [GDELT Global Knowledge Graph](https://gdeltproject.org/data.html) connects documents through the people, organizations, places and themes they mention. **Each web article has a record that points back to the publisher’s page.** The record describes the story. NewsDragger follows the URL to retrieve the article text.
+
+```mermaid
+flowchart LR
+    A["Article A · example.nl<br/>Berlin opens a rail link"]
+    B["Article B · example.org<br/>Berlin hosts a climate summit"]
+    A -->|mentions| P(["Berlin · Germany · GM"])
+    B -->|mentions| P
+    A -->|covers| T(["Rail transport"])
+    B -->|covers| U(["Climate policy"])
+    A -->|names| O(["Deutsche Bahn"])
+    classDef story fill:#edf4ff,stroke:#38649b,color:#142e51
+    classDef entity fill:#e6f6f1,stroke:#237966,color:#103e36
+    classDef shared fill:#fff1df,stroke:#b76020,color:#713309,stroke-width:2px
+    class A,B story
+    class T,U,O entity
+    class P shared
+```
+
+*Figure 1. Two fictional articles share a place. A search for `--country GM` selects both because Berlin is in Germany. Adding `--domain example.nl` selects only article A. The arrows represent mentions in the articles.*
+
+### From a publisher’s page to a GKG record
+
+| Stage | What happens |
+| --- | --- |
+| 1. Find the story | GDELT monitors news outlets worldwide. Its [web crawlers](https://blog.gdeltproject.org/how-gdelt-3-0s-crawler-architecture-uses-realtime-global-network-monitoring-to-learn-and-adapt-its-global-url-routing/) request article URLs from publishers. Coverage depends on which pages GDELT discovers and can access. |
+| 2. Describe the story | GDELT analyzes the page for names, places, themes and tone. It identifies geographic mentions such as Berlin and assigns a country code to each resolved location. |
+| 3. Publish the record | GDELT releases [GKG updates every 15 minutes](https://gdeltproject.org/data.html). The graph arrives as zipped tables. Each row describes a document, and shared field values connect stories as in Figure 1. |
+| 4. Retrieve the text | NewsDragger filters the rows, then requests each selected URL from the publisher. A page may have changed, moved or become inaccessible since GDELT analyzed it. |
+
+**Inside article A’s row** · Selected [GKG fields][source-fields], simplified for readability
+
+| GKG field | Illustrative value | How NewsDragger uses it |
+| --- | --- | --- |
+| `SourceCommonName` | `example.nl` | Matches `--domain` and supplies `source` |
+| `DocumentIdentifier` | `https://example.nl/berlin-rail` | Supplies the URL for deduplication and download |
+| `V2Locations` | `…#Berlin, Germany#GM#…` | Matches `--country GM` against the location code |
+| `V2Organizations` | Deutsche Bahn | Preserves organization mentions in `organizations` |
+
 ## Quick start
 
 From the repository root, use Python 3.10 or later. These commands set up a virtual environment on Linux or macOS and try five articles from yesterday’s archives.
@@ -30,15 +71,15 @@ Look in **`data/output/`** for the articles. Each line in the JSON Lines file co
 
 | Argument | Accepted values | Default | Effect |
 | --- | --- | --- | --- |
-| `--domain` | Publisher hostname or suffix, e.g. `nos.nl`, `nl`, `.nl` | All publishers | Matches the source domain and its subdomains. Ignores case and leading dots. Omit the protocol and path. |
-| `--country` | One GDELT location code, e.g. `US` or `NL` | All locations | Looks for the uppercased code between `#` delimiters in GDELT’s location field. The publisher can be based anywhere. |
+| `--domain` | Publisher hostname or suffix, e.g. `nos.nl`, `nl`, `.nl` | All publishers | Matches the [source domain][source-fields] and its subdomains. Ignores case and leading dots. Omit the protocol and path. |
+| `--country` | One [FIPS 10-4 country code][codes], e.g. `US`, `NL` or `GM` | All locations | Looks for the uppercased code between `#` delimiters in [GDELT’s location field][locations]. The publisher can be based anywhere. |
 | `--days` | Exactly `1` or `7` | `1` | Number of UTC calendar days, including the end date. |
 | `--end` | ISO calendar date, e.g. `2025-05-04` (`YYYY-MM-DD`) | Yesterday in UTC | Last day of the archive window. Article publication dates can differ. |
 | `--limit` | Integer ≥ 1 | Unlimited | Stops after this many unique article URL attempts. Failed attempts count. |
 | `--data-dir` | Writable directory path, relative or absolute | `data/` in the working directory | Creates `input/`, `processed/` and `output/` beneath this path. |
 | `-h`, `--help` | No value | Off | Prints usage and exits without downloading anything. |
 
-Country codes and domains are matched as strings. A typo can produce zero matches. **Start with a small limit** because an unrestricted run can request many publisher pages.
+Use the [GDELT country lookup][codes] for geography. For example, Germany uses `GM` in the GKG and `.de` in web addresses. The remaining options control NewsDragger locally. Country codes and domains are matched as strings. A typo can produce zero matches. **Start with a small limit** because an unrestricted run can request many publisher pages.
 
 ### Example runs
 
@@ -70,7 +111,7 @@ flowchart TD
     class F error
 ```
 
-*Figure 1. From GDELT archives to article text. Dotted arrows show files written along the way. Each unique matching URL counts toward the limit, whether extraction succeeds or fails. The collector continues after logged failures until it reaches the limit or runs out of archives.*
+*Figure 2. From GDELT archives to article text. Dotted arrows show files written along the way. Each unique matching URL counts toward the limit, whether extraction succeeds or fails. The collector continues after logged failures until it reaches the limit or runs out of archives.*
 
 ## Files and exit codes
 
@@ -106,3 +147,7 @@ Each invocation runs once. Schedule repeated invocations externally. Exact URL d
 ## License
 
 [MIT License](LICENSE)
+
+[codes]: https://gdeltproject.org/data/lookups/FIPS.country.txt
+[source-fields]: https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf#page=6
+[locations]: https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf#page=8
