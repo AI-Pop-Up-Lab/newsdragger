@@ -183,7 +183,143 @@ for line in (1, 2, 3, 4, 576, 577, 672):
 
 *Table 3. Seven of the [672 archive URLs](outputs/us_2026_08_26_to_09_01.txt) saved in Snippet 1. Each link points to a ZIP file. The pipeline has downloaded and opened zero archives so far.*
 
-**Stop for inspection.** The index covers the full week. We have yet to test
-whether the ZIP files open, how many records mention the US, or which
-publisher pages remain accessible. The next checkpoint will inspect one
-archive before expanding to the week.
+## 2. Open the first archive
+
+We now inspect the **August 26, 00:00 UTC** release. Starting with one ZIP
+lets us test the file format and the geography filter before scaling up.
+Run `python vignettes/inspect_us_2026.py` from the repository root or execute
+Snippets 4–6 in order in one Python session. The [script](inspect_us_2026.py)
+reuses the local ZIP on subsequent runs.
+
+*Snippet 4. Download the first ZIP, verify its integrity and count fields in each row.*
+
+```python
+"""Checkpoint 2. Run from the repository root with the installed package."""
+
+from collections import Counter
+from pathlib import Path
+from zipfile import ZipFile
+
+import requests
+
+# Read the published inventory to avoid querying the live index again.
+manifest = Path("vignettes/outputs/us_2026_08_26_to_09_01.txt")
+url = manifest.read_text(encoding="utf-8").splitlines()[0]
+archive = Path("data/input") / Path(url).name
+if not archive.exists():
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    archive.write_bytes(response.content)
+
+# Check the entire compressed member before counting tab-separated fields.
+with ZipFile(archive) as bundle:
+    if bundle.testzip() is not None:
+        raise ValueError("ZIP integrity check failed")
+    member, = bundle.infolist()
+    with bundle.open(member) as stream:
+        widths = Counter(line.count(b"\t") + 1 for line in stream)
+
+print("Member", member.filename)
+print("Bytes on disk", archive.stat().st_size)
+print("Bytes unpacked", member.file_size)
+print("Rows", sum(widths.values()))
+print("Fields per row and frequencies", dict(widths))
+```
+
+```text
+Member 20260826000000.gkg.csv
+Bytes on disk 5481301
+Bytes unpacked 16799923
+Rows 1271
+Fields per row and frequencies {27: 1271}
+```
+
+All 1,271 records have the 27 fields expected by the parser. Despite the
+`.csv` suffix, the file uses tabs. The 5.48 MB ZIP contains 16.80 MB of
+metadata. At this size per release, 672 ZIPs would total about 3.68 GB
+compressed. That estimate uses a single observation and excludes publisher pages.
+
+### Check the US location filter
+
+The package searches for `#US#` in the entire location field. As an independent
+check, we extract each location’s country code from its third component
+and compare the decisions row by row. One story can mention several countries.
+
+*Snippet 5. Compare the package filter with explicit country codes from the same ZIP.*
+
+```python
+# Replay the downloaded ZIP through the actual NewsDragger parser.
+# Only the HTTP request is replaced. Both passes read exactly the same bytes.
+from unittest.mock import Mock
+from newsdragger.gdelt import records
+
+cached = requests.Response()
+cached.status_code = 200
+cached._content = archive.read_bytes()
+session = Mock()
+session.get.return_value = cached
+rows = list(records(session, url))
+us = list(records(session, url, country="US"))
+
+# Each location is a hash-delimited record. Count each country at most once
+# per document, even when several cities in that country appear together.
+def countries(item):
+    parts = (place.split("#") for place in item["locations"].split(";"))
+    return {p[2] for p in parts if len(p) > 2 and p[2]}
+
+mentions = Counter(code for item in rows for code in countries(item))
+print("Usable records", len(rows))
+print("With a country", sum(bool(countries(item)) for item in rows))
+print("Top five country codes", mentions.most_common(5))
+print("US filter matches", len(us))
+print("US matches with another country", sum(len(countries(r)) > 1 for r in us))
+print("US matches from distinct sources", len({r["source"] for r in us}))
+print("Distinct US article URLs", len({r["url"] for r in us}))
+print("Filter disagreements", sum(("US" in countries(r)) != ("#US#" in r["locations"]) for r in rows))
+```
+
+```text
+Usable records 1271
+With a country 919
+Top five country codes [('US', 659), ('UK', 111), ('CA', 92), ('AS', 85), ('IN', 47)]
+US filter matches 659
+US matches with another country 225
+US matches from distinct sources 204
+Distinct US article URLs 659
+Filter disagreements 0
+```
+
+The two methods agree on every row in this archive. **659 of 1,271 records
+(51.8%)** mention a US location. Of those, 225 also mention another country.
+These figures describe one release. They cannot establish how many distinct
+stories will remain after deduplicating the full week.
+
+### Inspect the matching URLs
+
+*Snippet 6. Print the first five matching records in their original order.*
+
+```python
+# Display a small sample in archive order. Never request the article URLs.
+print("| GKG record ID | Source | Countries | Article URL |")
+print("| --- | --- | --- | --- |")
+for item in us[:5]:
+    codes = ", ".join(sorted(countries(item)))
+    print(f'| {item["id"]} | {item["source"]} | {codes} | <{item["url"]}> |')
+```
+
+| GKG record ID | Source | Countries | Article URL |
+| --- | --- | --- | --- |
+| 20260826000000-1 | fox9.com | US | <https://www.fox9.com/news/man-dressed-spider-man-costume-jake-lang-protest-charged-assault> |
+| 20260826000000-2 | larepublica.net | CS, EC, QA, UK, US | <https://www.larepublica.net/autor/robert-garita> |
+| 20260826000000-3 | fool.com | US | <https://www.fool.com/earnings/call-transcripts/2026/08/25/toll-brothers-tol-q3-2026-earnings-call-transcript/?source=iedfolrf0000001> |
+| 20260826000000-4 | wkyufm.org | US | <https://www.wkyufm.org/news/2026-08-25/instagram-head-adam-mosseri-testifies-in-defense-of-meta-in-child-safety-trial> |
+| 20260826000000-5 | westword.com | US | <https://www.westword.com/food-drink/denver-po-boy-popup-the-source-40926990/> |
+
+*Table 4. Five US matches from the first archive. The codes describe places mentioned in each document. The source identifies the publisher.*
+
+**Stop for inspection.** The second URL contains `/autor/` and may point to
+an author profile. The third appears to be an earnings call transcript.
+These are candidate URLs. We have opened one of 672 archives and requested
+zero publisher pages. The next decision is whether to keep all document
+types or restrict the collection to news articles.
