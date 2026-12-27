@@ -27,10 +27,113 @@ After [installing the package](../README.md#quick-start), run the
 [Python vignette](vignette_us_2026.py) from the repository root.
 It calls the same archive reader as the CLI and stops before the first ZIP download.
 
-*Snippet 1. Retrieve the index, save the selected URLs and compare their timestamps with the expected schedule.*
+Run `python vignettes/vignette_us_2026.py` or use the following Python code.
+The [archive reader](../scripts/newsdragger/gdelt.py) streams the master list
+and selects standard GKG filenames within the inclusive date window.
 
-```bash
-python vignettes/vignette_us_2026.py
+*Snippet 1. Complete source used to save and audit the manifest.*
+
+```python
+"""US news, 26 August to 1 September 2026. Run from the repository root."""
+
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+from newsdragger.gdelt import archives
+
+START = date(2026, 8, 26)
+END = date(2026, 9, 1)
+MANIFEST = Path("data/input/us_2026_08_26_to_09_01.txt")
+
+
+def inventory():
+    """Use the package's live index reader without fetching the archives."""
+    with requests.Session() as session:
+        session.headers["User-Agent"] = "NewsDragger/0.1"
+        # Mirror collect() so the inspected order matches the normal CLI run.
+        urls = sorted(set(archives(session, START, END)))
+    if not urls:
+        raise RuntimeError("No matching archives. Check the index and dates.")
+
+    # Keep the inspected input stable if GDELT revises its historical index.
+    content = "\n".join(urls) + "\n"
+    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    if MANIFEST.exists():
+        if MANIFEST.read_text(encoding="utf-8") != content:
+            raise RuntimeError("Index changed. Review the existing manifest before replacing it.")
+    else:
+        MANIFEST.write_text(content, encoding="utf-8")
+
+
+def audit():
+    """Check individual timestamps because a daily total can hide a gap."""
+    urls = MANIFEST.read_text(encoding="utf-8").splitlines()
+    stamps = [Path(url).name.removesuffix(".gkg.csv.zip") for url in urls]
+    counts = Counter(stamp[:8] for stamp in stamps)
+    expected = set()
+    for offset in range((END - START).days + 1):
+        day = START + timedelta(days=offset)
+        prefix = day.strftime("%Y%m%d")
+        print(day, counts[prefix], "of 96")
+        for hour in range(24):
+            for minute in (0, 15, 30, 45):
+                expected.add(f"{prefix}{hour:02}{minute:02}00")
+
+    print("First", urls[0], "\nLast", urls[-1])
+    print("Listed", len(urls), "Expected", len(expected))
+    print("Missing", sorted(expected - set(stamps)))
+    print("Unexpected", sorted(set(stamps) - expected))
+    print("Duplicates", len(stamps) - len(set(stamps)))
+    print("Chronological", stamps == sorted(stamps))
+
+
+if __name__ == "__main__":
+    # Stop after the first checkpoint. No GKG ZIP or publisher requests.
+    print("Index check (UTC)", datetime.now(timezone.utc).isoformat())
+    inventory()
+    audit()
+```
+
+**Console output from the original run**
+
+```text
+Index check (UTC) 2026-12-27T12:29:55.912191+00:00
+2026-08-26 96 of 96
+2026-08-27 96 of 96
+2026-08-28 96 of 96
+2026-08-29 96 of 96
+2026-08-30 96 of 96
+2026-08-31 96 of 96
+2026-09-01 96 of 96
+First https://data.gdeltproject.org/gdeltv2/20260826000000.gkg.csv.zip
+Last https://data.gdeltproject.org/gdeltv2/20260901234500.gkg.csv.zip
+Listed 672 Expected 672
+Missing []
+Unexpected []
+Duplicates 0
+Chronological True
+```
+
+*Snippet 2. Use the same Python session to turn the saved URLs into a daily coverage table.*
+
+```python
+urls = MANIFEST.read_text(encoding="utf-8").splitlines()
+stamps = [Path(url).name[:14] for url in urls]
+print("| UTC date | First manifest line | Last manifest line | Listed | Missing |")
+print("| --- | ---: | ---: | ---: | ---: |")
+missing = 0
+for offset in range((END - START).days + 1):
+    day = START + timedelta(days=offset)
+    lines = [i for i, t in enumerate(stamps, 1) if t.startswith(day.strftime("%Y%m%d"))]
+    slots = {f"{day:%Y%m%d}{h:02}{m:02}00" for h in range(24) for m in range(0, 60, 15)}
+    gaps = len(slots.difference(stamps))
+    missing += gaps
+    first, last = (lines[0], lines[-1]) if lines else ("—", "—")
+    print(f"| {day:%b} {day.day} | {first} | {last} | {len(lines)} | {gaps} |")
+print(f"| **Week** | **1** | **{len(urls)}** | **{len(urls)}** | **{missing}** |")
 ```
 
 | UTC date | First manifest line | Last manifest line | Listed | Missing |
@@ -51,7 +154,7 @@ python vignettes/vignette_us_2026.py
 Each line in the manifest points to a global archive. Its filename begins
 with a UTC timestamp in `YYYYMMDDhhmmss` format.
 
-*Snippet 2. Display the first hour, the month boundary and the last quarter hour.*
+*Snippet 3. Display the first hour, the month boundary and the last quarter hour.*
 
 ```python
 from datetime import datetime
