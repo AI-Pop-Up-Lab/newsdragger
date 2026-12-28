@@ -41,7 +41,6 @@ cached._content = archive.read_bytes()
 session = Mock()
 session.get.return_value = cached
 rows = list(records(session, url))
-us = list(records(session, url, country="US"))
 
 # Each location is a hash-delimited record. Count each country at most once
 # per document, even when several cities in that country appear together.
@@ -49,6 +48,31 @@ def countries(item):
     parts = (place.split("#") for place in item["locations"].split(";"))
     return {p[2] for p in parts if len(p) > 2 and p[2]}
 
+print("| Row | Source | Country codes | Passes US filter? | URL |")
+print("| ---: | --- | --- | --- | --- |")
+for number, item in enumerate(rows[:12], start=1):
+    codes = ", ".join(sorted(countries(item))) or "—"
+    passes = "Yes" if "#US#" in item["locations"] else "No"
+    print(f'| {number} | {item["source"]} | {codes} | {passes} | <{item["url"]}> |')
+
+# Count each record once, regardless of how many places it mentions.
+groups = Counter()
+for item in rows:
+    codes = countries(item)
+    if "US" in codes:
+        group = "US only" if len(codes) == 1 else "US and other countries"
+    else:
+        group = "Other countries only" if codes else "No identified country"
+    groups[group] += 1
+
+print()
+print("| Countries mentioned | Records |")
+print("| --- | ---: |")
+for group, count in groups.items():
+    print(f"| {group} | {count:,} |")
+print(f"| Total | {groups.total():,} |")
+
+us = list(records(session, url, country="US"))
 mentions = Counter(code for item in rows for code in countries(item))
 print("Usable records", len(rows))
 print("With a country", sum(bool(countries(item)) for item in rows))

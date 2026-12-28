@@ -69,6 +69,8 @@ Look in **`data/output/`** for the articles. Each line in the JSON Lines file co
 
 [US news, August 26–September 1, 2026](vignettes/vignette_us_2026.md) · [Runnable Python source](vignettes/vignette_us_2026.py)
 
+[Inspect the first 12 records before filtering](vignettes/vignette_us_2026.md#inspect-the-unfiltered-records) and see why 659 of the first archive’s 1,271 records pass the US location filter.
+
 ## Pipeline arguments
 
 **Supply at least one of `--domain` and `--country`.** When you supply both, each record must match both. The installed command `newsdragger` and `python scripts/run.py` accept the same arguments.

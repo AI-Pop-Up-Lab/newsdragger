@@ -188,7 +188,7 @@ for line in (1, 2, 3, 4, 576, 577, 672):
 We now inspect the **August 26, 00:00 UTC** release. Starting with one ZIP
 lets us test the file format and the geography filter before scaling up.
 Run `python vignettes/inspect_us_2026.py` from the repository root or execute
-Snippets 4–6 in order in one Python session. The [script](inspect_us_2026.py)
+Snippets 4–7 in order in one Python session. The [script](inspect_us_2026.py)
 reuses the local ZIP on subsequent runs.
 
 *Snippet 4. Download the first ZIP, verify its integrity and count fields in each row.*
@@ -240,13 +240,13 @@ All 1,271 records have the 27 fields expected by the parser. Despite the
 metadata. At this size per release, 672 ZIPs would total about 3.68 GB
 compressed. That estimate uses a single observation and excludes publisher pages.
 
-### Check the US location filter
+### Inspect the unfiltered records
 
-The package searches for `#US#` in the entire location field. As an independent
-check, we extract each location’s country code from its third component
-and compare the decisions row by row. One story can mention several countries.
+Which records would the US filter keep? We read the first 12 in archive order
+and mark each one using the same `#US#` test as the package. We then group
+all 1,271 records by the countries GDELT identified in `V2Locations`.
 
-*Snippet 5. Compare the package filter with explicit country codes from the same ZIP.*
+*Snippet 5. Preview the first 12 records and count each record in the archive once.*
 
 ```python
 # Replay the downloaded ZIP through the actual NewsDragger parser.
@@ -260,7 +260,6 @@ cached._content = archive.read_bytes()
 session = Mock()
 session.get.return_value = cached
 rows = list(records(session, url))
-us = list(records(session, url, country="US"))
 
 # Each location is a hash-delimited record. Count each country at most once
 # per document, even when several cities in that country appear together.
@@ -268,6 +267,73 @@ def countries(item):
     parts = (place.split("#") for place in item["locations"].split(";"))
     return {p[2] for p in parts if len(p) > 2 and p[2]}
 
+print("| Row | Source | Country codes | Passes US filter? | URL |")
+print("| ---: | --- | --- | --- | --- |")
+for number, item in enumerate(rows[:12], start=1):
+    codes = ", ".join(sorted(countries(item))) or "—"
+    passes = "Yes" if "#US#" in item["locations"] else "No"
+    print(f'| {number} | {item["source"]} | {codes} | {passes} | <{item["url"]}> |')
+
+# Count each record once, regardless of how many places it mentions.
+groups = Counter()
+for item in rows:
+    codes = countries(item)
+    if "US" in codes:
+        group = "US only" if len(codes) == 1 else "US and other countries"
+    else:
+        group = "Other countries only" if codes else "No identified country"
+    groups[group] += 1
+
+print()
+print("| Countries mentioned | Records |")
+print("| --- | ---: |")
+for group, count in groups.items():
+    print(f"| {group} | {count:,} |")
+print(f"| Total | {groups.total():,} |")
+```
+
+| Row | Source | Country codes | Passes US filter? | URL |
+| ---: | --- | --- | --- | --- |
+| 1 | fwi.co.uk | — | No | <https://www.fwi.co.uk/machinery/grassland-maize/grassland-equipment-mowers/pottinger-brings-greater-output-to-trailed-mower-range> |
+| 2 | fox9.com | US | Yes | <https://www.fox9.com/news/man-dressed-spider-man-costume-jake-lang-protest-charged-assault> |
+| 3 | larepublica.net | CS, EC, QA, UK, US | Yes | <https://www.larepublica.net/autor/robert-garita> |
+| 4 | fool.com | US | Yes | <https://www.fool.com/earnings/call-transcripts/2026/08/25/toll-brothers-tol-q3-2026-earnings-call-transcript/?source=iedfolrf0000001> |
+| 5 | wkyufm.org | US | Yes | <https://www.wkyufm.org/news/2026-08-25/instagram-head-adam-mosseri-testifies-in-defense-of-meta-in-child-safety-trial> |
+| 6 | westword.com | US | Yes | <https://www.westword.com/food-drink/denver-po-boy-popup-the-source-40926990/> |
+| 7 | gazette-news.co.uk | NZ, UK | No | <https://www.gazette-news.co.uk/news/national/26495477.reform-uk-pledges-scrap-gdpr-light-touch-laws/> |
+| 8 | keranews.org | US | Yes | <https://www.keranews.org/texas-news/2026-08-25/texas-drag-lawsuit-unconstitutional-law-sb12> |
+| 9 | townsvillebulletin.com.au | — | No | <https://www.townsvillebulletin.com.au/news/national/brisbane-man-arrested-after-viral-cctv-footage-of-foreigners-in-sex-act/news-story/6cf44e9ba92f3c35bd951981581d754d&memtype=anonymous&mode=premium&nk=53b602a66b613f6e7e7241463cfced02-1787701601> |
+| 10 | thenorthlines.com | IN | No | <https://thenorthlines.com/prez-murmu-lg-sinha-cm-omar-extend-milad-greetings/> |
+| 11 | prima.co.uk | — | No | <https://www.prima.co.uk/leisure/celebrity/a73461248/gaby-roslin-the-joy-of-pets/> |
+| 12 | fox2detroit.com | — | No | <https://www.fox2detroit.com/news/fox-2-traffic-reporter-kevin-sanderson-dies> |
+
+*Table 4. First 12 records before filtering. A dash means GDELT supplied no country code.*
+
+Row 3 passes because its five codes include `US`. Its URL suggests an author
+profile. Row 12 from fox2detroit.com fails because GDELT supplied no country
+code. These decisions tell us which places GDELT detected. They establish
+neither the publisher’s country nor the type of page. We have fetched no publisher pages.
+
+| Countries mentioned | Records |
+| --- | ---: |
+| No identified country | 352 |
+| US only | 434 |
+| US and other countries | 225 |
+| Other countries only | 260 |
+| Total | 1,271 |
+
+*Table 5. Country mentions across the first archive, released August 26 at 00:00 UTC.*
+
+### Check the US location filter
+
+The package searches for `#US#` in the entire location field. As an independent
+check, we extract each location’s country code from its third component
+and compare the decisions row by row. One story can mention several countries.
+
+*Snippet 6. Compare the package filter with explicit country codes from the same ZIP.*
+
+```python
+us = list(records(session, url, country="US"))
 mentions = Counter(code for item in rows for code in countries(item))
 print("Usable records", len(rows))
 print("With a country", sum(bool(countries(item)) for item in rows))
@@ -297,7 +363,7 @@ stories will remain after deduplicating the full week.
 
 ### Inspect the matching URLs
 
-*Snippet 6. Print the first five matching records in their original order.*
+*Snippet 7. Print the first five matching records in their original order.*
 
 ```python
 # Display a small sample in archive order. Never request the article URLs.
@@ -316,7 +382,7 @@ for item in us[:5]:
 | 20260826000000-4 | wkyufm.org | US | <https://www.wkyufm.org/news/2026-08-25/instagram-head-adam-mosseri-testifies-in-defense-of-meta-in-child-safety-trial> |
 | 20260826000000-5 | westword.com | US | <https://www.westword.com/food-drink/denver-po-boy-popup-the-source-40926990/> |
 
-*Table 4. Five US matches from the first archive. The codes describe places mentioned in each document. The source identifies the publisher.*
+*Table 6. Five US matches from the first archive. The codes describe places mentioned in each document. The source identifies the publisher.*
 
 **Stop for inspection.** The second URL contains `/autor/` and may point to
 an author profile. The third appears to be an earnings call transcript.
