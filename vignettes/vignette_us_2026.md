@@ -13,8 +13,11 @@ could make a quiet period in our collection look like a lull in reporting.
 | Feed | Standard GKG files selected by [NewsDragger](../scripts/newsdragger/gdelt.py). The separate translation feed is excluded. |
 | Geography | At the record stage, look for `#US#` in `V2Locations` using [GDELT’s location codes](https://gdeltproject.org/data/lookups/FIPS.country.txt). |
 | Publishers | Any domain. A Dutch report mentioning Chicago can qualify. A US publisher alone does not qualify a story. |
+| Planned text extraction | Use Trafilatura on publisher HTML with reader comments excluded. |
 
 *Table 1. Selection rules for the case study. The first checkpoint uses only the window and feed.*
+
+We selected Trafilatura to preserve the article body while excluding unrelated page content across a diverse set of publishers. Precision is the proportion of extracted text that belongs to the article. Recall is the proportion of the article’s text that the extractor recovers. In a news-specific evaluation, [Dallabetta et al. (2024)](https://alanakbik.github.io/research/fundus) reported mean recall of 96.85% and a mean F1 score of 93.62% for Trafilatura 1.12.0. In a separate [benchmark of 990 web documents maintained by the Trafilatura project](https://trafilatura.readthedocs.io/en/latest/evaluation.html), Trafilatura 2.3.0 in standard mode achieved higher recall than Newspaper4k 0.9.6 (94.6% versus 73.9%) and higher precision (90.6% versus 87.8%). High recall is particularly important for this corpus because omitted passages may contain qualifications or opposing views. These estimates apply to the benchmark datasets, and extraction quality on the NewsDragger corpus remains unmeasured.
 
 ## 1. Check the archive inventory
 
@@ -984,8 +987,117 @@ show_fields(rows[:12])
 show_fields(us[:5])
 ```
 
-**Stop for inspection.** The second URL contains `/autor/` and may point to
-an author profile. The third appears to be an earnings call transcript.
-These are candidate URLs. We have opened one of 672 archives and requested
-zero publisher pages. The next decision is whether to keep all document
-types or restrict the collection to news articles.
+## 3. Test extraction on the first 12 US matches
+
+We keep every document type for this trial so we can inspect what the location
+filter admits. We take the first 12 matches in archive order, including failed
+requests without replacement. This small, ordered sample cannot estimate
+weekly coverage or extraction accuracy.
+
+*Snippet 9. Run [extract_us_2026.py](extract_us_2026.py) from the repository root after checkpoint 2. This run used Trafilatura 2.4.0. The script contacts publishers and creates a local file once. Choose a new output filename to repeat the trial.*
+
+```python
+import json
+from itertools import islice
+from pathlib import Path
+from unittest.mock import Mock
+
+import requests
+from trafilatura import bare_extraction
+from newsdragger.gdelt import records
+
+# Replay only the first cached archive. Select before attempting downloads.
+manifest = Path("vignettes/outputs/us_2026_08_26_to_09_01.txt")
+archive_url = manifest.read_text().splitlines()[0]
+archive = Path("data/input") / Path(archive_url).name
+cached = Mock()
+cached.get.return_value.content = archive.read_bytes()
+sample = list(islice(records(cached, archive_url, country="US"), 12))
+
+# Keep failed attempts in the denominator and full text in local storage.
+output = Path("data/output/us_20260826_first12.jsonl")
+print("| Match | Publisher | HTTP | Words | Result |")
+print("| ---: | --- | ---: | ---: | --- |")
+with output.open("x", encoding="utf-8") as file:
+    for n, item in enumerate(sample, 1):
+        row = {key: item[key] for key in ("id", "source", "url")}
+        row.update(status=None, words=0, result="No text")
+        try:
+            page = requests.get(item["url"], timeout=30)
+            row.update(status=page.status_code, final_url=page.url)
+            page.raise_for_status()
+            doc = bare_extraction(page.content, url=page.url,
+                                  include_comments=False, with_metadata=True)
+            if doc and doc.text:
+                row.update(title=doc.title, author=doc.author, date=doc.date,
+                           text=doc.text, words=len(doc.text.split()), result="Text")
+        except requests.RequestException as error:
+            row.update(result=type(error).__name__, error=str(error))
+        print(json.dumps(row, ensure_ascii=False), file=file, flush=True)
+        print(f'| {n} | [{item["source"]}]({item["url"]}) | '
+              f'{row["status"] or "—"} | {row["words"]} | {row["result"]} |')
+```
+
+| Match | Publisher | HTTP | Words | Result |
+| ---: | --- | ---: | ---: | --- |
+| 1 | [fox9.com](https://www.fox9.com/news/man-dressed-spider-man-costume-jake-lang-protest-charged-assault) | 200 | 409 | Text |
+| 2 | [larepublica.net](https://www.larepublica.net/autor/robert-garita) | 200 | 175 | Text |
+| 3 | [fool.com](https://www.fool.com/earnings/call-transcripts/2026/08/25/toll-brothers-tol-q3-2026-earnings-call-transcript/?source=iedfolrf0000001) | 200 | 8258 | Text |
+| 4 | [wkyufm.org](https://www.wkyufm.org/news/2026-08-25/instagram-head-adam-mosseri-testifies-in-defense-of-meta-in-child-safety-trial) | 200 | 977 | Text |
+| 5 | [westword.com](https://www.westword.com/food-drink/denver-po-boy-popup-the-source-40926990/) | 200 | 45 | Text |
+| 6 | [keranews.org](https://www.keranews.org/texas-news/2026-08-25/texas-drag-lawsuit-unconstitutional-law-sb12) | 403 | 0 | HTTPError |
+| 7 | [citizensvoice.com](https://www.citizensvoice.com/2026/08/25/surrogate-medical-dispute/) | 200 | 826 | Text |
+| 8 | [fox2detroit.com](https://www.fox2detroit.com/news/birmingham-parents-upset-over-state-phone-ban-students-school) | 200 | 352 | Text |
+| 9 | [fox34.com](https://www.fox34.com/2026/08/25/story-behind-dolly-partons-imagination-library-impact-it-has-made/) | 200 | 505 | Text |
+| 10 | [wnmufm.org](https://www.wnmufm.org/accidents/2026-08-25/portion-of-line-5-in-iron-county-wi-leaks-after-being-struck-by-semi) | 200 | 159 | Text |
+| 11 | [kcci.com](https://www.kcci.com/article/iowa-measles-outbreak-affects-business-ottumwa-pizza-ranch-possible-exposure-site/73525027) | 451 | 0 | HTTPError |
+| 12 | [wwaytv3.com](https://www.wwaytv3.com/father-of-navy-sailor-aboard-uss-lincoln-released-from-immigration-custody/) | 200 | 356 | Text |
+
+*Table 7. Publisher requests on December 28, 2026. Each link points to the original GKG URL. HTTP is the final response status. Words count whitespace-separated tokens. “Text” means the extractor returned a nonempty string.*
+
+Ten pages returned HTTP 200 and yielded text. KERA returned 403 (Forbidden)
+and KCCI returned 451 (Unavailable for Legal Reasons). We could not assess
+extraction on those two pages.
+
+### Inspect the returned text
+
+| Match | Extracted title | Author | Date | Words |
+| ---: | --- | --- | --- | ---: |
+| 1 | Man dressed in Spider-Man costume at Jake Lang protest charged with assault | Jeff Wald | 2026-08-25 | 409 |
+| 2 | Robert Garita | Robert Garita | 2026-12-14 | 175 |
+| 3 | Toll Brothers (TOL) Q3 2026 Earnings Call Transcript | Motley Fool Transcribing | 2026-08-25 | 8258 |
+| 4 | Instagram head Adam Mosseri testifies in defense of Meta in child safety trial | John Ruwitch | 2026-08-25 | 977 |
+| 5 | New RiNo pop-up promises great po’ boys at reasonable prices | Antony Bruno | 2026-08-25 | 45 |
+| 7 | California couple and their surrogate testify in Texas court as dispute over newborn escalates | Associated Press | 2026-08-25 | 826 |
+| 8 | Birmingham parents upset over state phone ban for students in school | Jamie Sherrod | 2026-08-25 | 352 |
+| 9 | The story behind Dolly Parton’s Imagination Library and the impact it has made | Emily Van de Riet | 2026-08-25 | 505 |
+| 10 | Portion of Line 5 in Iron County, WI leaks after being struck by semi | Nicole Walton | 2026-08-25 | 159 |
+| 12 | Father of Navy sailor aboard USS Lincoln released from immigration custody | Associated Press | 2026-08-25 | 356 |
+
+*Table 8. Metadata for the ten nonempty results. Titles, authors and dates are extractor outputs. The GKG timestamp records when the archive was produced.*
+
+Match 2 opens with Robert Garita’s biography and carries a December date,
+months after the August archive. Match 3 is an earnings call transcript.
+Match 4 begins with a newsletter invitation, an example of unwanted text
+that survived extraction. Match 5 yielded only 45 words and warrants a
+completeness check. A short result alone cannot establish that text is missing.
+
+*Snippet 10. Inspect any match locally without contacting the publisher again.*
+
+```python
+import json
+from pathlib import Path
+
+path = Path("data/output/us_20260826_first12.jsonl")
+attempts = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+match = 4
+print(attempts[match - 1]["text"].splitlines()[0])
+```
+
+```text
+Sign up for NPR's Up First morning newsletter for the stories you need to start your day
+```
+
+**Stop for inspection.** The local file includes all 12 attempts and the full
+extracted text where available. Before expanding the sample, decide whether
+author profiles and transcripts belong in the corpus.

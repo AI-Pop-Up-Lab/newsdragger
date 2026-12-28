@@ -105,7 +105,7 @@ flowchart TD
     B --> C["Read archives and apply publisher and location filters"]
     C --> D["Keep the first match for each URL"]
     D -.-> P[("Processed · article metadata")]
-    D --> E["Download the publisher page and extract text"]
+    D --> E["Download the publisher page and extract text with Trafilatura"]
     E -->|Text found| O[("Output · metadata and text")]
     E -->|Request failed or no text| F[("Processed · error log")]
     C -->|Download or ZIP failure| F
@@ -118,6 +118,10 @@ flowchart TD
 ```
 
 *Figure 2. From GDELT archives to article text. Dotted arrows show files written along the way. Each unique matching URL counts toward the limit, whether extraction succeeds or fails. The collector continues after logged failures until it reaches the limit or runs out of archives.*
+
+### Article text extraction
+
+We selected Trafilatura to preserve the article body while excluding unrelated page content across a diverse set of publishers. Precision is the proportion of extracted text that belongs to the article. Recall is the proportion of the article’s text that the extractor recovers. In a news-specific evaluation, [Dallabetta et al. (2024)](https://alanakbik.github.io/research/fundus) reported mean recall of 96.85% and a mean F1 score of 93.62% for Trafilatura 1.12.0. In a separate [benchmark of 990 web documents maintained by the Trafilatura project](https://trafilatura.readthedocs.io/en/latest/evaluation.html), Trafilatura 2.3.0 in standard mode achieved higher recall than Newspaper4k 0.9.6 (94.6% versus 73.9%) and higher precision (90.6% versus 87.8%). High recall is particularly important for this corpus because omitted passages may contain qualifications or opposing views. These estimates apply to the benchmark datasets, and extraction quality on the NewsDragger corpus remains unmeasured.
 
 ## Files and exit codes
 
@@ -145,7 +149,7 @@ Each invocation runs once. Schedule repeated invocations externally. Exact URL d
 | [scripts/run.py](scripts/run.py) | Launch the installed pipeline from the checkout |
 | [cli.py](scripts/newsdragger/cli.py) | Parse options, compute dates, coordinate downloads and report results |
 | [gdelt.py](scripts/newsdragger/gdelt.py) | Select archives, filter records and parse tone fields |
-| [articles.py](scripts/newsdragger/articles.py) | Fetch publisher HTML and extract article text |
+| [articles.py](scripts/newsdragger/articles.py) | Fetch publisher HTML and extract article text with Trafilatura, excluding reader comments |
 | [storage.py](scripts/newsdragger/storage.py) | Create run paths and write JSON Lines |
 | [Offline tests](tests/test_pipeline.py) | Run with `python -m unittest discover -s tests` |
 | [Jonaitis prototypes](scripts/prototype-jonaitis/) | Original script and notebook preserved for reference |
