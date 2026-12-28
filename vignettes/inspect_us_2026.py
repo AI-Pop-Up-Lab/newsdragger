@@ -89,3 +89,36 @@ print("| --- | --- | --- | --- |")
 for item in us[:5]:
     codes = ", ".join(sorted(countries(item)))
     print(f'| {item["id"]} | {item["source"]} | {codes} | <{item["url"]}> |')
+
+from html import escape
+
+fields = """
+GKGRECORDID DATE SourceCollectionIdentifier SourceCommonName DocumentIdentifier
+Counts V2Counts Themes V2Themes Locations V2Locations Persons V2Persons
+Organizations V2Organizations V2Tone Dates GCAM SharingImage RelatedImages
+SocialImageEmbeds SocialVideoEmbeds Quotations AllNames Amounts TranslationInfo
+ExtrasXML
+""".split()
+
+# Retrieve the original columns by ID, including those omitted by the parser.
+wanted = {item["id"] for item in rows[:12] + us[:5]}
+original = {}
+with ZipFile(archive) as bundle, bundle.open(member.filename) as stream:
+    for line in stream:
+        values = line.rstrip(b"\r\n").decode("utf-8", "backslashreplace").split("\t")
+        if values[0] in wanted:
+            original[values[0]] = values
+
+def show_fields(sample):
+    for number, item in enumerate(sample, 1):
+        values = original[item["id"]]
+        print("<details>")
+        print(f'<summary>{number}. {escape(item["source"])} · {item["id"]}</summary>')
+        print("<table><tr><th>#</th><th>Field</th><th>Value</th></tr>")
+        for pos, (name, value) in enumerate(zip(fields, values, strict=True), 1):
+            cell = f"<code>{escape(value)}</code>" if value else "<em>empty</em>"
+            print(f"<tr><td>{pos}</td><td>{name}</td><td>{cell}</td></tr>")
+        print("</table></details>\n")
+
+show_fields(rows[:12])
+show_fields(us[:5])
