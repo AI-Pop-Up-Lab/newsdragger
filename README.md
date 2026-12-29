@@ -6,6 +6,26 @@ GDELT metadata **before** it requests any article text.
 
 <br clear="right">
 
+## Suggested citation
+
+In R, use `citation("newsdragger")` to cite the installed version.
+
+**APA**
+
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+
+**BibTeX**
+
+```bibtex
+@Manual{cerina_jonaitis_2026_newsdragger,
+  title   = {{NewsDragger}},
+  author  = {Roberto Cerina and Danielius Jonaitis},
+  year    = {2026},
+  note    = {R package version 0.1.1},
+  url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
+}
+```
+
 ## Install from GitHub
 
 [Release 0.1.1](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.1) includes all four rendered guides and a full-day offline example.
@@ -254,26 +274,6 @@ draws. Review the selected URLs and respect publisher access and reuse terms.
 The [GKG field guide](https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf)
 describes the source fields. The [archive reader](R/day.R) documents
 which fields are retained and how to reproduce the daily inventory.
-
-## Suggested citation
-
-**APA**
-
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
-
-**BibTeX**
-
-```bibtex
-@Manual{cerina_jonaitis_2026_newsdragger,
-  title   = {{NewsDragger}},
-  author  = {Roberto Cerina and Danielius Jonaitis},
-  year    = {2026},
-  note    = {R package version 0.1.1},
-  url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
-}
-```
-
-In R, use `citation("newsdragger")` to cite the installed version.
 
 ## Regenerate the package artifacts
 
