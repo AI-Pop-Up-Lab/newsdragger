@@ -2,22 +2,24 @@
 % Please edit documentation in R/collect.R
 \name{article_text}
 \alias{article_text}
-\title{Extract paragraphs from a single page}
+\title{Extract the main text from one HTML document}
 \usage{
-article_text(page)
+article_text(page, backend = c("trafilatura", "xml2"), url = NULL)
 }
 \arguments{
-\item{page}{An HTML document parsed by xml2::read_html().}
+\item{page}{Raw HTML bytes (preferred), one HTML string or an xml2
+document. A parsed document has already undergone HTML normalization.}
+
+\item{backend}{Extraction method. The default, "trafilatura", calls Python
+locally through reticulate with comments disabled. "xml2" uses the
+previous article-paragraph rule and requires no Python installation.}
+
+\item{url}{Optional original page address passed to Trafilatura as context.
+This function never requests that address.}
 }
 \value{
-One string with paragraphs separated by blank lines, or NA
-when the page contains no nonempty paragraphs.
+The complete extracted string, or NA if no text was extracted.
 }
 \description{
-Extract paragraphs from a single page
-}
-\details{
-The xml2 package uses libxml2 to parse static HTML. Select
-paragraphs inside article elements, falling back to all paragraphs
-if there are none. JavaScript is not executed.
+Extract the main text from one HTML document
 }

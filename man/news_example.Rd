@@ -30,7 +30,7 @@ A compact example from all 96 standard GDELT GKG archives for 26 August
 }
 \details{
 The recorded data frames preserve the fields and values from
-the live calls. Pages can change between requests.
+the live calls using Trafilatura 2.4.0 with comments disabled. Pages can change between requests.
 }
 \examples{
 publishers(news_example$inventory)

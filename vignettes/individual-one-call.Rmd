@@ -18,7 +18,7 @@ What might one reader who follows Fox News and CNN encounter on 26 August
 of five articles across both sources. We use `collect_news()` once, inspect
 all five draws, then match them to the recorded retrieval results.
 
-Live mode retrieves all five selected URLs and prints their full extracted paragraphs.
+Live mode retrieves all five selected URLs and prints their full extracted text.
 
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
@@ -100,8 +100,10 @@ result
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader's five distinct articles.
 
-For a live run, `fetch_articles()` reads the five pages with `xml2`
-and its libxml2 parser. Otherwise we match the saved records by URL.
+For a live run, `fetch_articles()` downloads five pages and calls Trafilatura
+2.4.0 locally through `reticulate`. The first run may download Python and
+its dependencies. Each row keeps the full plain text returned by `extract()`
+with reader comments disabled. Offline, we match the saved results by URL.
 
 ```{r measurements}
 if (params$live) {
@@ -138,7 +140,7 @@ Five sequential page attempts at this rate take about 10 seconds.
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.7 or later,
+To regenerate this page from the repository root with newsdragger 0.1.8,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 Live mode requests the five selected pages without downloading any archives.

@@ -176,13 +176,11 @@ tabulate(positions, nbins = nrow(out$pages))
 
 #### Read every field from the retrieval
 
-**Extraction backend.** NewsDragger uses R’s `xml2` package and its
-libxml2 parser. `fetch_articles()` reads the HTML with `xml2::read_html()`.
-`article_text()` selects paragraphs inside article elements with XPath
-`//article//p`. If none exist, it uses `//p` across the page. It trims
-whitespace, drops empty paragraphs and joins the rest with blank lines.
-JavaScript does not run. Captions and other page content can appear in
-the output.
+**Extraction backend.** R downloads the selected HTML and calls Trafilatura
+2.4.0 locally through `reticulate`. The `text` column preserves the complete
+plain text returned by `extract()` with reader comments disabled. The first
+live extraction may download Python and its dependencies. Reading the
+bundled results requires no Python setup.
 
 ```{r complete-records}
 print(out$pages)
@@ -213,7 +211,7 @@ record an error and missing text.
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.7 or later,
+To regenerate this page from the repository root with newsdragger 0.1.8,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
 Live mode will download missing archives and request selected pages.

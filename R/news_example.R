@@ -14,7 +14,7 @@
 #'   three from CNN. Pages contain url, error and text from [fetch_sample()].}
 #' }
 #' @details The recorded data frames preserve the fields and values from
-#' the live calls. Pages can change between requests.
+#' the live calls using Trafilatura 2.4.0 with comments disabled. Pages can change between requests.
 #' @source GDELT Global Knowledge Graph and text extracted from the selected
 #' publisher URLs. The repository includes data-raw/news_example.R to refresh them.
 #' @examples

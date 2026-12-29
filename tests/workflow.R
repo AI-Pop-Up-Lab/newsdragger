@@ -54,7 +54,7 @@ stopifnot(all(sample_articles(x, diet, 5, publisher_weights = w)$publisher == "c
                        silent = TRUE), "try-error"))
 # Test paragraph extraction without sending requests to publishers.
 page <- xml2::read_html("<p>Menu</p><article><p>A</p><p>B</p></article>")
-stopifnot(article_text(page) == "A\n\nB", is.na(article_text(xml2::read_html("<div/>"))))
+stopifnot(article_text(page, "xml2") == "A\n\nB", is.na(article_text(xml2::read_html("<div/>"), "xml2")))
 
 # Readers A and B share one selected URL with this seed. Counts are
 # deliberately listed in a different order to check ID-based matching.
@@ -75,8 +75,8 @@ urls <- unique(group$url)
 paths <- file.path(cache, paste0(seq_along(urls), ".html"))
 for (i in seq_along(paths)) writeLines(sprintf("<p>Page %d</p>", i), paths[i])
 group$url <- paths[match(group$url, urls)]
-serial <- fetch_sample(group)
-concurrent <- fetch_sample(group, workers = 2L)
+serial <- fetch_sample(group, backend = "xml2")
+concurrent <- fetch_sample(group, workers = 2L, backend = "xml2")
 stopifnot(identical(serial, concurrent), identical(serial$assignments, group),
           identical(serial$pages$text, paste("Page", seq_along(paths))))
 
@@ -105,4 +105,21 @@ stopifnot(identical(a$url, news_example$individual$url),
           identical(names(news_example$sample$pages), names(serial$pages)))
 for (records in list(news_example$individual, news_example$sample$pages)) {
   stopifnot(identical(is.na(records$text), !is.na(records$error)))
+}
+
+# Opt in to Python provisioning for integration checks. The usual offline
+# test suite should never need to download an interpreter or dependencies.
+if (identical(Sys.getenv("NEWSDRAGGER_TEST_PYTHON"), "true")) {
+  # Two paragraphs make altered whitespace and Unicode conversion visible.
+  body <- c("First line with a long sentence about science and our caf\u00e9.",
+            "Second paragraph with \u6771\u4eac and enough words to read.")
+  html <- paste0("<article><p>", paste(body, collapse = "</p><p>"), "</p></article>")
+  bytes <- charToRaw(enc2utf8(html))
+  stopifnot(identical(article_text(bytes), paste(body, collapse = "\n")),
+            is.na(article_text("<div/>")))
+  for (path in paths) writeBin(bytes, path)
+  one <- fetch_sample(group)
+  two <- fetch_sample(group, workers = 2L)
+  stopifnot(identical(one, two), all(one$pages$text == article_text(bytes)),
+            all(is.na(one$pages$error)))
 }

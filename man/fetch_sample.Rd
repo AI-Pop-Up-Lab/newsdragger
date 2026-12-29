@@ -4,7 +4,7 @@
 \alias{fetch_sample}
 \title{Retrieve shared pages once across a sample of readers}
 \usage{
-fetch_sample(assignments, workers = 1L)
+fetch_sample(assignments, workers = 1L, backend = c("trafilatura", "xml2"))
 }
 \arguments{
 \item{assignments}{Data frame returned by \code{\link[=assign_articles]{assign_articles()}}.}
@@ -12,6 +12,10 @@ fetch_sample(assignments, workers = 1L)
 \item{workers}{Positive whole number of parallel R processes requested.
 Defaults to serial retrieval. At most one process per selected publisher
 is used. Each publisher's pages are requested sequentially.}
+
+\item{backend}{Extraction method. The default, "trafilatura", calls Python
+locally through reticulate with comments disabled. "xml2" uses the
+previous article-paragraph rule and requires no Python installation.}
 }
 \value{
 A list with assignments (all draws, unchanged) and pages (one

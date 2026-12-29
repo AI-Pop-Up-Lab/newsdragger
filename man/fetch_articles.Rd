@@ -4,10 +4,14 @@
 \alias{fetch_articles}
 \title{Retrieve selected pages while keeping failed draws}
 \usage{
-fetch_articles(articles)
+fetch_articles(articles, backend = c("trafilatura", "xml2"))
 }
 \arguments{
 \item{articles}{A data frame from \code{\link[=sample_articles]{sample_articles()}} with a url column.}
+
+\item{backend}{Extraction method. The default, "trafilatura", calls Python
+locally through reticulate with comments disabled. "xml2" uses the
+previous article-paragraph rule and requires no Python installation.}
 }
 \value{
 The same rows with text and error columns. A failed request or

@@ -14,7 +14,8 @@ collect_sample(
   cache = tempdir(),
   popularity_weights = NULL,
   publisher_weights = NULL,
-  inventory = NULL
+  inventory = NULL,
+  backend = c("trafilatura", "xml2")
 )
 }
 \arguments{
@@ -44,6 +45,10 @@ or NULL. Each eligible article receives its publisher's multiplier.}
 
 \item{inventory}{Optional prebuilt inventory for the same day and country.
 When supplied, skips all archive downloads and ignores cache.}
+
+\item{backend}{Extraction method. The default, "trafilatura", calls Python
+locally through reticulate with comments disabled. "xml2" uses the
+previous article-paragraph rule and requires no Python installation.}
 }
 \value{
 A list with assignments from \code{\link[=assign_articles]{assign_articles()}} and pages

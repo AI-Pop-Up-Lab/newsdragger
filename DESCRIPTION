@@ -1,19 +1,19 @@
 Package: newsdragger
 Type: Package
 Title: Sample a Day of News from GDELT
-Version: 0.1.7
+Version: 0.1.8
 Authors@R: c(
     person("Roberto", "Cerina", email = "51832016+robertocerinaprojects@users.noreply.github.com",
            role = c("aut", "cre")),
     person("Danielius", "Jonaitis", role = "aut"))
 Description: Build a daily inventory from the Global Database of Events,
     Language, and Tone (GDELT) Global Knowledge Graph. Sample distinct
-    article addresses by publisher and optionally retrieve paragraph text.
+    article addresses by publisher and optionally retrieve article text with Trafilatura.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.1.0)
-Imports: xml2, parallel
+Imports: xml2, parallel, reticulate (>= 1.41.0)
 Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
 RoxygenNote: 7.3.1

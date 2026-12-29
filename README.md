@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.7) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.8) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.7) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.7},
+  note    = {R package version 0.1.8},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.7](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.7) includes all five rendered guides and a full-day offline example.
+[Release 0.1.8](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.8) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -150,11 +150,41 @@ cat(one$text, "\n")
 
 ## How NewsDragger extracts text
 
-`fetch_articles()` reads HTML with R’s `xml2::read_html()`, backed by
-libxml2. `article_text()` selects `//article//p` and falls back to `//p`
-when there are no paragraphs inside article elements. It trims whitespace,
-drops empty paragraphs and joins the rest with blank lines. It does not
-execute JavaScript. Captions and other page material can appear in the text.
+| Stage | What happens | Access |
+|---|---|---|
+| Discovery | R downloads 96 quarter-hour [GDELT GKG archives](https://www.gdeltproject.org/data.html) per UTC day and reuses cached ZIPs | Public files, no API key |
+| Selection | R filters metadata and draws URLs for each reader | Local, no Python |
+| Retrieval | With `fetch = TRUE`, R requests the selected HTML directly from publishers, once per distinct sample URL | Publishers can restrict access |
+| Extraction | [Trafilatura 2.4.0](https://pypi.org/project/trafilatura/2.4.0/) processes the response bytes locally | No extraction service or API key |
+
+**First live extraction.** [reticulate](https://rstudio.github.io/reticulate/reference/py_require.html)
+can download and cache Python 3.10+ and the pinned extractor automatically.
+Allow extra setup time and internet access on the first run. No terminal
+activation is needed. Reading the example and sampling URLs work offline
+with the supplied inventory.
+
+If R already uses a Python environment, it must contain Trafilatura 2.4.0.
+To let reticulate manage it, restart R and run
+`Sys.setenv(RETICULATE_PYTHON = "managed")` before using Python.
+
+```r
+# Use one saved selection to try the default extractor.
+selected <- news_example$individual[1, c("archive_id", "publisher", "url")]
+page <- fetch_articles(selected)
+cat(page$text)
+
+# Optional alternative for an R session without Python.
+legacy <- fetch_articles(selected, backend = "xml2")
+```
+
+All four retrieval functions accept `backend`. The default passes the original
+bytes and URL to Python's `trafilatura.extract(..., include_comments=False)`.
+R keeps the complete returned string, including Unicode and line breaks.
+This is the extracted article body. Trafilatura decides what to omit, so
+inspect the result for missing content or promotions. Neither method runs
+JavaScript. The explicit `xml2` option reads paragraphs within article tags
+or falls back to all paragraphs. A Python setup failure stops the run
+before publisher requests. Individual page failures stay in `error`.
 
 ## Read the complete extracted text
 
@@ -303,7 +333,7 @@ Save the returned object to preserve fetched text.
 | Reader | Supply a diet and a positive integer `k` | Readers can share a URL. Each reader sees it at most once. |
 | Exposure | Uniform draw over eligible URLs by default | Higher-volume sources get more chances. No audience or click counts are inferred. |
 | Reproducibility | Set the seed once and keep input order fixed | Changing the order of readers can change later draws. |
-| Text | Prefer paragraphs inside article elements, otherwise use page paragraphs | Scripts do not run. Boilerplate, paywalls and non-news pages can appear. Inspect the results. |
+| Text | Trafilatura 2.4.0 with reader comments disabled | Scripts do not run. Boilerplate, paywalls and non-news pages can appear. Inspect the results. |
 
 ### How weights change the first draw
 
@@ -334,7 +364,7 @@ than `k` positive candidates cause an error.
 | `archive_id` | First matching UTC archive timestamp, YYYYMMDDhhmmss |
 | `publisher`, `url` | Reported source and original page address |
 | `reader`, `draw` | Reader ID and position in that reader's sample |
-| `text`, `error` | Extracted paragraphs or a failure message, with the other field missing |
+| `text`, `error` | Extracted text or a failure message, with the other field missing |
 
 When `fetch = FALSE`, individual results omit text and error, and the
 sample's `pages` is NULL. Failed pages are never replaced with new

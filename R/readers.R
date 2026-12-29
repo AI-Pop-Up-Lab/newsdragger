@@ -41,6 +41,7 @@ assign_articles <- function(inventory, diets, k, popularity_weights = NULL,
 
 #' Retrieve shared pages once across a sample of readers
 #'
+#' @inheritParams article_text
 #' @param assignments Data frame returned by [assign_articles()].
 #' @param workers Positive whole number of parallel R processes requested.
 #'   Defaults to serial retrieval. At most one process per selected publisher
@@ -49,19 +50,29 @@ assign_articles <- function(inventory, diets, k, popularity_weights = NULL,
 #'   row per URL in first-draw order with url, text and error). Match on
 #'   url to attach results to a reader. No persistent page cache is created.
 #' @export
-fetch_sample <- function(assignments, workers = 1L) {
+fetch_sample <- function(assignments, workers = 1L,
+                         backend = c("trafilatura", "xml2")) {
+  backend <- match.arg(backend)
   plan <- page_queue(assignments, workers)
   queue <- plan$queue
   jobs <- plan$jobs
   workers <- plan$workers
   if (workers == 1L) {
-    pages <- fetch_articles(queue["url"])
+    pages <- fetch_articles(queue["url"], backend)
   } else {
     # Socket workers also work on Windows. Hand out one publisher at a
     # time so a busy source never receives simultaneous requests from us.
+    # Resolve Python once before starting workers. Share its path only.
+    # Each worker imports the module in its own R process.
+    if (backend == "trafilatura") trafilatura_module()
     cluster <- parallel::makeCluster(workers)
     on.exit(parallel::stopCluster(cluster))
-    parts <- parallel::parLapplyLB(cluster, jobs, fetch_articles, chunk.size = 1L)
+    if (backend == "trafilatura") {
+      parallel::clusterCall(cluster, Sys.setenv,
+                            RETICULATE_PYTHON = reticulate::py_config()$python)
+    }
+    parts <- parallel::parLapplyLB(cluster, jobs, fetch_articles,
+                                   backend = backend, chunk.size = 1L)
     pages <- do.call(rbind, parts)
     # Completion order must not affect the table returned to the caller.
     pages <- pages[match(queue$url, pages$url), , drop = FALSE]
@@ -81,14 +92,15 @@ fetch_sample <- function(assignments, workers = 1L) {
 #' @export
 collect_sample <- function(day, diets, k, country = "US", fetch = FALSE,
                                workers = 1L, cache = tempdir(), popularity_weights = NULL,
-                               publisher_weights = NULL, inventory = NULL) {
+                               publisher_weights = NULL, inventory = NULL,
+                               backend = c("trafilatura", "xml2")) {
   stopifnot(is.logical(fetch), length(fetch) == 1L, !is.na(fetch))
   # Parse the day's archives once for everyone with this location filter.
   inventory <- resolve_day(day, country, cache, inventory)
   assignments <- assign_articles(inventory, diets, k, popularity_weights,
                                    publisher_weights)
   # Finish every draw before starting workers. Parallelism affects only I/O.
-  if (fetch) return(fetch_sample(assignments, workers))
+  if (fetch) return(fetch_sample(assignments, workers, match.arg(backend)))
   list(assignments = assignments, pages = NULL)
 }
 
