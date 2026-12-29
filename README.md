@@ -8,6 +8,8 @@ GDELT metadata **before** it requests any article text.
 
 ## Install from GitHub
 
+[Release 0.2.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.2.0) includes all four rendered guides and a migration table for the renamed sample functions.
+
 Run these commands in R 4.1 or later. No local checkout is needed.
 
 ```r
