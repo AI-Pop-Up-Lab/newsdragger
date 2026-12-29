@@ -15,6 +15,8 @@
 #' }
 #' @details The recorded data frames preserve the fields and values from
 #' the live calls using Trafilatura 2.4.0 with comments disabled. Pages can change between requests.
+#' Both page tables have a timing attribute from the same requests. See
+#' [fetch_articles()] for the fields and units.
 #' @source GDELT Global Knowledge Graph and text extracted from the selected
 #' publisher URLs. The repository includes data-raw/news_example.R to refresh them.
 #' @examples

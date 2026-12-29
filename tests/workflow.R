@@ -123,3 +123,16 @@ if (identical(Sys.getenv("NEWSDRAGGER_TEST_PYTHON"), "true")) {
   stopifnot(identical(one, two), all(one$pages$text == article_text(bytes)),
             all(is.na(one$pages$error)))
 }
+
+# A worker may finish early, but no reader can finish after the batch.
+# Each distinct URL must have exactly one timing in result order.
+timed <- fetch_sample(group, workers = 2L, backend = "xml2", timing = TRUE)
+for (tab in list(timed$pages, news_example$individual, news_example$sample$pages)) {
+  clock <- attr(tab, "timing")
+  stopifnot(identical(clock$pages$url, tab$url),
+            clock$setup_seconds >= 0,
+            all(clock$pages$ready_seconds >= clock$setup_seconds),
+            all(clock$pages$ready_seconds <= clock$elapsed_seconds),
+            all(clock$pages$download_seconds >= 0),
+            all(clock$pages$extract_seconds >= 0))
+}

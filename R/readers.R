@@ -42,6 +42,9 @@ assign_articles <- function(inventory, diets, k, popularity_weights = NULL,
 #' Retrieve shared pages once across a sample of readers
 #'
 #' @inheritParams article_text
+#' @inheritParams fetch_articles
+#' @details See [fetch_articles()] for timing fields. Shared URLs have one
+#'   completion time. The elapsed time includes worker startup and shutdown.
 #' @param assignments Data frame returned by [assign_articles()].
 #' @param workers Positive whole number of parallel R processes requested.
 #'   Defaults to serial retrieval. At most one process per selected publisher
@@ -51,14 +54,15 @@ assign_articles <- function(inventory, diets, k, popularity_weights = NULL,
 #'   url to attach results to a reader. No persistent page cache is created.
 #' @export
 fetch_sample <- function(assignments, workers = 1L,
-                         backend = c("trafilatura", "xml2")) {
+                         backend = c("trafilatura", "xml2"), timing = FALSE) {
+  started <- as.numeric(Sys.time())
   backend <- match.arg(backend)
   plan <- page_queue(assignments, workers)
   queue <- plan$queue
   jobs <- plan$jobs
   workers <- plan$workers
   if (workers == 1L) {
-    pages <- fetch_articles(queue["url"], backend)
+    parts <- list(fetch_articles(queue["url"], backend, timing))
   } else {
     # Socket workers also work on Windows. Hand out one publisher at a
     # time so a busy source never receives simultaneous requests from us.
@@ -72,12 +76,37 @@ fetch_sample <- function(assignments, workers = 1L,
                             RETICULATE_PYTHON = reticulate::py_config()$python)
     }
     parts <- parallel::parLapplyLB(cluster, jobs, fetch_articles,
-                                   backend = backend, chunk.size = 1L)
+                                   backend = backend, timing = timing, chunk.size = 1L)
+    parallel::stopCluster(cluster)
+    on.exit(NULL)
+  }
+  if (timing) {
+    # Each worker timed its own job. Translate those local offsets to the
+    # start of the sample call before matching shared URLs to readers.
+    jobs_timed <- lapply(parts, attr, which = "timing")
+    first <- vapply(jobs_timed, function(job) {
+      (job$started_at - started) + job$setup_seconds
+    }, numeric(1))
+    clocks <- do.call(rbind, lapply(jobs_timed, function(job) {
+      job$pages$ready_seconds <- job$pages$ready_seconds + (job$started_at - started)
+      job$pages
+    }))
+    clocks <- clocks[match(queue$url, clocks$url), ]
+    rownames(clocks) <- NULL
+  }
+  if (workers == 1L) {
+    pages <- parts[[1L]]
+  } else {
     pages <- do.call(rbind, parts)
     # Completion order must not affect the table returned to the caller.
     pages <- pages[match(queue$url, pages$url), , drop = FALSE]
   }
   rownames(pages) <- NULL
+  if (timing) {
+    attr(pages, "timing") <- list(started_at = started, setup_seconds = min(first),
+                                 elapsed_seconds = as.numeric(Sys.time()) - started,
+                                 pages = clocks)
+  }
   list(assignments = assignments, pages = pages)
 }
 
@@ -93,14 +122,14 @@ fetch_sample <- function(assignments, workers = 1L,
 collect_sample <- function(day, diets, k, country = "US", fetch = FALSE,
                                workers = 1L, cache = tempdir(), popularity_weights = NULL,
                                publisher_weights = NULL, inventory = NULL,
-                               backend = c("trafilatura", "xml2")) {
+                               backend = c("trafilatura", "xml2"), timing = FALSE) {
   stopifnot(is.logical(fetch), length(fetch) == 1L, !is.na(fetch))
   # Parse the day's archives once for everyone with this location filter.
   inventory <- resolve_day(day, country, cache, inventory)
   assignments <- assign_articles(inventory, diets, k, popularity_weights,
                                    publisher_weights)
   # Finish every draw before starting workers. Parallelism affects only I/O.
-  if (fetch) return(fetch_sample(assignments, workers, match.arg(backend)))
+  if (fetch) return(fetch_sample(assignments, workers, match.arg(backend), timing))
   list(assignments = assignments, pages = NULL)
 }
 

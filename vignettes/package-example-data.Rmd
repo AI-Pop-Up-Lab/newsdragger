@@ -113,7 +113,7 @@ names(page)
 ```
 
 Reader A drew this page first and reader B drew it third. Both share
-the same retrieval result of 7,088 characters. An `NA` in `error` means
+the same retrieval result of `r nchar(page$text)` characters. An `NA` in `error` means
 the extraction returned paragraphs.
 
 ## Inspect the retrieval records
@@ -126,8 +126,25 @@ recorded <- saved_run$individual
 shared_pages <- saved_run$sample$pages
 if (params$live) {
   # Only request URLs that were actually selected in the example.
-  recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")])
-  shared_pages <- fetch_sample(group$assignments)$pages
+  recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")], timing = TRUE)
+  shared_pages <- fetch_sample(group$assignments, workers = 2L, timing = TRUE)$pages
+}
+```
+
+## How long did retrieval take?
+
+Both page tables store measurements from the calls that produced the text.
+The rows below follow the order of the URLs in each table. Download and
+extraction are durations. The final column measures seconds from the
+start of the call until that page finished, including startup. Two
+workers fetched the sample, so rows can finish out of order.
+
+```{r timing}
+for (pages in list(individual = recorded, sample = shared_pages)) {
+  clock <- attr(pages, "timing")
+  print(c(pages = nrow(pages), setup_seconds = clock$setup_seconds,
+          elapsed_seconds = clock$elapsed_seconds))
+  print(round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3))
 }
 ```
 
@@ -154,6 +171,6 @@ print(shared_pages)
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-With newsdragger 0.1.8, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.1.9, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.

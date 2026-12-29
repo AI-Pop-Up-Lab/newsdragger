@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.8) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.9) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.8) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.8},
+  note    = {R package version 0.1.9},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.8](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.8) includes all five rendered guides and a full-day offline example.
+[Release 0.1.9](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.9) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -205,9 +205,9 @@ library(newsdragger)
 recording <- news_example
 # Keep the original URL and draw order. Preserve every field from the new call.
 recording$individual <- fetch_articles(
-  recording$individual[c("archive_id", "publisher", "url")]
+  recording$individual[c("archive_id", "publisher", "url")], timing = TRUE
 )
-recording$sample <- fetch_sample(recording$sample$assignments)
+recording$sample <- fetch_sample(recording$sample$assignments, workers = 2L, timing = TRUE)
 dir.create("local-results", showWarnings = FALSE)
 saveRDS(recording, "local-results/recorded.rds")
 ```
@@ -248,25 +248,38 @@ it through `inventory` on a later call.
 
 ## How long will each reader wait?
 
+On 29 December 2026 the five selected pages took **6.69 seconds** in a
+fresh R session. Setup took 5.04 seconds. Download and extraction averaged
+**0.330 seconds per URL**. The subsequent two-worker sample took **8.59
+seconds** for 11 distinct URLs, including 2.83 seconds before the first
+request. Both runs reused the inventory and installed Python dependencies.
+
+| Reader | Pages | Estimated after startup | Observed after startup | Observed including startup |
+|---|---:|---:|---:|---:|
+| A | 5 | 0.99 s | 1.66 s | 4.49 s |
+| B | 4 | 1.98 s | 2.25 s | 5.08 s |
+| C | 3 | 1.65 s | 5.71 s | 8.54 s |
+
+Each reader's time ends when their last page finishes. All readers receive
+the batch together. The estimate assumes equal page durations, but one
+download alone took 2.75 seconds. Network and startup costs vary.
+
 ```r
-# Use a measured average from a comparable serial run when available.
-# These examples assume two seconds per page and make no web requests.
-estimate_fetch(reader, seconds_per_page = 2)
-estimate_fetch(group$assignments, seconds_per_page = 2, workers = 2)
+# Calibrate on the measured five-page run. No new requests are made.
+pilot <- attr(news_example$individual, "timing")$pages
+rate <- mean(pilot$download_seconds + pilot$extract_seconds)
+batch <- news_example$sample
+estimate_fetch(batch$assignments, seconds_per_page = rate, workers = 2L)
+
+# Match every assignment to its actual completion time, including setup.
+clock <- attr(batch$pages, "timing")
+index <- match(batch$assignments$url, clock$pages$url)
+tapply(clock$pages$ready_seconds[index], batch$assignments$reader, max)
+clock$elapsed_seconds
 ```
 
-| Reader | Pages | Alone, serial | Last page ready in the group |
-|---|---:|---:|---:|
-| A | 5 | 10 s | 6 s |
-| B | 4 | 8 s | 12 s |
-| C | 3 | 6 s | 10 s |
-
-With two workers the example batch takes an estimated **12 seconds**
-versus **22 seconds** for the 11 unique pages in sequence. B waits
-behind earlier Fox News requests. The batch returns once everyone is
-ready. These estimates assume equal page times and exclude metadata,
-worker startup and saving. To calibrate, time an approved serial draw
-with `system.time(result <- fetch_articles(reader))[["elapsed"]] / nrow(reader)`.
+Pass `timing = TRUE` to a retrieval call to record your own timings.
+The [sample guide](vignettes/sample-steps.md) shows the comparison in R.
 
 ## How often is metadata collected?
 

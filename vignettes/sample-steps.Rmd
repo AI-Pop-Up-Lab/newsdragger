@@ -128,18 +128,17 @@ a shared page.
 
 #### Estimate page retrieval time
 
-Two seconds per page is an illustrative assumption. Replace it with
-elapsed seconds divided by pages attempted in a comparable serial run.
-The estimate excludes archive processing and worker startup.
+Use the five measured downloads and extractions in the bundled individual
+run to estimate page work on the same outlets. The mean excludes startup.
+The estimate assumes equal page durations and makes no requests.
 
 ```{r timing}
-# Estimate from the existing draw without making any new requests.
-estimate_fetch(assigned, seconds_per_page = 2, workers = 2L)
+pilot <- attr(news_example$individual, "timing")$pages
+seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
+seconds_per_page
+forecast <- estimate_fetch(assigned, seconds_per_page, workers = 2L)
+forecast
 ```
-
-The last page for A finishes at an estimated 6 seconds, B at 12 and
-C at 10. The batch returns together at roughly 12 seconds. The queues
-share work, so adding reader times would overstate elapsed time.
 
 ### 4. Inspect the shared pages
 
@@ -149,7 +148,7 @@ Live mode requests the pages again. Their contents can change.
 
 ```{r retrieve}
 if (params$live) {
-  out <- fetch_sample(assigned, workers = 2L)
+  out <- fetch_sample(assigned, workers = 2L, timing = TRUE)
 } else {
   out <- saved_run$sample
   stopifnot(identical(assigned$url, out$assignments$url))
@@ -172,6 +171,34 @@ positions <- match(out$assignments$url, out$pages$url)
 stopifnot(!anyNA(positions), !anyDuplicated(out$pages$url))
 # Index the counts in the same order as the page rows.
 tabulate(positions, nbins = nrow(out$pages))
+```
+
+#### Measured retrieval time
+
+With `timing = TRUE`, the page table stores measurements from the same
+call that returned the text. Setup runs until the first request. The
+total includes setup and all page attempts, excluding GDELT processing.
+The rows follow the page table. Each `ready_seconds` value includes setup.
+
+```{r observed}
+clock <- attr(out$pages, "timing")
+c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
+round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
+```
+
+Match each draw to its measured finish time. A shared URL has the same
+finish time for both readers. Compare the estimate with observed seconds
+after the first request, then include startup in the last column.
+The function returns the whole batch together after worker shutdown.
+
+```{r reader-times}
+index <- match(out$assignments$url, clock$pages$url)
+last <- tapply(clock$pages$ready_seconds[index], out$assignments$reader, max)
+ready <- as.numeric(last[forecast$reader])
+data.frame(reader = forecast$reader,
+           estimated_work = forecast$ready_seconds,
+           observed_work = ready - clock$setup_seconds,
+           observed_with_setup = ready)
 ```
 
 #### Read every field from the retrieval
@@ -211,7 +238,7 @@ record an error and missing text.
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.8,
+To regenerate this page from the repository root with newsdragger 0.1.9,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
 Live mode will download missing archives and request selected pages.

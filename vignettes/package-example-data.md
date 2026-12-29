@@ -151,7 +151,7 @@ names(page)
     ## [1] "url"   "error" "text"
 
 Reader A drew this page first and reader B drew it third. Both share the
-same retrieval result of 7,088 characters. An `NA` in `error` means the
+same retrieval result of 6050 characters. An `NA` in `error` means the
 extraction returned paragraphs.
 
 ## Inspect the retrieval records
@@ -164,10 +164,50 @@ recorded <- saved_run$individual
 shared_pages <- saved_run$sample$pages
 if (params$live) {
   # Only request URLs that were actually selected in the example.
-  recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")])
-  shared_pages <- fetch_sample(group$assignments)$pages
+  recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")], timing = TRUE)
+  shared_pages <- fetch_sample(group$assignments, workers = 2L, timing = TRUE)$pages
 }
 ```
+
+## How long did retrieval take?
+
+Both page tables store measurements from the calls that produced the
+text. The rows below follow the order of the URLs in each table.
+Download and extraction are durations. The final column measures seconds
+from the start of the call until that page finished, including startup.
+Two workers fetched the sample, so rows can finish out of order.
+
+``` r
+for (pages in list(individual = recorded, sample = shared_pages)) {
+  clock <- attr(pages, "timing")
+  print(c(pages = nrow(pages), setup_seconds = clock$setup_seconds,
+          elapsed_seconds = clock$elapsed_seconds))
+  print(round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3))
+}
+```
+
+    ##           pages   setup_seconds elapsed_seconds
+    ##        5.000000        5.037562        6.686171
+    ##   download_seconds extract_seconds ready_seconds
+    ## 1            0.156           0.040         5.234
+    ## 2            0.150           0.087         5.470
+    ## 3            0.073           0.037         5.580
+    ## 4            0.766           0.149         6.495
+    ## 5            0.144           0.046         6.685
+    ##           pages   setup_seconds elapsed_seconds
+    ##       11.000000        2.828795        8.588762
+    ##    download_seconds extract_seconds ready_seconds
+    ## 1             0.245           0.119         3.192
+    ## 2             0.908           0.030         4.131
+    ## 3             0.287           0.205         3.377
+    ## 4             0.253           0.106         4.490
+    ## 5             0.522           0.207         4.107
+    ## 6             0.174           0.101         4.764
+    ## 7             0.145           0.048         4.957
+    ## 8             0.067           0.055         5.079
+    ## 9             0.105           0.369         4.581
+    ## 10            0.750           0.251         5.582
+    ## 11            2.746           0.215         8.543
 
 ## Read every field from the retrieval
 
@@ -254,6 +294,6 @@ print(shared_pages)
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-With newsdragger 0.1.8, knitr, rmarkdown and Pandoc installed, run
+With newsdragger 0.1.9, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.

@@ -19,8 +19,8 @@ draw <- sample_articles(inventory, diet, 5L)
 set.seed(7)
 assigned <- assign_articles(inventory, diets, counts)
 stopifnot(length(unique(assigned$url)) == 11L, !any(draw$url %in% assigned$url))
-individual <- fetch_articles(draw)
-batch <- fetch_sample(assigned, workers = 2L)
+individual <- fetch_articles(draw, timing = TRUE)
+batch <- fetch_sample(assigned, workers = 2L, timing = TRUE)
 
 # Preserve the exact data frames returned by the two retrieval calls.
 news_example <- list(inventory = inventory, totals = totals,

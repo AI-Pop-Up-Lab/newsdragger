@@ -4,7 +4,12 @@
 \alias{fetch_sample}
 \title{Retrieve shared pages once across a sample of readers}
 \usage{
-fetch_sample(assignments, workers = 1L, backend = c("trafilatura", "xml2"))
+fetch_sample(
+  assignments,
+  workers = 1L,
+  backend = c("trafilatura", "xml2"),
+  timing = FALSE
+)
 }
 \arguments{
 \item{assignments}{Data frame returned by \code{\link[=assign_articles]{assign_articles()}}.}
@@ -16,6 +21,10 @@ is used. Each publisher's pages are requested sequentially.}
 \item{backend}{Extraction method. The default, "trafilatura", calls Python
 locally through reticulate with comments disabled. "xml2" uses the
 previous article-paragraph rule and requires no Python installation.}
+
+\item{timing}{Logical. If TRUE, attach a timing list to the returned
+page table. Access it with \code{attr(result, "timing")} for an individual
+or \code{attr(result$pages, "timing")} for a sample. Defaults to FALSE.}
 }
 \value{
 A list with assignments (all draws, unchanged) and pages (one
@@ -24,4 +33,8 @@ url to attach results to a reader. No persistent page cache is created.
 }
 \description{
 Retrieve shared pages once across a sample of readers
+}
+\details{
+See \code{\link[=fetch_articles]{fetch_articles()}} for timing fields. Shared URLs have one
+completion time. The elapsed time includes worker startup and shutdown.
 }

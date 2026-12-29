@@ -160,23 +160,28 @@ example needs 11 page requests. The amount saved varies with overlap.
 
 ### Estimate page retrieval time
 
-Two seconds per page is an illustrative assumption. Replace it with
-elapsed seconds divided by pages attempted in a comparable serial run.
-The estimate excludes archive processing and worker startup.
+Use the five measured downloads and extractions in the bundled
+individual run to estimate page work on the same outlets. The mean
+excludes startup. The estimate assumes equal page durations and makes no
+requests.
 
 ``` r
-# Estimate from the existing draw without making any new requests.
-estimate_fetch(preview$assignments, seconds_per_page = 2, workers = 2L)
+pilot <- attr(news_example$individual, "timing")$pages
+seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
+seconds_per_page
+```
+
+    ## [1] 0.3295235
+
+``` r
+forecast <- estimate_fetch(preview$assignments, seconds_per_page, workers = 2L)
+forecast
 ```
 
     ##   reader pages solo_seconds ready_seconds
-    ## 1      A     5           10             6
-    ## 2      B     4            8            12
-    ## 3      C     3            6            10
-
-The last page for A finishes at an estimated 6 seconds, B at 12 and C at
-10. The batch returns together at roughly 12 seconds. The queues share
-work, so adding reader times would overstate elapsed time.
+    ## 1      A     5    1.6476173     0.9885704
+    ## 2      B     4    1.3180939     1.9771408
+    ## 3      C     3    0.9885704     1.6476173
 
 ### Inspect the shared pages
 
@@ -188,7 +193,7 @@ Live mode requests the pages again. Their contents can change.
 if (params$live) {
   set.seed(7)
   out <- collect_sample("2026-08-26", diets, k, inventory = snapshot,
-                        fetch = TRUE, workers = 2L)
+                        fetch = TRUE, workers = 2L, timing = TRUE)
 } else {
   out <- saved_run$sample
   stopifnot(identical(preview$assignments$url, out$assignments$url))
@@ -228,6 +233,59 @@ tabulate(positions, nbins = nrow(out$pages))
 ```
 
     ##  [1] 2 1 1 1 1 1 1 1 1 1 1
+
+### Measured retrieval time
+
+With `timing = TRUE`, the page table stores measurements from the same
+call that returned the text. Setup runs until the first request. The
+total includes setup and all page attempts, excluding GDELT processing.
+The rows follow the page table. Each `ready_seconds` value includes
+setup.
+
+``` r
+clock <- attr(out$pages, "timing")
+c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
+```
+
+    ##   setup_seconds elapsed_seconds
+    ##        2.828795        8.588762
+
+``` r
+round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
+```
+
+    ##    download_seconds extract_seconds ready_seconds
+    ## 1             0.245           0.119         3.192
+    ## 2             0.908           0.030         4.131
+    ## 3             0.287           0.205         3.377
+    ## 4             0.253           0.106         4.490
+    ## 5             0.522           0.207         4.107
+    ## 6             0.174           0.101         4.764
+    ## 7             0.145           0.048         4.957
+    ## 8             0.067           0.055         5.079
+    ## 9             0.105           0.369         4.581
+    ## 10            0.750           0.251         5.582
+    ## 11            2.746           0.215         8.543
+
+Match each draw to its measured finish time. A shared URL has the same
+finish time for both readers. Compare the estimate with observed seconds
+after the first request, then include startup in the last column. The
+function returns the whole batch together after worker shutdown.
+
+``` r
+index <- match(out$assignments$url, clock$pages$url)
+last <- tapply(clock$pages$ready_seconds[index], out$assignments$reader, max)
+ready <- as.numeric(last[forecast$reader])
+data.frame(reader = forecast$reader,
+           estimated_work = forecast$ready_seconds,
+           observed_work = ready - clock$setup_seconds,
+           observed_with_setup = ready)
+```
+
+    ##   reader estimated_work observed_work observed_with_setup
+    ## 1      A      0.9885704      1.660768            4.489563
+    ## 2      B      1.9771408      2.249978            5.078773
+    ## 3      C      1.6476173      5.713820            8.542614
 
 ### Read every field from the retrieval
 
@@ -319,7 +377,7 @@ settings cannot add parallelism for this diet.
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.8,
+To regenerate this page from the repository root with newsdragger 0.1.9,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
 Live mode will request the 11 selected pages using the packaged

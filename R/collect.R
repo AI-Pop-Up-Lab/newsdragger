@@ -90,20 +90,56 @@ page_bytes <- function(url) {
 #'
 #' @param articles A data frame from [sample_articles()] with a url column.
 #' @inheritParams article_text
+#' @param timing Logical. If TRUE, attach a timing list to the returned
+#'   page table. Access it with `attr(result, "timing")` for an individual
+#'   or `attr(result$pages, "timing")` for a sample. Defaults to FALSE.
+#' @details Timing uses wall-clock seconds from the start of retrieval,
+#'   excluding inventory construction and sampling. The timing list contains
+#'   started_at (Unix seconds), setup_seconds (time until the first request,
+#'   including any Python and worker startup), elapsed_seconds (whole call)
+#'   and pages in result order. Each page records its URL, download_seconds
+#'   (including reading bytes), extract_seconds (NA if download failed) and
+#'   ready_seconds (when the attempt finished, including failed attempts).
 #' @return The same rows with text and error columns. A failed request or
 #'   empty extraction has missing text and an explanation in error.
 #' @export
-fetch_articles <- function(articles, backend = c("trafilatura", "xml2")) {
+fetch_articles <- function(articles, backend = c("trafilatura", "xml2"), timing = FALSE) {
+  started <- as.numeric(Sys.time())
+  stopifnot(is.logical(timing), length(timing) == 1L, !is.na(timing))
   backend <- match.arg(backend)
   # Fail once before contacting any publisher if Python is unavailable.
   if (nrow(articles) && backend == "trafilatura") trafilatura_module()
   articles$text <- articles$error <- rep(NA_character_, nrow(articles))
+  if (timing) {
+    # Use a common wall clock so local socket workers can report completion
+    # times relative to the same start, even when jobs overlap.
+    download <- extraction <- ready <- rep(NA_real_, nrow(articles))
+    setup <- as.numeric(Sys.time()) - started
+  }
   for (i in seq_len(nrow(articles))) {
+    if (timing) {
+      before <- as.numeric(Sys.time())
+      received <- NA_real_
+    }
     # Never substitute a different URL when a page is unavailable.
     result <- tryCatch({
       url <- as.character(articles$url[i])
-      article_text(page_bytes(url), backend, url)
+      bytes <- page_bytes(url)
+      if (timing) received <- as.numeric(Sys.time())
+      article_text(bytes, backend, url)
     }, error = identity)
+    if (timing) {
+      finished <- as.numeric(Sys.time())
+      ready[i] <- finished - started
+      # Record the time spent on a failed transfer without inventing an
+      # extraction time for an article that never arrived.
+      if (is.na(received)) {
+        download[i] <- finished - before
+      } else {
+        download[i] <- received - before
+        extraction[i] <- finished - received
+      }
+    }
     if (inherits(result, "error")) {
       articles$error[i] <- conditionMessage(result)
     } else if (is.na(result)) {
@@ -112,6 +148,13 @@ fetch_articles <- function(articles, backend = c("trafilatura", "xml2")) {
       articles$text[i] <- result
     }
   }
+  if (timing) {
+    pages <- data.frame(url = articles$url, download_seconds = download,
+                        extract_seconds = extraction, ready_seconds = ready)
+    attr(articles, "timing") <- list(started_at = started, setup_seconds = setup,
+                                    elapsed_seconds = as.numeric(Sys.time()) - started,
+                                    pages = pages)
+  }
   articles
 }
 
@@ -119,6 +162,7 @@ fetch_articles <- function(articles, backend = c("trafilatura", "xml2")) {
 #'
 #' @inheritParams build_inventory
 #' @inheritParams sample_articles
+#' @inheritParams fetch_articles
 #' @inheritParams article_text
 #' @param fetch Logical. TRUE requests selected pages. FALSE returns metadata.
 #' @param inventory Optional prebuilt inventory for the same day and country.
@@ -134,12 +178,12 @@ fetch_articles <- function(articles, backend = c("trafilatura", "xml2")) {
 collect_news <- function(day, diet, k, country = "US", fetch = FALSE,
                          cache = tempdir(), popularity_weights = NULL,
                          publisher_weights = NULL, inventory = NULL,
-                         backend = c("trafilatura", "xml2")) {
+                         backend = c("trafilatura", "xml2"), timing = FALSE) {
   stopifnot(is.logical(fetch), length(fetch) == 1L, !is.na(fetch))
   inventory <- resolve_day(day, country, cache, inventory)
   selected <- sample_articles(inventory, diet, k, popularity_weights, publisher_weights)
   # This is the only point where the workflow can contact publishers.
-  if (fetch) fetch_articles(selected, match.arg(backend)) else selected
+  if (fetch) fetch_articles(selected, match.arg(backend), timing) else selected
 }
 
 #' Obtain or validate the shared inventory

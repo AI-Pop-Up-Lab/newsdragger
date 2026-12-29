@@ -100,6 +100,20 @@ result
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader's five distinct articles.
 
+## Estimate page retrieval time
+
+Use the five measured downloads and extractions in the bundled individual
+run to estimate page work on the same outlets. The mean excludes startup.
+The estimate assumes equal page durations and makes no requests.
+
+```{r timing}
+pilot <- attr(news_example$individual, "timing")$pages
+seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
+seconds_per_page
+forecast <- estimate_fetch(result, seconds_per_page)
+forecast
+```
+
 For a live run, `fetch_articles()` downloads five pages and calls Trafilatura
 2.4.0 locally through `reticulate`. The first run may download Python and
 its dependencies. Each row keeps the full plain text returned by `extract()`
@@ -107,7 +121,7 @@ with reader comments disabled. Offline, we match the saved results by URL.
 
 ```{r measurements}
 if (params$live) {
-  recorded <- fetch_articles(result)
+  recorded <- fetch_articles(result, timing = TRUE)
 } else {
   recorded <- saved_run$individual
   position <- match(result$url, recorded$url)
@@ -116,31 +130,42 @@ if (params$live) {
 }
 ```
 
+## Measured retrieval time
+
+With `timing = TRUE`, the page table stores measurements from the same
+call that returned the text. Setup runs until the first request. The
+total includes setup and all page attempts, excluding GDELT processing.
+The rows follow the page table. Each `ready_seconds` value includes setup.
+
+```{r observed}
+clock <- attr(recorded, "timing")
+c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
+round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
+```
+
+The offline estimate uses this same five-page run, so it describes
+the average cost of these pages. It is not an independent prediction.
+In live mode the comparison uses fresh measurements. Network conditions
+and Python startup can change the total.
+
+```{r compare-times}
+c(estimated_work = forecast$ready_seconds,
+  measured_work = sum(clock$pages$download_seconds + clock$pages$extract_seconds),
+  measured_with_setup = clock$elapsed_seconds)
+```
+
 ### What did we retrieve from the five selected URLs?
 
 ```{r complete-records}
 print(recorded)
 ```
 
-## Estimate page retrieval time
-
-Two seconds per page is an illustrative assumption. Replace it with
-elapsed seconds divided by pages attempted in a comparable serial run.
-The estimate excludes archive processing and worker startup.
-
-```{r timing}
-# Estimate from the existing draw without making any new requests.
-estimate_fetch(result, seconds_per_page = 2)
-```
-
-Five sequential page attempts at this rate take about 10 seconds.
-
 ## Reproduce this guide
 
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.8,
+To regenerate this page from the repository root with newsdragger 0.1.9,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 Live mode requests the five selected pages without downloading any archives.

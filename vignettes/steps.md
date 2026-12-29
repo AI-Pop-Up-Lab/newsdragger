@@ -235,19 +235,26 @@ rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
 
 #### Estimate page retrieval time
 
-Two seconds per page is an illustrative assumption. Replace it with
-elapsed seconds divided by pages attempted in a comparable serial run.
-The estimate excludes archive processing and worker startup.
+Use the five measured downloads and extractions in the bundled
+individual run to estimate page work on the same outlets. The mean
+excludes startup. The estimate assumes equal page durations and makes no
+requests.
 
 ``` r
-# Estimate from the existing draw without making any new requests.
-estimate_fetch(draw, seconds_per_page = 2)
+pilot <- attr(news_example$individual, "timing")$pages
+seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
+seconds_per_page
+```
+
+    ## [1] 0.3295235
+
+``` r
+forecast <- estimate_fetch(draw, seconds_per_page)
+forecast
 ```
 
     ##       reader pages solo_seconds ready_seconds
-    ## 1 individual     5           10            10
-
-Five sequential page attempts at this rate take about 10 seconds.
+    ## 1 individual     5     1.647617      1.647617
 
 ### 6. Retrieve just the original five
 
@@ -256,7 +263,7 @@ draw. A live run measures the current pages instead.
 
 ``` r
 if (params$live) {
-  recorded <- fetch_articles(draw)
+  recorded <- fetch_articles(draw, timing = TRUE)
 } else {
   # Match by address so a changed draw cannot inherit another page's outcome.
   recorded <- saved_run$individual
@@ -268,6 +275,47 @@ names(recorded)
 ```
 
     ## [1] "archive_id" "publisher"  "url"        "error"      "text"
+
+#### Measured retrieval time
+
+With `timing = TRUE`, the page table stores measurements from the same
+call that returned the text. Setup runs until the first request. The
+total includes setup and all page attempts, excluding GDELT processing.
+The rows follow the page table. Each `ready_seconds` value includes
+setup.
+
+``` r
+clock <- attr(recorded, "timing")
+c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
+```
+
+    ##   setup_seconds elapsed_seconds
+    ##        5.037562        6.686171
+
+``` r
+round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
+```
+
+    ##   download_seconds extract_seconds ready_seconds
+    ## 1            0.156           0.040         5.234
+    ## 2            0.150           0.087         5.470
+    ## 3            0.073           0.037         5.580
+    ## 4            0.766           0.149         6.495
+    ## 5            0.144           0.046         6.685
+
+The offline estimate uses this same five-page run, so it describes the
+average cost of these pages. It is not an independent prediction. In
+live mode the comparison uses fresh measurements. Network conditions and
+Python startup can change the total.
+
+``` r
+c(estimated_work = forecast$ready_seconds,
+  measured_work = sum(clock$pages$download_seconds + clock$pages$extract_seconds),
+  measured_with_setup = clock$elapsed_seconds)
+```
+
+    ##      estimated_work       measured_work measured_with_setup
+    ##            1.647617            1.647617            6.686171
 
 ### Read every field from the retrieval
 
@@ -311,7 +359,7 @@ print(recorded)
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.8,
+To regenerate this page from the repository root with newsdragger 0.1.9,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`. Live mode
 will download missing archives and request selected pages.

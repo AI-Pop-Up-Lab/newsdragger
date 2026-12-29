@@ -4,7 +4,7 @@
 \alias{fetch_articles}
 \title{Retrieve selected pages while keeping failed draws}
 \usage{
-fetch_articles(articles, backend = c("trafilatura", "xml2"))
+fetch_articles(articles, backend = c("trafilatura", "xml2"), timing = FALSE)
 }
 \arguments{
 \item{articles}{A data frame from \code{\link[=sample_articles]{sample_articles()}} with a url column.}
@@ -12,6 +12,10 @@ fetch_articles(articles, backend = c("trafilatura", "xml2"))
 \item{backend}{Extraction method. The default, "trafilatura", calls Python
 locally through reticulate with comments disabled. "xml2" uses the
 previous article-paragraph rule and requires no Python installation.}
+
+\item{timing}{Logical. If TRUE, attach a timing list to the returned
+page table. Access it with \code{attr(result, "timing")} for an individual
+or \code{attr(result$pages, "timing")} for a sample. Defaults to FALSE.}
 }
 \value{
 The same rows with text and error columns. A failed request or
@@ -19,4 +23,13 @@ empty extraction has missing text and an explanation in error.
 }
 \description{
 Retrieve selected pages while keeping failed draws
+}
+\details{
+Timing uses wall-clock seconds from the start of retrieval,
+excluding inventory construction and sampling. The timing list contains
+started_at (Unix seconds), setup_seconds (time until the first request,
+including any Python and worker startup), elapsed_seconds (whole call)
+and pages in result order. Each page records its URL, download_seconds
+(including reading bytes), extract_seconds (NA if download failed) and
+ready_seconds (when the attempt finished, including failed attempts).
 }

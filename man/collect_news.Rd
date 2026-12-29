@@ -14,7 +14,8 @@ collect_news(
   popularity_weights = NULL,
   publisher_weights = NULL,
   inventory = NULL,
-  backend = c("trafilatura", "xml2")
+  backend = c("trafilatura", "xml2"),
+  timing = FALSE
 )
 }
 \arguments{
@@ -44,6 +45,10 @@ When supplied, skips all archive downloads and ignores cache.}
 \item{backend}{Extraction method. The default, "trafilatura", calls Python
 locally through reticulate with comments disabled. "xml2" uses the
 previous article-paragraph rule and requires no Python installation.}
+
+\item{timing}{Logical. If TRUE, attach a timing list to the returned
+page table. Access it with \code{attr(result, "timing")} for an individual
+or \code{attr(result$pages, "timing")} for a sample. Defaults to FALSE.}
 }
 \value{
 A data frame from \code{\link[=sample_articles]{sample_articles()}} or, with fetch enabled,
