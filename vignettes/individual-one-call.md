@@ -122,17 +122,8 @@ result
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader’s five distinct articles.
 
-### What did we retrieve from the five selected URLs?
-
-The original run used `collect_news(..., fetch = FALSE)` followed by
-`fetch_articles(result)` on the five selected rows. With `fetch = TRUE`,
-`collect_news()` samples the requested number of articles and extracts
-their text in a single call. It returns one row per selected URL.
-
-#### Which pages returned text?
-
-Use a saved run to inspect earlier responses, or request the five pages
-again. We match by URL to keep the reader’s draw order.
+For a live run, `fetch_articles()` reads the five pages with `xml2` and
+its libxml2 parser. Otherwise we match the saved records by URL.
 
 ``` r
 if (params$live) {
@@ -144,185 +135,38 @@ if (params$live) {
   stopifnot(!anyNA(position))
   recorded <- recorded[position, ]
 }
-characters <- recorded$characters
-names(recorded)
 ```
 
-    ## [1] "archive_id"      "publisher"       "url"             "error"
-    ## [5] "characters"      "first_paragraph"
+### What did we retrieve from the five selected URLs?
 
 ``` r
-recorded[c("archive_id", "publisher", "characters", "error")]
+print(recorded)
 ```
 
-    ##         archive_id   publisher characters error
-    ## 5   20260826010000 foxnews.com       5864  <NA>
-    ## 62  20260826101500 foxnews.com       5711  <NA>
-    ## 183 20260826210000 foxnews.com       5005  <NA>
-    ## 167 20260826200000     cnn.com       3956  <NA>
-    ## 67  20260826101500 foxnews.com       5412  <NA>
-
-#### Read every field from the retrieval
-
-**Extraction backend.** NewsDragger uses R’s `xml2` package and its
-libxml2 parser. `fetch_articles()` reads the HTML with
-`xml2::read_html()`. `article_text()` selects paragraphs inside article
-elements with XPath `//article//p`. If none exist, it uses `//p` across
-the page. It trims whitespace, drops empty paragraphs and joins the rest
-with blank lines. JavaScript does not run. Captions and other page
-content can appear in the output.
-
-The bundled `first_paragraph` is the first paragraph returned by the
-extractor for each URL. `characters` counts the complete extraction.
-Live runs and [local
-recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-use `cat(row$text)` to print the full response with its paragraph
-breaks.
-
-``` r
-for (i in seq_len(nrow(recorded))) {
-  row <- recorded[i, ]
-  if ("text" %in% names(row)) {
-    print(as.list(row[setdiff(names(row), "text")]))
-    cat(row$text, "\n")
-  } else {
-    print(as.list(row))
-  }
-}
-```
-
-    ## $archive_id
-    ## [1] "20260826010000"
-    ##
-    ## $publisher
-    ## [1] "foxnews.com"
-    ##
-    ## $url
-    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 5864
-    ##
-    ## $first_paragraph
-    ## [1] "Arizona GOP U.S. congressional candidate Dr. Zuhdi Jasser discusses the harmful rhetoric of Michigan U.S. Senate candidate Abdul El-Sayed and New York City Mayor Zohran Mamdani on ‘Life, Liberty & Levin.’"
-    ##
-    ## $archive_id
-    ## [1] "20260826101500"
-    ##
-    ## $publisher
-    ## [1] "foxnews.com"
-    ##
-    ## $url
-    ## [1] "https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 5711
-    ##
-    ## $first_paragraph
-    ## [1] "Justine Brooke Murray joins guest host Paul Gleiser on Fox Across America to give her take on why the Democratic Party's embrace of socialist policies and ideas will ultimately hurt them in November's midterm elections. "
-    ##
-    ## $archive_id
-    ## [1] "20260826210000"
-    ##
-    ## $publisher
-    ## [1] "foxnews.com"
-    ##
-    ## $url
-    ## [1] "https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 5005
-    ##
-    ## $first_paragraph
-    ## [1] "‘The Ambush at Abbey Gate: The Afghanistan Withdrawal’ is now streaming on Fox Nation."
-    ##
-    ## $archive_id
-    ## [1] "20260826200000"
-    ##
-    ## $publisher
-    ## [1] "cnn.com"
-    ##
-    ## $url
-    ## [1] "https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 3956
-    ##
-    ## $first_paragraph
-    ## [1] "A man arrested with a guillotine in the bed of his pickup truck near the US Capitol told officers it was “the real deal,” according to an affidavit."
-    ##
-    ## $archive_id
-    ## [1] "20260826101500"
-    ##
-    ## $publisher
-    ## [1] "foxnews.com"
-    ##
-    ## $url
-    ## [1] "https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 5412
-    ##
-    ## $first_paragraph
-    ## [1] "Sarah Goldberger, New York-based founder and CEO of Lord Jameson, tells Fox News Digital how ingredients like blueberries create colorful canine snacks and demonstrates the quality of the products by eating one herself."
-
-#### How many URLs passed each stage?
-
-``` r
-# The offline snapshot omits unrelated sources. Use the distinct URL
-# count recorded before filtering it, not the sum of quarter-hour counts.
-us_urls <- unname(news_example$totals["urls"])
-pool <- candidates(inventory, diet)
-
-# Keep the publisher order explicit so Fox News always appears first.
-eligible <- table(factor(pool$publisher, levels = diet))
-selected <- table(factor(result$publisher, levels = diet))
-us_urls
-```
-
-    ## [1] 56370
-
-``` r
-eligible
-```
-
-    ##
-    ## foxnews.com     cnn.com
-    ##         105         102
-
-``` r
-selected
-```
-
-    ##
-    ## foxnews.com     cnn.com
-    ##           4           1
-
-``` r
-c(requested = nrow(result), with_text = sum(!is.na(characters)))
-```
-
-    ## requested with_text
-    ##         5         5
-
-The original run contacted only five publisher pages. Four draws came
-from Fox News and one from CNN. This split arose by chance. There was no
-quota per publisher.
+    ##         archive_id   publisher
+    ## 5   20260826010000 foxnews.com
+    ## 62  20260826101500 foxnews.com
+    ## 183 20260826210000 foxnews.com
+    ## 167 20260826200000     cnn.com
+    ## 67  20260826101500 foxnews.com
+    ##                                                                                                                       url
+    ## 5   https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
+    ## 62                                 https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
+    ## 183  https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
+    ## 167                                   https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
+    ## 67            https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
+    ##     error characters
+    ## 5    <NA>       5864
+    ## 62   <NA>       5711
+    ## 183  <NA>       5005
+    ## 167  <NA>       3956
+    ## 67   <NA>       5412
+    ##                                                                                                                                                                                                                  first_paragraph
+    ## 5                   Arizona GOP U.S. congressional candidate Dr. Zuhdi Jasser discusses the harmful rhetoric of Michigan U.S. Senate candidate Abdul El-Sayed and New York City Mayor Zohran Mamdani on ‘Life, Liberty & Levin.’
+    ## 62  Justine Brooke Murray joins guest host Paul Gleiser on Fox Across America to give her take on why the Democratic Party's embrace of socialist policies and ideas will ultimately hurt them in November's midterm elections. 
+    ## 183                                                                                                                                       ‘The Ambush at Abbey Gate: The Afghanistan Withdrawal’ is now streaming on Fox Nation.
+    ## 167                                                                         A man arrested with a guillotine in the bed of his pickup truck near the US Capitol told officers it was “the real deal,” according to an affidavit.
+    ## 67   Sarah Goldberger, New York-based founder and CEO of Lord Jameson, tells Fox News Digital how ingredients like blueberries create colorful canine snacks and demonstrates the quality of the products by eating one herself.
 
 ## Estimate page retrieval time
 

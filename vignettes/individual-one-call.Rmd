@@ -100,17 +100,8 @@ result
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader's five distinct articles.
 
-### What did we retrieve from the five selected URLs?
-
-The original run used `collect_news(..., fetch = FALSE)` followed by
-`fetch_articles(result)` on the five selected rows. With `fetch = TRUE`,
-`collect_news()` samples the requested number of articles and extracts
-their text in a single call. It returns one row per selected URL.
-
-#### Which pages returned text?
-
-Use a saved run to inspect earlier responses, or request the five pages
-again. We match by URL to keep the reader’s draw order.
+For a live run, `fetch_articles()` reads the five pages with `xml2`
+and its libxml2 parser. Otherwise we match the saved records by URL.
 
 ```{r measurements}
 if (params$live) {
@@ -122,58 +113,13 @@ if (params$live) {
   stopifnot(!anyNA(position))
   recorded <- recorded[position, ]
 }
-characters <- recorded$characters
-names(recorded)
-recorded[c("archive_id", "publisher", "characters", "error")]
 ```
 
-#### Read every field from the retrieval
-
-**Extraction backend.** NewsDragger uses R’s `xml2` package and its
-libxml2 parser. `fetch_articles()` reads the HTML with `xml2::read_html()`.
-`article_text()` selects paragraphs inside article elements with XPath
-`//article//p`. If none exist, it uses `//p` across the page. It trims
-whitespace, drops empty paragraphs and joins the rest with blank lines.
-JavaScript does not run. Captions and other page content can appear in
-the output.
-
-The bundled `first_paragraph` is the first paragraph returned by the
-extractor for each URL. `characters` counts the complete extraction.
-Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-use `cat(row$text)` to print the full response with its paragraph breaks.
+### What did we retrieve from the five selected URLs?
 
 ```{r complete-records}
-for (i in seq_len(nrow(recorded))) {
-  row <- recorded[i, ]
-  if ("text" %in% names(row)) {
-    print(as.list(row[setdiff(names(row), "text")]))
-    cat(row$text, "\n")
-  } else {
-    print(as.list(row))
-  }
-}
+print(recorded)
 ```
-
-#### How many URLs passed each stage?
-
-```{r stages}
-# The offline snapshot omits unrelated sources. Use the distinct URL
-# count recorded before filtering it, not the sum of quarter-hour counts.
-us_urls <- unname(news_example$totals["urls"])
-pool <- candidates(inventory, diet)
-
-# Keep the publisher order explicit so Fox News always appears first.
-eligible <- table(factor(pool$publisher, levels = diet))
-selected <- table(factor(result$publisher, levels = diet))
-us_urls
-eligible
-selected
-c(requested = nrow(result), with_text = sum(!is.na(characters)))
-```
-
-The original run contacted only five publisher pages. Four draws came
-from Fox News and one from CNN. This split arose by chance. There was
-no quota per publisher.
 
 ## Estimate page retrieval time
 
