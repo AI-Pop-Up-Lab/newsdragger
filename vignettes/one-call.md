@@ -17,7 +17,12 @@ library(newsdragger)
 day <- "2026-08-26"
 diet <- c("foxnews.com", "cnn.com")
 cache <- file.path(path.expand("~"), "gdelt-cache")
+data.frame(day, publisher = diet)
 ```
+
+    ##          day   publisher
+    ## 1 2026-08-26 foxnews.com
+    ## 2 2026-08-26     cnn.com
 
 The live workflow is one call to `collect_news()`. For this walkthrough
 we keep the inventory separately so we can count all eligible URLs.
@@ -33,7 +38,11 @@ if (params$live) {
   inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
 }
 stopifnot(nrow(inventory$coverage) == 96L)
+c(slots = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
 ```
+
+    ##    slots eligible
+    ##       96      207
 
 ``` r
 # Set the seed immediately before the draw. Only the live run visits publishers.
@@ -43,7 +52,19 @@ result <- collect_news(
   inventory = inventory, cache = cache, fetch = params$live
 )
 stopifnot(length(unique(result$url)) == 5L)
+# Inspect the actual return columns and publisher mix before fetching more data.
+names(result)
 ```
+
+    ## [1] "slot"      "publisher" "url"
+
+``` r
+table(result$publisher)
+```
+
+    ##
+    ##     cnn.com foxnews.com
+    ##           1           4
 
 ## Observed collection results
 

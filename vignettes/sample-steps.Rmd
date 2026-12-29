@@ -21,6 +21,15 @@ render call to download missing archives and request selected pages.
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
 if (!exists("params")) params <- list(live = FALSE)
+# Lines starting with #> show offline results in the plain Rmd source.
+# The rendered guide prints the actual results in their place.
+show_code <- knitr::knit_hooks$get("source")
+knitr::knit_hooks$set(source = function(x, options) {
+  lines <- strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)[[1]]
+  code <- paste(lines[!startsWith(lines, "#>")], collapse = "\n")
+  if (!nzchar(trimws(code))) return("")
+  show_code(code, options)
+})
 # Trim trailing padding from console tables in the generated Markdown.
 standard_output <- knitr::knit_hooks$get("output")
 knitr::knit_hooks$set(output = function(x, options) {
@@ -41,6 +50,8 @@ inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger
 expected <- substr(basename(archive_urls(day)), 1, 14)
 stopifnot(identical(inventory$coverage$slot, expected))
 publishers(inventory)
+#> foxnews.com 105
+#> cnn.com     102
 ```
 
 For a new date or different sources, replace the snapshot with a single
@@ -51,6 +62,8 @@ if (params$live) {
   # Download GDELT metadata once for the group.
   inventory <- build_inventory(day, "US", cache = "~/gdelt-cache")
 }
+c(slots = nrow(inventory$coverage), matching_rows = sum(inventory$coverage$matches))
+#> slots 96   matching_rows 56370
 ```
 
 ## 2. Supply diets and counts by reader ID
@@ -62,6 +75,10 @@ k <- c(A = 5, B = 4, C = 3)
 # Inspect the number of eligible URLs before drawing.
 available <- vapply(diets, function(diet) nrow(candidates(inventory, diet)), integer(1))
 data.frame(available, requested = k)
+#>   available requested
+#> A       207         5
+#> B       105         4
+#> C       102         3
 ```
 
 ## 3. Draw independently and measure overlap
@@ -71,11 +88,20 @@ data.frame(available, requested = k)
 set.seed(7)
 assigned <- assign_articles(inventory, diets, k)
 table(assigned$reader, assigned$publisher)
+#>   cnn.com foxnews.com
+#> A       2           3
+#> B       0           4
+#> C       3           0
 # Count repeated URLs across readers without dropping any assignments.
 uses <- table(assigned$url)
 c(assignments = nrow(assigned), pages = length(uses))
+#> assignments 12   pages 11
 shared <- names(uses[uses > 1])
 assigned[assigned$url %in% shared, c("reader", "draw", "publisher")]
+#> A  1  foxnews.com
+#> B  3  foxnews.com
+shared
+#> https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
 ```
 
 Seed 7 illustrates overlap. A's first draw and B's third draw have the
@@ -90,27 +116,61 @@ The estimate excludes archive processing and worker startup.
 ```{r timing}
 # Estimate from the existing draw without making any new requests.
 estimate_fetch(assigned, seconds_per_page = 2, workers = 2L)
+#> reader  pages  solo_seconds  ready_seconds
+#> A           5            10              6
+#> B           4             8             12
+#> C           3             6             10
 ```
 
 The last page for A finishes at an estimated 6 seconds, B at 12 and
 C at 10. The batch returns together at roughly 12 seconds. The queues
 share work, so adding reader times would overstate elapsed time.
 
-## 4. Retrieve shared text and inspect one reader
+## 4. Retrieve shared text
+
+The offline example uses **synthetic HTML** so you can run the actual
+retrieval function without visiting publishers. Page 8 deliberately has
+no paragraphs. The live branch uses the selected URLs directly.
 
 ```{r retrieve}
 if (params$live) {
-  # Run only after reviewing the queue. One worker handles each publisher.
   out <- fetch_sample(assigned, workers = 2L)
-  # Match by URL to keep B's original draw order, including failed pages.
-  b <- subset(out$assignments, reader == "B")
-  positions <- match(b$url, out$pages$url)
-  b$text <- out$pages$text[positions]
-  b$error <- out$pages$error[positions]
-  data.frame(b[c("reader", "draw")], characters = nchar(b$text), error = b$error)
+} else {
+  # Give each distinct URL a local file. A shared URL keeps one file.
+  local_draws <- assigned
+  urls <- unique(assigned$url)
+  folder <- tempfile()
+  dir.create(folder)
+  paths <- file.path(folder, paste0(seq_along(urls), ".html"))
+  for (i in seq_along(paths)) {
+    html <- if (i == 8L) "<div>Empty</div>" else sprintf("<p>Example page %d</p>", i)
+    writeLines(html, paths[i])
+  }
+  local_draws$url <- paths[match(assigned$url, urls)]
+  out <- fetch_sample(local_draws)
 }
+# Count the page outcomes separately from reader assignments.
+c(assignments = nrow(out$assignments), pages = nrow(out$pages),
+  extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
+#> assignments 12   pages 11   extracted 10   failures 1
 ```
 
-The two workers can contact different publishers concurrently. A failed
-shared page produces one error available to every affected reader.
-Saving the two tables separately avoids storing the same text repeatedly.
+## 5. Match shared text back to reader B
+
+```{r reader-results}
+# Matching by URL preserves the draw order and the failed assignment.
+b <- subset(out$assignments, reader == "B")
+positions <- match(b$url, out$pages$url)
+b$text <- out$pages$text[positions]
+b$error <- out$pages$error[positions]
+knitr::kable(data.frame(draw = b$draw, page = positions,
+                        opening = substr(b$text, 1, 40), error = b$error))
+#> draw  page  opening         error
+#>    1     6  Example page 6  NA
+#>    2     7  Example page 7  NA
+#>    3     1  Example page 1  NA
+#>    4     8  NA              No paragraphs found
+```
+
+B's third draw reuses A's first page. The offline example keeps B's
+fourth draw even though extraction failed. Live outcomes will vary.

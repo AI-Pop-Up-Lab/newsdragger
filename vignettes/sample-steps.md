@@ -35,7 +35,11 @@ if (params$live) {
   # Download GDELT metadata once for the group.
   inventory <- build_inventory(day, "US", cache = "~/gdelt-cache")
 }
+c(slots = nrow(inventory$coverage), matching_rows = sum(inventory$coverage$matches))
 ```
+
+    ##         slots matching_rows
+    ##            96         56370
 
 ## 2. Supply diets and counts by reader ID
 
@@ -86,6 +90,12 @@ assigned[assigned$url %in% shared, c("reader", "draw", "publisher")]
     ## 1      A    1 foxnews.com
     ## 8      B    3 foxnews.com
 
+``` r
+shared
+```
+
+    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
+
 Seed 7 illustrates overlap. A’s first draw and B’s third draw have the
 same URL. We retain all 12 assignments and queue 11 pages.
 
@@ -109,22 +119,55 @@ The last page for A finishes at an estimated 6 seconds, B at 12 and C at
 10. The batch returns together at roughly 12 seconds. The queues share
 work, so adding reader times would overstate elapsed time.
 
-## 4. Retrieve shared text and inspect one reader
+## 4. Retrieve shared text
+
+The offline example uses **synthetic HTML** so you can run the actual
+retrieval function without visiting publishers. Page 8 deliberately has
+no paragraphs. The live branch uses the selected URLs directly.
 
 ``` r
 if (params$live) {
-  # Run only after reviewing the queue. One worker handles each publisher.
   out <- fetch_sample(assigned, workers = 2L)
-  # Match by URL to keep B's original draw order, including failed pages.
-  b <- subset(out$assignments, reader == "B")
-  positions <- match(b$url, out$pages$url)
-  b$text <- out$pages$text[positions]
-  b$error <- out$pages$error[positions]
-  data.frame(b[c("reader", "draw")], characters = nchar(b$text), error = b$error)
+} else {
+  # Give each distinct URL a local file. A shared URL keeps one file.
+  local_draws <- assigned
+  urls <- unique(assigned$url)
+  folder <- tempfile()
+  dir.create(folder)
+  paths <- file.path(folder, paste0(seq_along(urls), ".html"))
+  for (i in seq_along(paths)) {
+    html <- if (i == 8L) "<div>Empty</div>" else sprintf("<p>Example page %d</p>", i)
+    writeLines(html, paths[i])
+  }
+  local_draws$url <- paths[match(assigned$url, urls)]
+  out <- fetch_sample(local_draws)
 }
+# Count the page outcomes separately from reader assignments.
+c(assignments = nrow(out$assignments), pages = nrow(out$pages),
+  extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
 ```
 
-The two workers can contact different publishers concurrently. A failed
-shared page produces one error available to every affected reader.
-Saving the two tables separately avoids storing the same text
-repeatedly.
+    ## assignments       pages   extracted    failures
+    ##          12          11          10           1
+
+## 5. Match shared text back to reader B
+
+``` r
+# Matching by URL preserves the draw order and the failed assignment.
+b <- subset(out$assignments, reader == "B")
+positions <- match(b$url, out$pages$url)
+b$text <- out$pages$text[positions]
+b$error <- out$pages$error[positions]
+knitr::kable(data.frame(draw = b$draw, page = positions,
+                        opening = substr(b$text, 1, 40), error = b$error))
+```
+
+| draw | page | opening        | error               |
+|-----:|-----:|:---------------|:--------------------|
+|    1 |    6 | Example page 6 | NA                  |
+|    2 |    7 | Example page 7 | NA                  |
+|    3 |    1 | Example page 1 | NA                  |
+|    4 |    8 | NA             | No paragraphs found |
+
+B’s third draw reuses A’s first page. The offline example keeps B’s
+fourth draw even though extraction failed. Live outcomes will vary.

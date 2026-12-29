@@ -39,8 +39,8 @@ if (params$live) {
   inventory <- build_inventory(day, reader$country, cache)
   first <- read_gkg(file.path(cache, basename(slots[1])), reader$country)
   # Inspect the first quarter-hour separately from the whole day.
-  nrow(first)
-  nrow(inventory$articles)
+  print(c(first_slot = nrow(first), distinct_urls = nrow(inventory$articles),
+          sources = nrow(publishers(inventory))))
 }
 ```
 
@@ -65,16 +65,39 @@ if (!params$live) {
 }
 ```
 
+Inspect the first three archive counts and one eligible metadata row.
+The snapshot keeps the match counts for every source before applying the
+diet.
+
+``` r
+head(inventory$coverage, 3)
+```
+
+    ##             slot matches
+    ## 1 20260826000000     659
+    ## 2 20260826001500     657
+    ## 3 20260826003000     660
+
+``` r
+first_match <- head(candidates(inventory, reader$diet), 1)
+knitr::kable(first_match[c("slot", "publisher")], row.names = FALSE)
+```
+
+| slot           | publisher   |
+|:---------------|:------------|
+| 20260826001500 | foxnews.com |
+
 ## 3. Check every slot
 
 ``` r
 coverage <- inventory$coverage
 # Compare timestamps in order. A count of 96 alone could hide duplicates.
 stopifnot(identical(coverage$slot, substr(basename(slots), 1, 14)))
-sum(coverage$matches)
+c(slots_checked = nrow(coverage), matching_rows = sum(coverage$matches))
 ```
 
-    ## [1] 56370
+    ## slots_checked matching_rows
+    ##            96         56370
 
 ``` r
 plot((seq_along(slots) - 1) / 4, coverage$matches, type = "h",
@@ -128,6 +151,13 @@ knitr::kable(draw[c("slot", "publisher")], row.names = FALSE)
 | 20260826200000 | cnn.com     |
 | 20260826101500 | foxnews.com |
 
+``` r
+# Inspect a selected URL without contacting the publisher.
+draw$url[1]
+```
+
+    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
+
 The sample contains four Fox News URLs and one CNN URL. To explore a
 different assumption, give each CNN URL double weight. This optional
 scenario leaves the original draw unchanged and makes no web requests.
@@ -137,12 +167,12 @@ scenario leaves the original draw unchanged and makes no web requests.
 set.seed(26)
 alternative <- sample_articles(inventory, reader$diet, reader$k,
                                publisher_weights = c(foxnews.com = 1, cnn.com = 2))
-table(alternative$publisher)
+rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
 ```
 
-    ##
-    ##     cnn.com foxnews.com
-    ##           3           2
+    ##          cnn.com foxnews.com
+    ## uniform        1           4
+    ## weighted       3           2
 
 ### Estimate page retrieval time
 
@@ -162,21 +192,33 @@ Five sequential page attempts at this rate take about 10 seconds.
 
 ## 6. Retrieve just the original five
 
+The offline table uses the recorded character counts for the original
+seed-26 draw. A live run measures the current pages instead.
+
 ``` r
 if (params$live) {
-  # Review the addresses before requesting any publisher pages.
-  print(draw$url)
   result <- fetch_articles(draw)
-  # Keep failures in the same positions and inspect successful text manually.
-  data.frame(source = result$publisher, characters = nchar(result$text), error = result$error)
-  substr(result$text[1], 1, 200)
+  characters <- nchar(result$text)
+  errors <- result$error
+} else {
+  # Recorded for the five URLs in the order shown above.
+  characters <- c(5864L, 5711L, 5005L, 3956L, 5412L)
+  errors <- rep(NA_character_, 5L)
 }
+knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
+                        characters, error = errors))
 ```
 
-In our live run the five paragraph strings contained 5,864, 5,711,
-5,005, 3,956 and 5,412 characters in draw order. Pages can change. A
-successful parse can include a paywall or unrelated paragraphs. Here is
-how the same helper handles a small page offline.
+| draw | source      | characters | error |
+|-----:|:------------|-----------:|:------|
+|    1 | foxnews.com |       5864 | NA    |
+|    2 | foxnews.com |       5711 | NA    |
+|    3 | foxnews.com |       5005 | NA    |
+|    4 | cnn.com     |       3956 | NA    |
+|    5 | foxnews.com |       5412 | NA    |
+
+A successful parse can include a paywall or unrelated paragraphs. Here
+is how the same helper handles a small page offline.
 
 ``` r
 # The article element takes precedence over the navigation paragraph.
@@ -185,3 +227,10 @@ article_text(page)
 ```
 
     ## [1] "First paragraph."
+
+``` r
+# A document with no paragraphs returns missing text.
+article_text(xml2::read_html("<div>Menu only</div>"))
+```
+
+    ## [1] NA

@@ -21,6 +21,15 @@ render call to download missing archives and request selected pages.
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
 if (!exists("params")) params <- list(live = FALSE)
+# Lines starting with #> show offline results in the plain Rmd source.
+# The rendered guide prints the actual results in their place.
+show_code <- knitr::knit_hooks$get("source")
+knitr::knit_hooks$set(source = function(x, options) {
+  lines <- strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)[[1]]
+  code <- paste(lines[!startsWith(lines, "#>")], collapse = "\n")
+  if (!nzchar(trimws(code))) return("")
+  show_code(code, options)
+})
 # Trim trailing padding from console tables in the generated Markdown.
 standard_output <- knitr::knit_hooks$get("output")
 knitr::knit_hooks$set(output = function(x, options) {
@@ -42,6 +51,7 @@ reader <- list(country = "US", diet = c("foxnews.com", "cnn.com"), k = 5L)
 slots <- archive_urls(day)
 # Check both ends of the window before downloading anything.
 basename(slots[c(1, length(slots))])
+#> "20260826000000.gkg.csv.zip" "20260826234500.gkg.csv.zip"
 ```
 
 ## 2. Read the metadata
@@ -58,8 +68,8 @@ if (params$live) {
   inventory <- build_inventory(day, reader$country, cache)
   first <- read_gkg(file.path(cache, basename(slots[1])), reader$country)
   # Inspect the first quarter-hour separately from the whole day.
-  nrow(first)
-  nrow(inventory$articles)
+  print(c(first_slot = nrow(first), distinct_urls = nrow(inventory$articles),
+          sources = nrow(publishers(inventory))))
 }
 ```
 
@@ -83,13 +93,28 @@ if (!params$live) {
 }
 ```
 
+Inspect the first three archive counts and one eligible metadata row.
+The snapshot keeps the match counts for every source before applying the diet.
+
+```{r inventory-preview}
+head(inventory$coverage, 3)
+#> slot             matches
+#> 20260826000000       659
+#> 20260826001500       657
+#> 20260826003000       660
+first_match <- head(candidates(inventory, reader$diet), 1)
+knitr::kable(first_match[c("slot", "publisher")], row.names = FALSE)
+#> 20260826001500  foxnews.com
+```
+
 ## 3. Check every slot
 
 ```{r coverage, fig.cap="US metadata matches per quarter-hour, before restricting publishers.", fig.width=7, fig.height=3}
 coverage <- inventory$coverage
 # Compare timestamps in order. A count of 96 alone could hide duplicates.
 stopifnot(identical(coverage$slot, substr(basename(slots), 1, 14)))
-sum(coverage$matches)
+c(slots_checked = nrow(coverage), matching_rows = sum(coverage$matches))
+#> slots_checked 96   matching_rows 56370
 plot((seq_along(slots) - 1) / 4, coverage$matches, type = "h",
      xlab = "Hour (UTC)", ylab = "Matching rows", col = "#176967", lwd = 2)
 ```
@@ -99,8 +124,11 @@ plot((seq_along(slots) - 1) / 4, coverage$matches, type = "h",
 ```{r}
 # Search is forgiving. Eligibility uses the exact domain shown in the result.
 publishers(inventory, "Fox News")
+#> publisher   count
+#> foxnews.com   105
 pool <- candidates(inventory, reader$diet)
 table(pool$publisher)
+#> cnn.com 102   foxnews.com 105
 ```
 
 Fox News supplies 105 of 207 URLs. Its chance on the first draw is
@@ -114,6 +142,14 @@ set.seed(26)
 draw <- sample_articles(inventory, reader$diet, reader$k)
 stopifnot(nrow(draw) == reader$k, !anyDuplicated(draw$url))
 knitr::kable(draw[c("slot", "publisher")], row.names = FALSE)
+#> 20260826010000  foxnews.com
+#> 20260826101500  foxnews.com
+#> 20260826210000  foxnews.com
+#> 20260826200000  cnn.com
+#> 20260826101500  foxnews.com
+# Inspect a selected URL without contacting the publisher.
+draw$url[1]
+#> https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
 ```
 
 The sample contains four Fox News URLs and one CNN URL. To explore a
@@ -125,7 +161,10 @@ scenario leaves the original draw unchanged and makes no web requests.
 set.seed(26)
 alternative <- sample_articles(inventory, reader$diet, reader$k,
                                publisher_weights = c(foxnews.com = 1, cnn.com = 2))
-table(alternative$publisher)
+rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
+#>          cnn.com foxnews.com
+#> uniform        1           4
+#> weighted       3           2
 ```
 
 ### Estimate page retrieval time
@@ -137,25 +176,37 @@ The estimate excludes archive processing and worker startup.
 ```{r timing}
 # Estimate from the existing draw without making any new requests.
 estimate_fetch(draw, seconds_per_page = 2)
+#> reader       pages  solo_seconds  ready_seconds
+#> individual       5            10             10
 ```
 
 Five sequential page attempts at this rate take about 10 seconds.
 
 ## 6. Retrieve just the original five
 
+The offline table uses the recorded character counts for the original
+seed-26 draw. A live run measures the current pages instead.
+
 ```{r retrieve}
 if (params$live) {
-  # Review the addresses before requesting any publisher pages.
-  print(draw$url)
   result <- fetch_articles(draw)
-  # Keep failures in the same positions and inspect successful text manually.
-  data.frame(source = result$publisher, characters = nchar(result$text), error = result$error)
-  substr(result$text[1], 1, 200)
+  characters <- nchar(result$text)
+  errors <- result$error
+} else {
+  # Recorded for the five URLs in the order shown above.
+  characters <- c(5864L, 5711L, 5005L, 3956L, 5412L)
+  errors <- rep(NA_character_, 5L)
 }
+knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
+                        characters, error = errors))
+#> draw  source       characters  error
+#>    1  foxnews.com        5864  NA
+#>    2  foxnews.com        5711  NA
+#>    3  foxnews.com        5005  NA
+#>    4  cnn.com            3956  NA
+#>    5  foxnews.com        5412  NA
 ```
 
-In our live run the five paragraph strings contained 5,864, 5,711,
-5,005, 3,956 and 5,412 characters in draw order. Pages can change.
 A successful parse can include a paywall or unrelated paragraphs.
 Here is how the same helper handles a small page offline.
 
@@ -163,4 +214,8 @@ Here is how the same helper handles a small page offline.
 # The article element takes precedence over the navigation paragraph.
 page <- xml2::read_html("<p>Menu</p><article><p>First paragraph.</p></article>")
 article_text(page)
+#> "First paragraph."
+# A document with no paragraphs returns missing text.
+article_text(xml2::read_html("<div>Menu only</div>"))
+#> NA
 ```

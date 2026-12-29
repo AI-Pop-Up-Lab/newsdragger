@@ -21,6 +21,15 @@ render call to download missing archives and request selected pages.
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
 if (!exists("params")) params <- list(live = FALSE)
+# Lines starting with #> show offline results in the plain Rmd source.
+# The rendered guide prints the actual results in their place.
+show_code <- knitr::knit_hooks$get("source")
+knitr::knit_hooks$set(source = function(x, options) {
+  lines <- strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)[[1]]
+  code <- paste(lines[!startsWith(lines, "#>")], collapse = "\n")
+  if (!nzchar(trimws(code))) return("")
+  show_code(code, options)
+})
 # Trim trailing padding from console tables in the generated Markdown.
 standard_output <- knitr::knit_hooks$get("output")
 knitr::knit_hooks$set(output = function(x, options) {
@@ -38,6 +47,9 @@ library(newsdragger)
 day <- "2026-08-26"
 diet <- c("foxnews.com", "cnn.com")
 cache <- file.path(path.expand("~"), "gdelt-cache")
+data.frame(day, publisher = diet)
+#> 2026-08-26  foxnews.com
+#> 2026-08-26  cnn.com
 ```
 
 The live workflow is one call to `collect_news()`. For this walkthrough
@@ -54,6 +66,8 @@ if (params$live) {
   inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
 }
 stopifnot(nrow(inventory$coverage) == 96L)
+c(slots = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
+#> slots 96   eligible 207
 ```
 
 ```{r draw}
@@ -64,6 +78,11 @@ result <- collect_news(
   inventory = inventory, cache = cache, fetch = params$live
 )
 stopifnot(length(unique(result$url)) == 5L)
+# Inspect the actual return columns and publisher mix before fetching more data.
+names(result)
+table(result$publisher)
+#> "slot" "publisher" "url"
+#> cnn.com 1   foxnews.com 4
 ```
 
 ## Observed collection results
@@ -100,6 +119,12 @@ if (params$live) {
 }
 knitr::kable(data.frame(result[c("slot", "publisher")], characters, error = errors),
              row.names = FALSE, format.args = list(big.mark = ","))
+#> slot            publisher    characters  error
+#> 20260826010000  foxnews.com       5,864  NA
+#> 20260826101500  foxnews.com       5,711  NA
+#> 20260826210000  foxnews.com       5,005  NA
+#> 20260826200000  cnn.com           3,956  NA
+#> 20260826101500  foxnews.com       5,412  NA
 ```
 
 An `NA` error means no error was recorded. Paragraphs can include
@@ -107,6 +132,7 @@ boilerplate. Inspect the first URL and, when available, its opening text.
 
 ```{r inspect}
 result$url[1]
+#> https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
 if (params$live) print(substr(result$text[1], 1, 200))
 ```
 
@@ -130,6 +156,10 @@ stages <- data.frame(
                paste(nrow(result), sum(!is.na(characters)), sep = " / "))
 )
 knitr::kable(stages, align = c("l", "r"))
+#> Distinct US metadata URLs             56,370
+#> Eligible Fox News / CNN URLs       105 / 102
+#> Selected Fox News / CNN URLs           4 / 1
+#> Pages requested / returning paragraphs 5 / 5
 ```
 
 The original run contacted only five publisher pages. Four draws came
@@ -145,6 +175,8 @@ The estimate excludes archive processing and worker startup.
 ```{r timing}
 # Estimate from the existing draw without making any new requests.
 estimate_fetch(result, seconds_per_page = 2)
+#> reader       pages  solo_seconds  ready_seconds
+#> individual       5            10             10
 ```
 
 Five sequential page attempts at this rate take about 10 seconds.
