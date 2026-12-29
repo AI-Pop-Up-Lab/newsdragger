@@ -272,16 +272,21 @@ R_RD4PDF=times,hyper R CMD Rd2pdf --internals --no-preview --force -o manual.pdf
 
 ### GitHub guides
 
-After installing the current package, run this from the checkout root
-with Pandoc, knitr and rmarkdown available. Each guide uses the offline
-example. Optional live requests remain visible as code blocks.
+Download or clone this repository and open R at its root. With newsdragger,
+knitr, rmarkdown and Pandoc installed, run the following to rebuild all
+four Markdown files and the chart. The default uses the bundled snapshot
+and recorded fetch measurements. No network access is needed to render.
 
 ```r
-# Render the same R Markdown sources used for the installed HTML guides.
+# Each guide runs top to bottom in its own environment.
 for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
-  path <- rmarkdown::render(guide, output_format = rmarkdown::github_document(html_preview = FALSE),
-                    envir = new.env())
-  # Remove trailing spaces printed by R tables.
-  writeLines(trimws(readLines(path), which = "right"), path)
+  rmarkdown::render(guide, "github_document", envir = new.env())
 }
 ```
+
+For just one guide, run
+`rmarkdown::render("vignettes/one-call.Rmd", "github_document")`.
+To repeat the live collection, add `params = list(live = TRUE)` to that
+call. This downloads missing metadata and requests selected publisher
+pages. Live results can change. Render again offline before committing
+the published example.

@@ -1,11 +1,32 @@
 ---
 title: "A sample of readers in one call"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette: default
+  github_document:
+    html_preview: false
+params:
+  live: false
 vignette: >
   %\VignetteIndexEntry{A sample of readers in one call}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
+
+To regenerate this page from the repository root with newsdragger,
+knitr, rmarkdown and Pandoc installed, run
+`rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
+The default run is offline. Add `params = list(live = TRUE)` to the
+render call to download missing archives and request selected pages.
+
+```{r setup, include=FALSE}
+# Running chunks directly outside render() also defaults to offline mode.
+if (!exists("params")) params <- list(live = FALSE)
+# Trim trailing padding from console tables in the generated Markdown.
+standard_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  standard_output(gsub("[ ]+\n", "\n", x), options)
+})
+```
 
 ## Preview a day for three readers
 
@@ -51,16 +72,18 @@ share work, so adding reader times would overstate elapsed time.
 
 ## Run the full workflow online
 
-```{r live, eval=FALSE}
-# Reuse one daily inventory and request each selected URL once.
-set.seed(7)
-out <- collect_sample(
-  day = "2026-08-26", diets = diets, k = k, country = "US",
-  cache = "~/gdelt-cache", fetch = TRUE, workers = 2L
-)
-# Store the assignments and shared page table together for later analysis.
-saveRDS(out, "sample-2026-08-26.rds")
-table(is.na(out$pages$error))
+```{r live}
+if (params$live) {
+  # Reuse one daily inventory and request each selected URL once.
+  set.seed(7)
+  out <- collect_sample(
+    day = "2026-08-26", diets = diets, k = k, country = "US",
+    cache = "~/gdelt-cache", fetch = TRUE, workers = 2L
+  )
+  # Save both tables to a new file without overwriting an earlier run.
+  saveRDS(out, tempfile(fileext = ".rds"))
+  table(is.na(out$pages$error))
+}
 ```
 
 If you already approved a preview, use

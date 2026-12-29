@@ -1,6 +1,12 @@
 A sample of readers in one call
 ================
 
+To regenerate this page from the repository root with newsdragger,
+knitr, rmarkdown and Pandoc installed, run
+`rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
+The default run is offline. Add `params = list(live = TRUE)` to the
+render call to download missing archives and request selected pages.
+
 ## Preview a day for three readers
 
 The snapshot contains every eligible URL for these diets across the full
@@ -60,15 +66,17 @@ work, so adding reader times would overstate elapsed time.
 ## Run the full workflow online
 
 ``` r
-# Reuse one daily inventory and request each selected URL once.
-set.seed(7)
-out <- collect_sample(
-  day = "2026-08-26", diets = diets, k = k, country = "US",
-  cache = "~/gdelt-cache", fetch = TRUE, workers = 2L
-)
-# Store the assignments and shared page table together for later analysis.
-saveRDS(out, "sample-2026-08-26.rds")
-table(is.na(out$pages$error))
+if (params$live) {
+  # Reuse one daily inventory and request each selected URL once.
+  set.seed(7)
+  out <- collect_sample(
+    day = "2026-08-26", diets = diets, k = k, country = "US",
+    cache = "~/gdelt-cache", fetch = TRUE, workers = 2L
+  )
+  # Save both tables to a new file without overwriting an earlier run.
+  saveRDS(out, tempfile(fileext = ".rds"))
+  table(is.na(out$pages$error))
+}
 ```
 
 If you already approved a preview, use

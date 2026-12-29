@@ -1,6 +1,12 @@
 A sample of readers, step by step
 ================
 
+To regenerate this page from the repository root with newsdragger,
+knitr, rmarkdown and Pandoc installed, run
+`rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
+The default run is offline. Add `params = list(live = TRUE)` to the
+render call to download missing archives and request selected pages.
+
 ## 1. Share one day of metadata
 
 Three readers share the US location filter on 26 August 2026 UTC. The
@@ -25,8 +31,10 @@ live inventory before sampling. Run separate groups for different
 countries.
 
 ``` r
-# Download GDELT metadata once for the group.
-inventory <- build_inventory(day, "US", cache = "~/gdelt-cache")
+if (params$live) {
+  # Download GDELT metadata once for the group.
+  inventory <- build_inventory(day, "US", cache = "~/gdelt-cache")
+}
 ```
 
 ## 2. Supply diets and counts by reader ID
@@ -104,14 +112,16 @@ work, so adding reader times would overstate elapsed time.
 ## 4. Retrieve shared text and inspect one reader
 
 ``` r
-# Run only after reviewing the queue. One worker handles each publisher.
-out <- fetch_sample(assigned, workers = 2L)
-# Match by URL to keep B's original draw order, including failed pages.
-b <- subset(out$assignments, reader == "B")
-positions <- match(b$url, out$pages$url)
-b$text <- out$pages$text[positions]
-b$error <- out$pages$error[positions]
-data.frame(b[c("reader", "draw")], characters = nchar(b$text), error = b$error)
+if (params$live) {
+  # Run only after reviewing the queue. One worker handles each publisher.
+  out <- fetch_sample(assigned, workers = 2L)
+  # Match by URL to keep B's original draw order, including failed pages.
+  b <- subset(out$assignments, reader == "B")
+  positions <- match(b$url, out$pages$url)
+  b$text <- out$pages$text[positions]
+  b$error <- out$pages$error[positions]
+  data.frame(b[c("reader", "draw")], characters = nchar(b$text), error = b$error)
+}
 ```
 
 The two workers can contact different publishers concurrently. A failed

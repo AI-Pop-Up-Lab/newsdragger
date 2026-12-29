@@ -1,6 +1,12 @@
 One persona, one UTC day, step by step
 ================
 
+To regenerate this page from the repository root with newsdragger,
+knitr, rmarkdown and Pandoc installed, run
+`rmarkdown::render("vignettes/steps.Rmd", "github_document")`. The
+default run is offline. Add `params = list(live = TRUE)` to the render
+call to download missing archives and request selected pages.
+
 How might a US reader who follows Fox News and CNN encounter five
 stories on 26 August 2026? We model five opportunities to read. A draw
 says nothing about actual readership.
@@ -21,19 +27,21 @@ basename(slots[c(1, length(slots))])
 
 ## 2. Read the metadata
 
-The next block rebuilds the example from GDELT. Run it manually to
+The next block rebuilds the example from GDELT. Enable live mode to
 download about 501 MiB of compressed metadata. The first call reads all
 96 slots. The second inspects one cached ZIP with the same parser.
 Neither call visits publishers.
 
 ``` r
-# Choose a persistent directory so a second run can reuse completed ZIPs.
-cache <- file.path(path.expand("~"), "gdelt-cache")
-inventory <- build_inventory(day, reader$country, cache)
-first <- read_gkg(file.path(cache, basename(slots[1])), reader$country)
-# Inspect the first quarter-hour separately from the whole day.
-nrow(first)
-nrow(inventory$articles)
+if (params$live) {
+  # Choose a persistent directory so a second run can reuse completed ZIPs.
+  cache <- file.path(path.expand("~"), "gdelt-cache")
+  inventory <- build_inventory(day, reader$country, cache)
+  first <- read_gkg(file.path(cache, basename(slots[1])), reader$country)
+  # Inspect the first quarter-hour separately from the whole day.
+  nrow(first)
+  nrow(inventory$articles)
+}
 ```
 
 | Scope                             | Observed result |
@@ -47,12 +55,14 @@ looks for a literal `#US#` in field 11. An international page that
 mentions the US can qualify. We keep the first occurrence of each URL.
 
 For offline use the package ships all 96 match counts and **only the 207
-URLs in this reader’s diet**. Skip this block if you ran the live
-rebuild above.
+URLs in this reader’s diet**. The offline branch leaves a live inventory
+untouched.
 
 ``` r
-# This snapshot contains no publisher text.
-inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+if (!params$live) {
+  # This snapshot contains no publisher text.
+  inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+}
 ```
 
 ## 3. Check every slot
@@ -153,12 +163,14 @@ Five sequential page attempts at this rate take about 10 seconds.
 ## 6. Retrieve just the original five
 
 ``` r
-# Review the addresses before requesting any publisher pages.
-print(draw$url)
-result <- fetch_articles(draw)
-# Keep failures in the same positions and inspect successful text manually.
-data.frame(source = result$publisher, characters = nchar(result$text), error = result$error)
-substr(result$text[1], 1, 200)
+if (params$live) {
+  # Review the addresses before requesting any publisher pages.
+  print(draw$url)
+  result <- fetch_articles(draw)
+  # Keep failures in the same positions and inspect successful text manually.
+  data.frame(source = result$publisher, characters = nchar(result$text), error = result$error)
+  substr(result$text[1], 1, 200)
+}
 ```
 
 In our live run the five paragraph strings contained 5,864, 5,711,

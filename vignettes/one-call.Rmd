@@ -1,58 +1,142 @@
 ---
 title: "One persona, one UTC day, one call"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette: default
+  github_document:
+    html_preview: false
+params:
+  live: false
 vignette: >
   %\VignetteIndexEntry{One persona, one UTC day, one call}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-Our example reader follows Fox News and CNN. We want five distinct
+To regenerate this page from the repository root with newsdragger,
+knitr, rmarkdown and Pandoc installed, run
+`rmarkdown::render("vignettes/one-call.Rmd", "github_document")`.
+The default run is offline. Add `params = list(live = TRUE)` to the
+render call to download missing archives and request selected pages.
+
+```{r setup, include=FALSE}
+# Running chunks directly outside render() also defaults to offline mode.
+if (!exists("params")) params <- list(live = FALSE)
+# Trim trailing padding from console tables in the generated Markdown.
+standard_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  standard_output(gsub("[ ]+\n", "\n", x), options)
+})
+```
+
+Our example reader follows Fox News and CNN. We draw five distinct
 URLs from the 96 quarter-hour GDELT archives for 26 August 2026 UTC.
 
-## Run the entire workflow online
+## Run the workflow
 
-```{r live, eval=FALSE}
+```{r inputs}
 library(newsdragger)
-# GDELT supplies metadata. Only the five selected pages are requested.
+day <- "2026-08-26"
+diet <- c("foxnews.com", "cnn.com")
+cache <- file.path(path.expand("~"), "gdelt-cache")
+```
+
+The live workflow is one call to `collect_news()`. For this walkthrough
+we keep the inventory separately so we can count all eligible URLs.
+Passing it to `collect_news()` skips a second download and parse.
+For a standalone live call, omit `inventory` and set `fetch = TRUE`.
+
+```{r inventory}
+if (params$live) {
+  # Read about 501 MiB of GDELT metadata, reusing cached archives.
+  inventory <- build_inventory(day, country = "US", cache = cache)
+} else {
+  # All 96 match counts and all 207 URLs for the two sources are bundled.
+  inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+}
+stopifnot(nrow(inventory$coverage) == 96L)
+```
+
+```{r draw}
+# Set the seed immediately before the draw. Only the live run visits publishers.
 set.seed(26)
 result <- collect_news(
-  day = "2026-08-26",
-  country = "US",                       # Mentioned location
-  diet = c("foxnews.com", "cnn.com"),   # This reader's sources
-  k = 5L,                               # Total across both sources
-  cache = file.path(path.expand("~"), "gdelt-cache"),
-  fetch = TRUE                          # Opt in to publisher requests
+  day = day, country = "US", diet = diet, k = 5L,
+  inventory = inventory, cache = cache, fetch = params$live
 )
-# Save every assignment, even when a page failed to load.
-saveRDS(result, "reader-01-2026-08-26.rds")
-data.frame(result[c("slot", "publisher")], characters = nchar(result$text),
-           error = result$error)
+stopifnot(length(unique(result$url)) == 5L)
 ```
 
-Allow about 501 MiB for the compressed archives. Subsequent runs reuse
-the ZIPs. Publisher responses are not cached. To review the sample before
-contacting publishers, leave out `fetch = TRUE`.
+## Observed collection results
 
-## Reproduce the draw offline
+The original run used `collect_news(..., fetch = FALSE)` followed by
+`fetch_articles(result)` on the five selected rows. With `fetch = TRUE`,
+the call above performs both steps. It returns one row per selected URL.
+The first two counts below come from the inventory.
 
-The bundled snapshot keeps all 207 eligible URLs for this one diet and
-the match counts for the whole day. It cannot answer questions about
-other publishers. It contains no article text.
+### Which pages returned text?
 
-```{r}
-library(newsdragger)
-# Supply the saved inventory to skip the metadata downloads.
-snapshot <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
-set.seed(26)
-draw <- collect_news("2026-08-26", c("foxnews.com", "cnn.com"), k = 5L,
-                     country = "US", inventory = snapshot)
-# Check that we covered the day and sampled five different URLs.
-stopifnot(nrow(snapshot$coverage) == 96L, length(unique(draw$url)) == 5L)
-knitr::kable(draw[c("slot", "publisher")], row.names = FALSE)
+The offline example uses the recorded lengths and errors from the five
+requests. We match by URL so a different draw cannot silently inherit
+another page's result. The snapshot contains no publisher text.
+
+```{r measurements}
+if (params$live) {
+  # Failed pages remain in the result and have missing text.
+  characters <- nchar(result$text)
+  errors <- result$error
+} else {
+  # Historical observations, in the order of the original requests.
+  recorded_urls <- c(
+    "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb",
+    "https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation",
+    "https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary",
+    "https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le",
+    "https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches"
+  )
+  position <- match(result$url, recorded_urls)
+  stopifnot(!anyNA(position))
+  characters <- c(5864L, 5711L, 5005L, 3956L, 5412L)[position]
+  errors <- rep(NA_character_, 5L)
+}
+knitr::kable(data.frame(result[c("slot", "publisher")], characters, error = errors),
+             row.names = FALSE, format.args = list(big.mark = ","))
 ```
 
-### Estimate page retrieval time
+An `NA` error means no error was recorded. Paragraphs can include
+boilerplate. Inspect the first URL and, when available, its opening text.
+
+```{r inspect}
+result$url[1]
+if (params$live) print(substr(result$text[1], 1, 200))
+```
+
+### How many URLs passed each stage?
+
+```{r stages}
+# The offline snapshot omits unrelated sources. Use the distinct URL
+# count recorded before filtering it, not the sum of quarter-hour counts.
+us_urls <- if (params$live) nrow(inventory$articles) else 56370L
+pool <- candidates(inventory, diet)
+
+# Keep the publisher order explicit so Fox News always appears first.
+eligible <- table(factor(pool$publisher, levels = diet))
+selected <- table(factor(result$publisher, levels = diet))
+stages <- data.frame(
+  Stage = c("Distinct US metadata URLs", "Eligible Fox News / CNN URLs",
+            "Selected Fox News / CNN URLs", "Pages requested / returning paragraphs"),
+  Observed = c(format(us_urls, big.mark = ","),
+               paste(eligible, collapse = " / "),
+               paste(selected, collapse = " / "),
+               paste(nrow(result), sum(!is.na(characters)), sep = " / "))
+)
+knitr::kable(stages, align = c("l", "r"))
+```
+
+The original run contacted only five publisher pages. Four draws came
+from Fox News and one from CNN. This split arose by chance. There was
+no quota per publisher.
+
+## Estimate page retrieval time
 
 Two seconds per page is an illustrative assumption. Replace it with
 elapsed seconds divided by pages attempted in a comparable serial run.
@@ -60,19 +144,7 @@ The estimate excludes archive processing and worker startup.
 
 ```{r timing}
 # Estimate from the existing draw without making any new requests.
-estimate_fetch(draw, seconds_per_page = 2)
+estimate_fetch(result, seconds_per_page = 2)
 ```
 
 Five sequential page attempts at this rate take about 10 seconds.
-
-| Stage | Observed in the live example |
-|---|---:|
-| US metadata URLs | 56,370 |
-| Eligible Fox News / CNN URLs | 105 / 102 |
-| Selected Fox News / CNN URLs | 4 / 1 |
-| Pages requested / returning paragraphs | 5 / 5 |
-
-Each URL had the same initial chance. The observed four-to-one split
-is a single random outcome. Changing the seed changes the sample.
-The step-by-step vignette explains how to inspect the pool and adjust
-weights before retrieval.
