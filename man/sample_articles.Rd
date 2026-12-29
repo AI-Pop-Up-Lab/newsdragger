@@ -4,13 +4,7 @@
 \alias{sample_articles}
 \title{Draw distinct articles for one media diet}
 \usage{
-sample_articles(
-  inventory,
-  diet,
-  k,
-  popularity_weights = NULL,
-  publisher_weights = NULL
-)
+sample_articles(inventory, diet, k, popularity_weights = NULL)
 }
 \arguments{
 \item{inventory}{A list returned by \code{\link[=build_inventory]{build_inventory()}}.}
@@ -20,10 +14,9 @@ desired subdomains separately. Repeating a domain has no effect.}
 
 \item{k}{Positive whole number of distinct URLs required.}
 
-\item{popularity_weights}{Named numeric vector keyed by exact URL, or NULL.}
-
-\item{publisher_weights}{Named numeric vector keyed by lowercase domain,
-or NULL. Each eligible article receives its publisher's multiplier.}
+\item{popularity_weights}{Optional nonnegative numeric weights named by
+exact URL. Use comparable article view counts when available. NULL
+gives each eligible URL equal weight. No audience data is inferred.}
 }
 \value{
 A data frame of k rows in draw order, with archive_id, publisher and url.
@@ -32,10 +25,9 @@ A data frame of k rows in draw order, with archive_id, publisher and url.
 Draw distinct articles for one media diet
 }
 \details{
-Pool distinct eligible URLs across the entire UTC day. Archives
-are never sampled. By default each remaining URL is equally likely.
-Each supplied vector must cover every eligible key. On each
-draw, probability is proportional to the product of the two weights
-among remaining URLs. NULL contributes one. Zero removes eligibility.
-Use set.seed() immediately before calling to repeat a draw.
+Draw URLs without replacement across the reader's entire diet.
+Each URL's chance on the next draw is its weight divided by the sum of
+all remaining URL weights. A publisher's chance is the sum of those
+probabilities for its remaining URLs. Supply a score for every eligible
+URL. Zero excludes an article. Set the seed before sampling to repeat a draw.
 }

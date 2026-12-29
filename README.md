@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.3.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.3.0) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.3.0},
+  note    = {R package version 0.4.0},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.3.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.3.0) includes all five rendered guides and a full-day offline example.
+[Release 0.4.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.4.0) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -169,7 +169,7 @@ recording <- news_example
 recording$individual <- fetch_articles(
   recording$individual$selections, timing = TRUE
 )
-recording$sample <- fetch_sample(recording$sample$selections, workers = 2L, timing = TRUE)
+recording$sample <- fetch_sample(recording$sample$selections, workers = "auto", timing = TRUE)
 dir.create("local-results", showWarnings = FALSE)
 saveRDS(recording, "local-results/recorded.rds")
 ```
@@ -197,9 +197,9 @@ for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
 | Find a domain | `publishers(inv, "Fox News")` | None |
 | Inspect eligible rows | `candidates(inv, diet)` | None |
 | Retrieve one approved draw | `fetch_articles(reader$selections)` | One request per distinct URL |
-| Retrieve a group preview | `fetch_sample(group$selections, workers = 2)` | One request per distinct URL |
+| Retrieve a group preview | `fetch_sample(group$selections, workers = "auto")` | One request per distinct URL |
 | Run one persona end to end | `collect_news(day, diet, 5, fetch = TRUE)` | Metadata and five selected pages |
-| Run a sample end to end | `collect_sample(day, diets, counts, fetch = TRUE, workers = 2)` | Shared metadata and distinct selected pages |
+| Run a sample end to end | `collect_sample(day, diets, counts, fetch = TRUE, workers = "auto")` | Shared metadata and distinct selected pages |
 
 The example day used about 501 MiB of compressed metadata. By default
 ZIPs live in the R session's temporary directory. Set `cache` to a
@@ -294,10 +294,32 @@ draws survive. A URL links each draw to its text or error.
 | Output | `selections` and `pages` linked by URL | Same two tables, with shared URLs stored once |
 | Failure | Keep the row and record the error | Share the same error across affected readers |
 
-Set `workers` to limit parallel R processes. A publisher's queue runs
-sequentially. With two sources, at most two workers are useful. Sampling
-finishes before workers start. Results are shared within a run only.
-Save the returned object to preserve fetched text.
+### How many workers should I use?
+
+**Each publisher gets at most one worker at a time.** A worker is an R
+process that requests one publisher's pages in sequence. When it finishes,
+it takes the next waiting publisher. In this example, six Fox News URLs
+and five CNN URLs can use two workers, even on a 16-core machine.
+
+| Setting | Behaviour |
+|---|---|
+| `workers = "auto"` (default) | Smallest of `parallelly::availableCores()`, the number of publishers with selected URLs and eight |
+| `workers = 1L` | One R process visits all URLs in sequence |
+| `workers = 4L` | Up to four publishers at once, even if fewer CPUs are available |
+
+Eight is a conservative default cap because each worker loads its own
+extractor. For small samples, starting workers can take longer than the
+time saved. With `timing = TRUE`, inspect the requested and actual counts.
+
+```r
+# The bundled run used an explicit two-worker setting.
+clock <- attr(news_example$sample$pages, "timing")
+clock[c("workers_requested", "workers_used")]
+```
+
+Sampling finishes before retrieval. Readers can have different diets and
+draw counts. Identical URLs are fetched once and linked to every reader
+who drew them. Changing the worker count never changes the draw.
 
 ## What the model assumes
 
@@ -312,27 +334,58 @@ Save the returned object to preserve fetched text.
 | Reproducibility | Set the seed once and keep input order fixed | Changing the order of readers can change later draws. |
 | Text | [Article extraction](#how-newsdragger-extracts-text) excludes reader comments | Scripts do not run. Boilerplate, paywalls and non-news pages can appear. Inspect the results. |
 
-### How weights change the first draw
+### How each reader draws articles
 
-Each URL starts with weight 1. Multiply its URL score by its publisher
-multiplier, then divide by the sum of remaining weights. Repeat after
-removing each selected URL.
+Each reader has a media diet and a target number of articles `k`.
+Draw directly from all eligible URLs without replacement. By default,
+each URL has weight one. CNN has 102 of the 207 eligible URLs in this
+example, giving it a 49.3% chance on the first draw.
 
-| Publisher | Eligible URLs | Equal weights | CNN multiplier of 2 |
-|---|---:|---:|---:|
-| Fox News | 105 | 105 / 207 = 50.7% | 105 / 309 = 34.0% |
-| CNN | 102 | 102 / 207 = 49.3% | 204 / 309 = 66.0% |
+**When comparable viewership data is available, we recommend using
+article views** as `popularity_weights`. Use the same measurement window
+and definition of a view across outlets. NewsDragger does not obtain
+view counts from GDELT.
+
+| On each draw | Probability |
+|---|---|
+| One article | Its views divided by all remaining eligible views |
+| One publisher | Views across its remaining articles divided by all remaining eligible views |
+
+A publisher with fewer stories can account for more views. No separate
+publisher score is applied. Use one numeric vector named by URL for
+shared view counts, or a list keyed by reader ID for different audiences.
+The example below illustrates how to supply different scores for one
+article. The scores are illustrative and do not represent measured views.
 
 ```r
-# Every CNN URL gets double weight. Neither outlet has a guaranteed share.
+# Both readers follow the same outlets but have different preferences.
+domains <- c("foxnews.com", "cnn.com")
+diets <- list(A = domains, B = domains)
+counts <- c(A = 5, B = 3)
+
+# A favours one CNN story. B excludes it. Other URLs keep weight one.
+pool <- candidates(news_example$inventory, domains)
+scores <- setNames(rep(1, nrow(pool)), pool$url)
+story <- pool$url[which(pool$publisher == "cnn.com")[1]]
+articles <- list(A = scores, B = scores)
+articles$A[story] <- 4
+articles$B[story] <- 0
+
 set.seed(26)
-sample_articles(snapshot, diet, 5, publisher_weights = c(foxnews.com = 1, cnn.com = 2))
+weighted <- collect_sample("2026-08-26", diets, counts,
+                           inventory = news_example$inventory,
+                           popularity_weights = articles)
+table(weighted$selections$reader, weighted$selections$publisher)
 ```
 
-Use `popularity_weights` for externally supplied scores named by exact
-URL. Each supplied vector must cover every eligible key. Zero excludes
-a candidate. Missing, negative or nonfinite scores and pools with fewer
-than `k` positive candidates cause an error.
+Every list must name all readers. Use `NULL` for a reader who should use
+the default. Each vector must cover every eligible URL for that
+reader. Zero excludes a choice. Negative or nonfinite weights and fewer
+than `k` eligible positive-weight URLs cause an error.
+
+A selected URL leaves only that reader's pool. The remaining probabilities
+are recalculated after every draw. Version 0.4.0 accepts article scores
+only. Remove any former publisher argument from older calls.
 
 ## Reading the results
 

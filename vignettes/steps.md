@@ -215,21 +215,44 @@ is.null(direct$pages)
 
     ## [1] TRUE
 
-The sample contains four Fox News URLs and one CNN URL. To explore a
-different assumption, give each CNN URL double weight. This optional
-scenario leaves the original draw unchanged and makes no web requests.
+The sample contains four Fox News URLs and one CNN URL. When comparable
+article view counts are available, use them as `popularity_weights`.
+Each article’s chance is its share of all remaining eligible views.
+Summing those chances by publisher gives the publisher’s share.
+
+The package does not include view counts. This optional example gives
+one URL four times the weight of each other URL to illustrate the
+effect. It leaves the recorded draw unchanged and makes no web requests.
 
 ``` r
-# The first CNN probability becomes 204 / (105 + 204).
-set.seed(26)
-alternative <- sample_articles(inventory, reader$diet, reader$k,
-                               publisher_weights = c(foxnews.com = 1, cnn.com = 2))
-rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
+scores <- setNames(rep(1, nrow(pool)), pool$url)
+scores[1] <- 4
+# Compare the chance of each publisher on the first draw.
+tapply(scores / sum(scores), pool$publisher, sum)
 ```
 
-    ##          cnn.com foxnews.com
-    ## uniform        1           4
-    ## weighted       3           2
+    ##     cnn.com foxnews.com
+    ##   0.4857143   0.5142857
+
+``` r
+set.seed(26)
+alternative <- sample_articles(inventory, reader$diet, reader$k,
+                               popularity_weights = scores)
+alternative[c("publisher", "url")]
+```
+
+    ##       publisher
+    ## 1   foxnews.com
+    ## 62  foxnews.com
+    ## 183 foxnews.com
+    ## 167     cnn.com
+    ## 67  foxnews.com
+    ##                                                                                                                      url
+    ## 1     https://www.foxnews.com/entertainment/dolly-parton-all-american-heart-country-icon-forged-special-bond-us-military
+    ## 62                                https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
+    ## 183 https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
+    ## 167                                  https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
+    ## 67           https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
 
 ### 6. Retrieve the five articles
 
@@ -333,7 +356,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.3.0,
+To regenerate this page from the repository root with newsdragger 0.4.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`. Live mode
 will download missing archives and request selected pages.

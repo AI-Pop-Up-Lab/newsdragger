@@ -4,13 +4,7 @@
 \alias{assign_articles}
 \title{Assign articles to multiple readers sharing a day and country}
 \usage{
-assign_articles(
-  inventory,
-  diets,
-  k,
-  popularity_weights = NULL,
-  publisher_weights = NULL
-)
+assign_articles(inventory, diets, k, popularity_weights = NULL)
 }
 \arguments{
 \item{inventory}{A list returned by \code{\link[=build_inventory]{build_inventory()}}.}
@@ -21,10 +15,9 @@ Each unique name is a reader ID. List order determines draw order.}
 \item{k}{Named numeric vector of positive whole numbers, one per reader
 ID. The order of this vector does not matter.}
 
-\item{popularity_weights}{Named numeric vector keyed by exact URL, or NULL.}
-
-\item{publisher_weights}{Named numeric vector keyed by lowercase domain,
-or NULL. Each eligible article receives its publisher's multiplier.}
+\item{popularity_weights}{A list named by reader ID. Each element is a
+numeric vector named by URL or NULL for equal URL weights. A single
+named numeric vector applies to all readers.}
 }
 \value{
 A data frame of reader, draw (within-reader position), archive_id,
@@ -35,5 +28,7 @@ Assign articles to multiple readers sharing a day and country
 }
 \details{
 Set the seed once before sampling. The random stream advances
-across readers. Weight vectors, if supplied, are shared across readers.
+across readers. Each list must include every reader exactly once.
+Use comparable article view counts when available. Draw directly
+across each reader's URL pool as described in \code{\link[=sample_articles]{sample_articles()}}.
 }

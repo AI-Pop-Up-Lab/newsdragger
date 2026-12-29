@@ -1,7 +1,7 @@
 Package: newsdragger
 Type: Package
 Title: Sample a Day of News from GDELT
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: c(
     person("Roberto", "Cerina", email = "51832016+robertocerinaprojects@users.noreply.github.com",
            role = c("aut", "cre")),
@@ -13,7 +13,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.1.0)
-Imports: xml2, parallel, reticulate (>= 1.41.0)
+Imports: xml2, parallel, parallelly, reticulate (>= 1.41.0)
 Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
 RoxygenNote: 7.3.1

@@ -13,7 +13,7 @@ names covering every key. Values must be finite and nonnegative.}
 \item{keys}{Character vector of URLs or domains in candidate order.}
 }
 \value{
-One numeric multiplier per candidate, including repeated domains.
+One numeric weight per candidate URL, in inventory order.
 }
 \description{
 Align named weights with candidate rows

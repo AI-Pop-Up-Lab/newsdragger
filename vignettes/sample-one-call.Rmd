@@ -111,17 +111,23 @@ The recording contains the original responses for all 11 requests.
 The offline example checks that the selected URLs match the saved draws.
 Live mode requests the pages again. Their contents can change.
 
-A worker is an R process that retrieves pages. The default `workers = 1L`
-fetches one page at a time. With `workers = 2L`, one process handles the
-six Fox News URLs while another handles the five CNN URLs. Each visits
-its publisher's pages one at a time. More workers would sit idle here
-because there are only two publishers. In R, `2L` is the integer 2.
+**At most one worker per publisher** retrieves pages at a time. A worker
+is an R process. It visits one publisher's URLs in sequence, then takes
+another publisher if one is waiting. The default `workers = "auto"` uses
+the smallest of the available CPU count, the number of selected publishers
+and eight. Use `workers = 1L` for serial retrieval.
+
+The recorded run explicitly used two workers. One fetched six Fox News
+URLs and the other fetched five CNN URLs. Live mode uses automatic
+selection, so a machine with one available CPU uses just one worker.
+The draws are complete before retrieval starts. Changing the worker
+count leaves each reader's selections unchanged.
 
 ```{r retrieve}
 if (params$live) {
   set.seed(7)
   out <- collect_sample("2026-08-26", diets, k, inventory = snapshot,
-                        fetch = TRUE, workers = 2L, timing = TRUE)
+                        fetch = TRUE, workers = "auto", timing = TRUE)
 } else {
   out <- saved_run$sample
   stopifnot(identical(preview$selections$url, out$selections$url))
@@ -167,7 +173,7 @@ names(saved$pages)
 ```
 
 If you already approved a preview, use
-`fetch_sample(preview$selections, workers = 2L)` to keep those
+`fetch_sample(preview$selections, workers = "auto")` to keep those
 exact draws.
 
 ### Retrieval time
@@ -180,6 +186,7 @@ all three readers' results together.
 ```{r timing}
 # These measurements come from the same call as the extracted text.
 clock <- attr(out$pages, "timing")
+clock[c("workers_requested", "workers_used")]
 round(c(setup = clock$setup_seconds, total = clock$elapsed_seconds), 2)
 ```
 
@@ -199,10 +206,11 @@ A slow page can make the actual wait much longer.
 
 ```{r reader-times}
 # Use the individual run to estimate the sample before comparing it
-# with the measurements from the two workers.
+# with the measured completion times.
 pilot <- attr(news_example$individual$pages, "timing")$pages
 rate <- mean(pilot$download_seconds + pilot$extract_seconds)
-forecast <- estimate_fetch(out$selections, rate, workers = 2L)
+# Use the actual worker count even if the recording came from another machine.
+forecast <- estimate_fetch(out$selections, rate, workers = clock$workers_used)
 
 # Each page's recorded finish time starts at the beginning of the call.
 # Match shared pages by URL and find each reader's last finish.
@@ -223,12 +231,54 @@ In the bundled run, reader C's last page finished **8.54 seconds** after
 the call began. One download alone took **2.75 seconds**, more than eight
 times the average used in the estimate.
 
+### Different article weights for each reader
+
+A and B follow the same outlets. A draws five URLs and B draws three.
+By default, each eligible URL is equally likely. When you have comparable
+article view counts, we recommend using them as `popularity_weights`.
+A publisher's chance on each draw is its share of the views across
+the remaining articles in that reader's diet.
+
+The package does not supply view counts. These illustrative scores show
+how one URL can have different weights for A and B. Use one vector named
+by URL when readers share the same scores.
+
+```{r reader-weights}
+# Use the same diet so that only the counts and preferences differ.
+domains <- c("foxnews.com", "cnn.com")
+both <- list(A = domains, B = domains)
+counts <- c(A = 5, B = 3)
+
+# Start each URL at weight one. A favours the first CNN article, while
+# B excludes that article altogether. Match by exact URL and reader ID.
+pool <- candidates(snapshot, domains)
+scores <- setNames(rep(1, nrow(pool)), pool$url)
+story <- pool$url[which(pool$publisher == "cnn.com")[1]]
+articles <- list(A = scores, B = scores)
+articles$A[story] <- 4
+articles$B[story] <- 0
+
+# Compare the chance of drawing CNN first across the two readers.
+vapply(articles, function(w) sum(w[pool$publisher == "cnn.com"]) / sum(w), numeric(1))
+
+set.seed(26)
+weighted <- collect_sample("2026-08-26", both, counts, inventory = snapshot,
+                           popularity_weights = articles)
+selected <- weighted$selections
+table(selected$reader, selected$publisher)
+```
+
+The weights set probabilities. They do not guarantee a fixed number of
+articles from either publisher. After a reader draws a URL, it leaves
+only that reader's pool. If a publisher runs out of eligible URLs, the
+reader's remaining draws use the other available publishers.
+
 ## Reproduce this guide
 
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.3.0,
+To regenerate this page from the repository root with newsdragger 0.4.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
 Live mode will request the 11 selected pages using the packaged inventory.

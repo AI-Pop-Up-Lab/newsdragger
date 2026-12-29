@@ -4,18 +4,23 @@
 \alias{estimate_fetch}
 \title{Estimate when each reader's selected pages will finish}
 \usage{
-estimate_fetch(assignments, seconds_per_page, workers = 1L)
+estimate_fetch(assignments, seconds_per_page, workers = "auto")
 }
 \arguments{
 \item{assignments}{A single draw from \code{\link[=sample_articles]{sample_articles()}} or a group
-from \code{\link[=assign_articles]{assign_articles()}}. A single draw uses serial retrieval.}
+from \code{\link[=assign_articles]{assign_articles()}}. A draw from \code{\link[=sample_articles]{sample_articles()}} uses serial retrieval.
+For a preview from \code{\link[=collect_news]{collect_news()}}, use \code{workers = 1L} to match
+individual retrieval.}
 
 \item{seconds_per_page}{Positive average time in seconds to download
 and extract a page. Exclude one-time setup costs from this average.}
 
-\item{workers}{Positive whole number of parallel R processes requested.
-Defaults to serial retrieval. At most one process per selected publisher
-is used. Each publisher's pages are requested sequentially.}
+\item{workers}{Maximum number of R processes fetching pages. The default
+\code{"auto"} uses the smallest of the available CPU count reported by
+\code{\link[parallelly:availableCores]{parallelly::availableCores()}}, the number of selected publishers and
+eight. A positive integer overrides the CPU and eight-worker limits.
+Use 1 for serial retrieval. Each publisher has at most one worker
+at a time. That worker requests its pages one by one.}
 }
 \value{
 A data frame with one row per reader. \code{reader} identifies the

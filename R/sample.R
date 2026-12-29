@@ -35,7 +35,7 @@ candidates <- function(inventory, diet) {
 #' @param weights NULL for equal weights or a numeric vector with unique
 #'   names covering every key. Values must be finite and nonnegative.
 #' @param keys Character vector of URLs or domains in candidate order.
-#' @return One numeric multiplier per candidate, including repeated domains.
+#' @return One numeric weight per candidate URL, in inventory order.
 #' @keywords internal
 align_weights <- function(weights, keys) {
   if (is.null(weights)) return(rep(1, length(keys)))
@@ -50,27 +50,24 @@ align_weights <- function(weights, keys) {
 #'
 #' @inheritParams candidates
 #' @param k Positive whole number of distinct URLs required.
-#' @param popularity_weights Named numeric vector keyed by exact URL, or NULL.
-#' @param publisher_weights Named numeric vector keyed by lowercase domain,
-#'   or NULL. Each eligible article receives its publisher's multiplier.
-#' @details Pool distinct eligible URLs across the entire UTC day. Archives
-#'   are never sampled. By default each remaining URL is equally likely.
-#'   Each supplied vector must cover every eligible key. On each
-#'   draw, probability is proportional to the product of the two weights
-#'   among remaining URLs. NULL contributes one. Zero removes eligibility.
-#'   Use set.seed() immediately before calling to repeat a draw.
+#' @param popularity_weights Optional nonnegative numeric weights named by
+#'   exact URL. Use comparable article view counts when available. NULL
+#'   gives each eligible URL equal weight. No audience data is inferred.
+#' @details Draw URLs without replacement across the reader's entire diet.
+#'   Each URL's chance on the next draw is its weight divided by the sum of
+#'   all remaining URL weights. A publisher's chance is the sum of those
+#'   probabilities for its remaining URLs. Supply a score for every eligible
+#'   URL. Zero excludes an article. Set the seed before sampling to repeat a draw.
 #' @return A data frame of k rows in draw order, with archive_id, publisher and url.
 #' @export
-sample_articles <- function(inventory, diet, k, popularity_weights = NULL,
-                            publisher_weights = NULL) {
+sample_articles <- function(inventory, diet, k, popularity_weights = NULL) {
   stopifnot(is.numeric(k), length(k) == 1L, is.finite(k), k > 0, k == floor(k))
   pool <- candidates(inventory, diet)
-  # Pool first. A large publisher already has more chances through its volume.
-  weights <- align_weights(popularity_weights, pool$url) *
-    align_weights(publisher_weights, pool$publisher)
-  if (any(!is.finite(weights)) || sum(weights > 0) < k)
-    stop("Check weight products and ensure at least k positive candidates.")
-  # sample.int draws row positions, including when there is only one row.
-  index <- sample.int(nrow(pool), k, replace = FALSE, prob = weights / max(weights))
+  scores <- align_weights(popularity_weights, pool$url)
+  if (sum(scores > 0) < k) stop("Need at least k positive-weight URLs.")
+
+  # Divide by the maximum to keep large view counts in range. R removes
+  # each selected URL and renormalises the remaining scores at every draw.
+  index <- sample.int(nrow(pool), k, replace = FALSE, prob = scores / max(scores))
   pool[index, , drop = FALSE]
 }

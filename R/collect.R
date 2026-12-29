@@ -213,11 +213,11 @@ fetch_pages <- function(articles, backend, timing) {
 #' @export
 collect_news <- function(day, diet, k, country = "US", fetch = FALSE,
                          cache = tempdir(), popularity_weights = NULL,
-                         publisher_weights = NULL, inventory = NULL,
+                         inventory = NULL,
                          backend = c("trafilatura", "xml2"), timing = FALSE) {
   stopifnot(is.logical(fetch), length(fetch) == 1L, !is.na(fetch))
   inventory <- resolve_day(day, country, cache, inventory)
-  selected <- sample_articles(inventory, diet, k, popularity_weights, publisher_weights)
+  selected <- sample_articles(inventory, diet, k, popularity_weights)
   # This is the only point where the workflow can contact publishers.
   if (fetch) return(fetch_articles(selected, match.arg(backend), timing))
   list(selections = individual_assignments(selected), pages = NULL)

@@ -6,7 +6,7 @@
 \usage{
 fetch_sample(
   assignments,
-  workers = 1L,
+  workers = "auto",
   backend = c("trafilatura", "xml2"),
   timing = FALSE
 )
@@ -14,9 +14,12 @@ fetch_sample(
 \arguments{
 \item{assignments}{A \code{selections} table from \code{\link[=assign_articles]{assign_articles()}} or \code{\link[=collect_sample]{collect_sample()}}.}
 
-\item{workers}{Positive whole number of parallel R processes requested.
-Defaults to serial retrieval. At most one process per selected publisher
-is used. Each publisher's pages are requested sequentially.}
+\item{workers}{Maximum number of R processes fetching pages. The default
+\code{"auto"} uses the smallest of the available CPU count reported by
+\code{\link[parallelly:availableCores]{parallelly::availableCores()}}, the number of selected publishers and
+eight. A positive integer overrides the CPU and eight-worker limits.
+Use 1 for serial retrieval. Each publisher has at most one worker
+at a time. That worker requests its pages one by one.}
 
 \item{backend}{Extraction method. The default, "trafilatura", calls Python
 locally through reticulate with comments disabled. "xml2" uses the
@@ -37,4 +40,6 @@ Retrieve shared pages once across a sample of readers
 \details{
 See \code{\link[=fetch_articles]{fetch_articles()}} for timing fields. Shared URLs have one
 completion time. The elapsed time includes worker startup and shutdown.
+With timing enabled, \code{workers_requested} records the input and
+\code{workers_used} records the number of processes used for retrieval.
 }

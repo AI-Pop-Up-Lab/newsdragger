@@ -9,9 +9,12 @@ page_queue(assignments, workers)
 \arguments{
 \item{assignments}{A \code{selections} table from \code{\link[=assign_articles]{assign_articles()}} or \code{\link[=collect_sample]{collect_sample()}}.}
 
-\item{workers}{Positive whole number of parallel R processes requested.
-Defaults to serial retrieval. At most one process per selected publisher
-is used. Each publisher's pages are requested sequentially.}
+\item{workers}{Maximum number of R processes fetching pages. The default
+\code{"auto"} uses the smallest of the available CPU count reported by
+\code{\link[parallelly:availableCores]{parallelly::availableCores()}}, the number of selected publishers and
+eight. A positive integer overrides the CPU and eight-worker limits.
+Use 1 for serial retrieval. Each publisher has at most one worker
+at a time. That worker requests its pages one by one.}
 }
 \value{
 A list containing the distinct queue, jobs grouped by publisher

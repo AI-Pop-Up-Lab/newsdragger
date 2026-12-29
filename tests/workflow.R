@@ -51,11 +51,11 @@ stopifnot(identical(a$url, same_draw$url), length(unique(a$archive_id)) > 1L,
           identical(a$archive_id, news_example$individual$selections$archive_id))
 
 # A zero excludes every URL from a publisher. Missing scores must fail.
-w <- c(foxnews.com = 0, cnn.com = 1)
-stopifnot(all(sample_articles(x, diet, 5, publisher_weights = w)$publisher == "cnn.com"),
-          inherits(try(sample_articles(x, diet, 103, publisher_weights = w),
+w <- setNames(as.numeric(x$articles$publisher == "cnn.com"), x$articles$url)
+stopifnot(all(sample_articles(x, diet, 5, popularity_weights = w)$publisher == "cnn.com"),
+          inherits(try(sample_articles(x, diet, 103, popularity_weights = w),
                        silent = TRUE), "try-error"),
-          inherits(try(sample_articles(x, diet, 1, popularity_weights = w),
+          inherits(try(sample_articles(x, diet, 1, popularity_weights = w[-1]),
                        silent = TRUE), "try-error"))
 # Test paragraph extraction without sending requests to publishers.
 page <- xml2::read_html("<p>Menu</p><article><p>A</p><p>B</p></article>")
@@ -80,7 +80,7 @@ urls <- unique(group$url)
 paths <- file.path(cache, paste0(seq_along(urls), ".html"))
 for (i in seq_along(paths)) writeLines(sprintf("<p>Page %d</p>", i), paths[i])
 group$url <- paths[match(group$url, urls)]
-serial <- fetch_sample(group, backend = "xml2")
+serial <- fetch_sample(group, workers = 1L, backend = "xml2")
 concurrent <- fetch_sample(group, workers = 2L, backend = "xml2")
 stopifnot(identical(serial, concurrent), identical(serial$selections, group),
           identical(serial$pages$text, paste("Page", seq_along(paths))))
@@ -106,7 +106,7 @@ stopifnot(nrow(repeated$selections) == 3L, nrow(repeated$pages) == 2L,
 # Two seconds is an illustrative input. Verify the last completion time
 # under both scheduling policies, including the shared page.
 stopifnot(estimate_fetch(a, 2)$ready_seconds == 10,
-          max(estimate_fetch(group, 2)$ready_seconds) == 22,
+          max(estimate_fetch(group, 2, workers = 1L)$ready_seconds) == 22,
           identical(estimate_fetch(group, 2, 2)$ready_seconds, c(6, 12, 10)))
 
 # The entire group can reuse the same 96 cached ZIPs. Once an inventory
@@ -141,7 +141,7 @@ if (identical(Sys.getenv("NEWSDRAGGER_TEST_PYTHON"), "true")) {
   stopifnot(identical(article_text(bytes), paste(body, collapse = "\n")),
             is.na(article_text("<div/>")))
   for (path in paths) writeBin(bytes, path)
-  one <- fetch_sample(group)
+  one <- fetch_sample(group, workers = 1L)
   two <- fetch_sample(group, workers = 2L)
   stopifnot(identical(one, two), all(one$pages$text == article_text(bytes)),
             all(is.na(one$pages$error)))
@@ -159,3 +159,68 @@ for (tab in list(timed$pages, news_example$individual$pages, news_example$sample
             all(clock$pages$download_seconds >= 0),
             all(clock$pages$extract_seconds >= 0))
 }
+
+# Check the automatic limits independently of the test machine's CPU quota.
+choose_workers <- getFromNamespace("worker_count", "newsdragger")
+stopifnot(choose_workers("auto", 20, 32) == 8L,
+          choose_workers("auto", 20, 1) == 1L,
+          choose_workers("auto", 2, 32) == 2L,
+          choose_workers(12, 20, 1) == 12L,
+          choose_workers(12, 1, 32) == 1L)
+for (bad in list(0, NA, NULL, 1.5, "two", c(1, 2))) {
+  stopifnot(inherits(try(choose_workers(bad, 4), silent = TRUE), "try-error"))
+}
+
+# Automatic scheduling changes neither the draws nor their page order.
+# The optional Python test rewrites the fixture HTML. Compare the two
+# scheduling policies on the same current contents.
+baseline <- fetch_sample(group, workers = 1L, backend = "xml2")
+auto <- fetch_sample(group, backend = "xml2", timing = TRUE)
+clock <- attr(auto$pages, "timing")
+expected <- min(parallelly::availableCores(), length(unique(group$publisher)), 8L)
+stopifnot(identical(clock$workers_requested, "auto"), clock$workers_used == expected,
+          identical(auto$selections, group), identical(auto$pages$text, baseline$pages$text),
+          identical(estimate_fetch(group, 2), estimate_fetch(group, 2, expected)))
+
+# Both readers follow the same publishers. Reverse the order of the weight
+# lists and counts to check that each input follows its reader ID.
+both <- list(A = diet, B = diet)
+counts <- c(B = 3, A = 2)
+stories <- x$articles
+fox <- which(stories$publisher == "foxnews.com")
+cnn <- which(stories$publisher == "cnn.com")
+scores <- setNames(numeric(nrow(stories)), stories$url)
+a_scores <- b_scores <- scores
+a_scores[fox[1:2]] <- 1
+b_scores[cnn[1:3]] <- 1
+weights <- list(B = b_scores, A = a_scores)
+set.seed(10)
+weighted <- collect_sample(day, both, counts, inventory = x,
+                           popularity_weights = weights)
+chosen <- weighted$selections
+stopifnot(setequal(chosen$url[chosen$reader == "A"], stories$url[fox[1:2]]),
+          setequal(chosen$url[chosen$reader == "B"], stories$url[cnn[1:3]]),
+          identical(chosen$draw, c(1L, 2L, 1L, 2L, 3L)))
+# With the same publisher, different readers can select different URLs.
+a_scores <- scores
+a_scores[cnn[1]] <- 1
+b_scores <- scores
+b_scores[cnn[2]] <- 1
+same_source <- assign_articles(x, both, c(A = 1, B = 1),
+                               popularity_weights = list(B = b_scores, A = a_scores))
+stopifnot(identical(same_source$url, stories$url[cnn[1:2]]))
+
+# Directly compare the seeded draw with sampling by per-URL view counts.
+views <- setNames(seq_len(nrow(stories)), stories$url)
+set.seed(36)
+wanted <- sample.int(nrow(stories), 12, replace = FALSE, prob = views / max(views))
+set.seed(36)
+observed <- sample_articles(x, diet, 12, views)
+stopifnot(identical(observed$url, stories$url[wanted]),
+          inherits(try(assign_articles(x, both, counts, popularity_weights = weights["A"]),
+                       silent = TRUE), "try-error"),
+          inherits(try(sample_articles(x, diet, 5, a_scores), silent = TRUE), "try-error"))
+# Explicitly uniform weights must reproduce the default pooled draw.
+set.seed(26)
+uniform <- sample_articles(x, diet, 5, setNames(rep(1, nrow(stories)), stories$url))
+stopifnot(identical(uniform, a))

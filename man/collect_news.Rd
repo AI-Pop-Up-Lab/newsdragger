@@ -12,7 +12,6 @@ collect_news(
   fetch = FALSE,
   cache = tempdir(),
   popularity_weights = NULL,
-  publisher_weights = NULL,
   inventory = NULL,
   backend = c("trafilatura", "xml2"),
   timing = FALSE
@@ -34,10 +33,9 @@ between hash marks in V2Locations. Use NULL for all locations.}
 \item{cache}{Directory for original ZIPs. Existing files are reused.
 Delete a corrupt file to download it again.}
 
-\item{popularity_weights}{Named numeric vector keyed by exact URL, or NULL.}
-
-\item{publisher_weights}{Named numeric vector keyed by lowercase domain,
-or NULL. Each eligible article receives its publisher's multiplier.}
+\item{popularity_weights}{Optional nonnegative numeric weights named by
+exact URL. Use comparable article view counts when available. NULL
+gives each eligible URL equal weight. No audience data is inferred.}
 
 \item{inventory}{Optional prebuilt inventory for the same day and country.
 When supplied, skips all archive downloads and ignores cache.}

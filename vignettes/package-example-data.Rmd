@@ -107,17 +107,23 @@ print(person$pages)
 The sample stores two tables linked by `url`. Select the first page
 and find every reader who drew it.
 
-A worker is an R process that retrieves pages. The default `workers = 1L`
-fetches one page at a time. With `workers = 2L`, one process handles the
-six Fox News URLs while another handles the five CNN URLs. Each visits
-its publisher's pages one at a time. More workers would sit idle here
-because there are only two publishers. In R, `2L` is the integer 2.
+**At most one worker per publisher** retrieves pages at a time. A worker
+is an R process. It visits one publisher's URLs in sequence, then takes
+another publisher if one is waiting. The default `workers = "auto"` uses
+the smallest of the available CPU count, the number of selected publishers
+and eight. Use `workers = 1L` for serial retrieval.
+
+The recorded run explicitly used two workers. One fetched six Fox News
+URLs and the other fetched five CNN URLs. Live mode uses automatic
+selection, so a machine with one available CPU uses just one worker.
+The draws are complete before retrieval starts. Changing the worker
+count leaves each reader's selections unchanged.
 
 ```{r example-draws}
 group <- saved_run$sample
 if (params$live) {
   # Fetch each distinct URL once, even when two readers drew it.
-  group <- fetch_sample(group$selections, workers = 2L, timing = TRUE)
+  group <- fetch_sample(group$selections, workers = "auto", timing = TRUE)
 }
 names(group)
 page <- group$pages[1, ]
@@ -139,7 +145,7 @@ print(group$pages)
 Both page tables store measurements from the calls that produced the text.
 The rows below follow the order of the URLs in each table. Download and
 extraction are durations. The final column measures seconds from the
-start of the call until that page finished, including startup. Two
+start of the call until that page finished, including startup. In the bundled run, two
 workers fetched the sample, so rows can finish out of order.
 
 ```{r timing}
@@ -160,7 +166,7 @@ for (pages in list(individual = person$pages, sample = group$pages)) {
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-With newsdragger 0.3.0, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.4.0, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

@@ -10,10 +10,9 @@ collect_sample(
   k,
   country = "US",
   fetch = FALSE,
-  workers = 1L,
+  workers = "auto",
   cache = tempdir(),
   popularity_weights = NULL,
-  publisher_weights = NULL,
   inventory = NULL,
   backend = c("trafilatura", "xml2"),
   timing = FALSE
@@ -32,20 +31,21 @@ between hash marks in V2Locations. Use NULL for all locations.}
 
 \item{fetch}{Logical. TRUE requests selected pages. FALSE returns metadata.}
 
-\item{workers}{Positive whole number of parallel R processes requested.
-Defaults to serial retrieval. At most one process per selected publisher
-is used. Each publisher's pages are requested sequentially.}
+\item{workers}{Maximum number of R processes fetching pages. The default
+\code{"auto"} uses the smallest of the available CPU count reported by
+\code{\link[parallelly:availableCores]{parallelly::availableCores()}}, the number of selected publishers and
+eight. A positive integer overrides the CPU and eight-worker limits.
+Use 1 for serial retrieval. Each publisher has at most one worker
+at a time. That worker requests its pages one by one.}
 
 \item{cache}{Directory for original ZIPs. Existing files are reused.
 Delete a corrupt file to download it again.}
 
-\item{popularity_weights}{Named numeric vector keyed by exact URL, or NULL.}
+\item{popularity_weights}{A list named by reader ID. Each element is a
+numeric vector named by URL or NULL for equal URL weights. A single
+named numeric vector applies to all readers.}
 
-\item{publisher_weights}{Named numeric vector keyed by lowercase domain,
-or NULL. Each eligible article receives its publisher's multiplier.}
-
-\item{inventory}{Optional prebuilt inventory for the same day and country.
-When supplied, skips all archive downloads and ignores cache.}
+\item{inventory}{A list returned by \code{\link[=build_inventory]{build_inventory()}}.}
 
 \item{backend}{Extraction method. The default, "trafilatura", calls Python
 locally through reticulate with comments disabled. "xml2" uses the

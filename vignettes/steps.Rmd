@@ -178,16 +178,24 @@ identical(draw, direct$selections[names(draw)])
 is.null(direct$pages)
 ```
 
-The sample contains four Fox News URLs and one CNN URL. To explore a
-different assumption, give each CNN URL double weight. This optional
-scenario leaves the original draw unchanged and makes no web requests.
+The sample contains four Fox News URLs and one CNN URL. When comparable
+article view counts are available, use them as `popularity_weights`.
+Each article's chance is its share of all remaining eligible views.
+Summing those chances by publisher gives the publisher's share.
+
+The package does not include view counts. This optional example gives
+one URL four times the weight of each other URL to illustrate the effect.
+It leaves the recorded draw unchanged and makes no web requests.
 
 ```{r}
-# The first CNN probability becomes 204 / (105 + 204).
+scores <- setNames(rep(1, nrow(pool)), pool$url)
+scores[1] <- 4
+# Compare the chance of each publisher on the first draw.
+tapply(scores / sum(scores), pool$publisher, sum)
 set.seed(26)
 alternative <- sample_articles(inventory, reader$diet, reader$k,
-                               publisher_weights = c(foxnews.com = 1, cnn.com = 2))
-rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
+                               popularity_weights = scores)
+alternative[c("publisher", "url")]
 ```
 
 ### 6. Retrieve the five articles
@@ -242,7 +250,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.3.0,
+To regenerate this page from the repository root with newsdragger 0.4.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`.
 Live mode will download missing archives and request selected pages.
