@@ -64,11 +64,16 @@ if (params$live) {
 }
 ```
 
-| Scope                             | Observed result |
-|-----------------------------------|----------------:|
-| 00:00 UTC, US matches             |             659 |
-| Full day, distinct US URLs        |          56,370 |
-| Distinct sources among those URLs |           5,033 |
+``` r
+if (!params$live) {
+  # These counts come from the original metadata run.
+  news_example$inventory$coverage[1, ]
+  news_example$totals
+}
+```
+
+    ##       urls publishers
+    ##      56370       5033
 
 The parser takes the publisher from field 4 and the URL from field 5. It
 looks for a literal `#US#` in field 11. An international page that
@@ -162,8 +167,8 @@ stopifnot(nrow(draw) == reader$k, !anyDuplicated(draw$url))
 #### Inspect every selected article
 
 Each row is one draw. Check the dimensions and field types, then read
-the five rows in draw order. The numbered links show the exact URLs. The
-draw number is added for display. Two URLs can share an archive ID.
+the five rows in draw order. R prints the original row names. The order
+of the rows gives the draw order. Two URLs can share an archive ID.
 
 ``` r
 dim(draw)
@@ -179,19 +184,21 @@ vapply(draw, typeof, character(1))
     ## "character" "character" "character"
 
 ``` r
-# Keep the original object intact and make long URLs clickable.
-view <- draw
-view$url <- sprintf("[Open draw %d](%s)", seq_len(nrow(view)), view$url)
-knitr::kable(view, row.names = FALSE, escape = FALSE)
+draw
 ```
 
-| archive_id     | publisher   | url                                                                                                                                  |
-|:---------------|:------------|:-------------------------------------------------------------------------------------------------------------------------------------|
-| 20260826010000 | foxnews.com | [Open draw 1](https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb) |
-| 20260826101500 | foxnews.com | [Open draw 2](https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation)                                |
-| 20260826210000 | foxnews.com | [Open draw 3](https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary)  |
-| 20260826200000 | cnn.com     | [Open draw 4](https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le)                                   |
-| 20260826101500 | foxnews.com | [Open draw 5](https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches)           |
+    ##         archive_id   publisher
+    ## 5   20260826010000 foxnews.com
+    ## 62  20260826101500 foxnews.com
+    ## 183 20260826210000 foxnews.com
+    ## 167 20260826200000     cnn.com
+    ## 67  20260826101500 foxnews.com
+    ##                                                                                                                       url
+    ## 5   https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
+    ## 62                                 https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
+    ## 183  https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
+    ## 167                                   https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
+    ## 67            https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
 
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader’s five distinct articles.
@@ -258,71 +265,141 @@ if (params$live) {
   stopifnot(!anyNA(position))
   recorded <- recorded[position, ]
 }
-characters <- recorded$characters
-errors <- recorded$error
-knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
-                        characters, error = errors))
+names(recorded)
 ```
 
-| draw | source      | characters | error |
-|-----:|:------------|-----------:|:------|
-|    1 | foxnews.com |       5864 | NA    |
-|    2 | foxnews.com |       5711 | NA    |
-|    3 | foxnews.com |       5005 | NA    |
-|    4 | cnn.com     |       3956 | NA    |
-|    5 | foxnews.com |       5412 | NA    |
+    ## [1] "archive_id"      "publisher"       "url"             "error"
+    ## [5] "characters"      "first_paragraph"
+
+``` r
+recorded[c("archive_id", "publisher", "characters", "error")]
+```
+
+    ##         archive_id   publisher characters error
+    ## 5   20260826010000 foxnews.com       5864  <NA>
+    ## 62  20260826101500 foxnews.com       5711  <NA>
+    ## 183 20260826210000 foxnews.com       5005  <NA>
+    ## 167 20260826200000     cnn.com       3956  <NA>
+    ## 67  20260826101500 foxnews.com       5412  <NA>
 
 ### Read every field from the retrieval
 
-The GitHub page shows the recorded metadata and extraction errors. For
-the full paragraphs, [render with a local
-recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-or use live mode. Each page’s text appears directly beneath its fields.
+**Extraction backend.** NewsDragger uses R’s `xml2` package and its
+libxml2 parser. `fetch_articles()` reads the HTML with
+`xml2::read_html()`. `article_text()` selects paragraphs inside article
+elements with XPath `//article//p`. If none exist, it uses `//p` across
+the page. It trims whitespace, drops empty paragraphs and joins the rest
+with blank lines. JavaScript does not run. Captions and other page
+content can appear in the output.
 
-#### Individual page 1
+The bundled `first_paragraph` is the first paragraph returned by the
+extractor for each URL. `characters` counts the complete extraction.
+Live runs and [local
+recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+use `cat(row$text)` to print the full response with its paragraph
+breaks.
 
-- **archive_id** 20260826010000
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb>
-- **error** NA
-- **characters** 5864
+``` r
+for (i in seq_len(nrow(recorded))) {
+  row <- recorded[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
+  }
+}
+```
 
-#### Individual page 2
-
-- **archive_id** 20260826101500
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation>
-- **error** NA
-- **characters** 5711
-
-#### Individual page 3
-
-- **archive_id** 20260826210000
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary>
-- **error** NA
-- **characters** 5005
-
-#### Individual page 4
-
-- **archive_id** 20260826200000
-- **publisher** cnn.com
-- **url**
-  <https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le>
-- **error** NA
-- **characters** 3956
-
-#### Individual page 5
-
-- **archive_id** 20260826101500
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches>
-- **error** NA
-- **characters** 5412
+    ## $archive_id
+    ## [1] "20260826010000"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5864
+    ##
+    ## $first_paragraph
+    ## [1] "Arizona GOP U.S. congressional candidate Dr. Zuhdi Jasser discusses the harmful rhetoric of Michigan U.S. Senate candidate Abdul El-Sayed and New York City Mayor Zohran Mamdani on ‘Life, Liberty & Levin.’"
+    ##
+    ## $archive_id
+    ## [1] "20260826101500"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5711
+    ##
+    ## $first_paragraph
+    ## [1] "Justine Brooke Murray joins guest host Paul Gleiser on Fox Across America to give her take on why the Democratic Party's embrace of socialist policies and ideas will ultimately hurt them in November's midterm elections. "
+    ##
+    ## $archive_id
+    ## [1] "20260826210000"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5005
+    ##
+    ## $first_paragraph
+    ## [1] "‘The Ambush at Abbey Gate: The Afghanistan Withdrawal’ is now streaming on Fox Nation."
+    ##
+    ## $archive_id
+    ## [1] "20260826200000"
+    ##
+    ## $publisher
+    ## [1] "cnn.com"
+    ##
+    ## $url
+    ## [1] "https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 3956
+    ##
+    ## $first_paragraph
+    ## [1] "A man arrested with a guillotine in the bed of his pickup truck near the US Capitol told officers it was “the real deal,” according to an affidavit."
+    ##
+    ## $archive_id
+    ## [1] "20260826101500"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5412
+    ##
+    ## $first_paragraph
+    ## [1] "Sarah Goldberger, New York-based founder and CEO of Lord Jameson, tells Fox News Digital how ingredients like blueberries create colorful canine snacks and demonstrates the quality of the products by eating one herself."
 
 ## Reproduce this guide
 
@@ -331,7 +408,7 @@ instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-ext
 Pass the absolute file path as `params = list(recording = path)` to
 render the same responses without new publisher requests.
 
-To regenerate this page from the repository root with newsdragger 0.1.2
+To regenerate this page from the repository root with newsdragger 0.1.6
 or later, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`. The
 default run is offline. Add `params = list(live = TRUE)` to the render

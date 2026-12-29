@@ -16,3 +16,8 @@ when the page contains no nonempty paragraphs.
 \description{
 Extract paragraphs from a single page
 }
+\details{
+The xml2 package uses libxml2 to parse static HTML. Select
+paragraphs inside article elements, falling back to all paragraphs
+if there are none. JavaScript is not executed.
+}

@@ -23,15 +23,6 @@ Live mode retrieves all five selected URLs and prints their full extracted parag
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
 if (!exists("params")) params <- list(live = FALSE, recording = "")
-# Lines starting with #> show offline results in the plain Rmd source.
-# The rendered guide prints the actual results in their place.
-show_code <- knitr::knit_hooks$get("source")
-knitr::knit_hooks$set(source = function(x, options) {
-  lines <- strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)[[1]]
-  code <- paste(lines[!startsWith(lines, "#>")], collapse = "\n")
-  if (!nzchar(trimws(code))) return("")
-  show_code(code, options)
-})
 # Trim trailing padding from console tables in the generated Markdown.
 standard_output <- knitr::knit_hooks$get("output")
 knitr::knit_hooks$set(output = function(x, options) {
@@ -65,8 +56,6 @@ day <- "2026-08-26"
 diet <- c("foxnews.com", "cnn.com")
 cache <- file.path(path.expand("~"), "gdelt-cache")
 data.frame(day, publisher = diet)
-#> 2026-08-26  foxnews.com
-#> 2026-08-26  cnn.com
 ```
 
 Use the packaged day to run the whole draw without a metadata download.
@@ -76,7 +65,6 @@ For a different day or diet, omit `inventory` and supply the new inputs.
 inventory <- news_example$inventory
 stopifnot(nrow(inventory$coverage) == 96L)
 c(archives = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
-#> archives 96   eligible 207
 ```
 
 ### Draw five articles
@@ -95,31 +83,18 @@ stopifnot(length(unique(result$url)) == 5L)
 # Inspect the actual return columns and publisher mix before fetching more data.
 names(result)
 table(result$publisher)
-#> "archive_id" "publisher" "url"
-#> cnn.com 1   foxnews.com 4
 ```
 
 ### Inspect every selected article
 
 Each row is one draw. Check the dimensions and field types, then read
-the five rows in draw order. The numbered links show the exact URLs.
-The draw number is added for display. Two URLs can share an archive ID.
+the five rows in draw order. R prints the original row names. The order of the rows
+gives the draw order. Two URLs can share an archive ID.
 
 ```{r selected-rows}
 dim(result)
-#> 5 3
 vapply(result, typeof, character(1))
-#> archive_id "character"   publisher "character"   url "character"
-# Keep the original object intact and make long URLs clickable.
-view <- result
-view$url <- sprintf("[Open draw %d](%s)", seq_len(nrow(view)), view$url)
-knitr::kable(view, row.names = FALSE, escape = FALSE)
-#> draw  archive_id  publisher  url
-#> 1  20260826010000  foxnews.com  https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
-#> 2  20260826101500  foxnews.com  https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
-#> 3  20260826210000  foxnews.com  https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
-#> 4  20260826200000  cnn.com  https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
-#> 5  20260826101500  foxnews.com  https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
+result
 ```
 
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
@@ -148,41 +123,33 @@ if (params$live) {
   recorded <- recorded[position, ]
 }
 characters <- recorded$characters
-errors <- recorded$error
-knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error = errors),
-             row.names = FALSE, format.args = list(big.mark = ","))
-#> archive_id            publisher    characters  error
-#> 20260826010000  foxnews.com       5,864  NA
-#> 20260826101500  foxnews.com       5,711  NA
-#> 20260826210000  foxnews.com       5,005  NA
-#> 20260826200000  cnn.com           3,956  NA
-#> 20260826101500  foxnews.com       5,412  NA
+names(recorded)
+recorded[c("archive_id", "publisher", "characters", "error")]
 ```
 
 #### Read every field from the retrieval
 
-The GitHub page shows the recorded metadata and extraction errors.
-For the full paragraphs, [render with a local recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-or use live mode. Each page’s text appears directly beneath its fields.
+**Extraction backend.** NewsDragger uses R’s `xml2` package and its
+libxml2 parser. `fetch_articles()` reads the HTML with `xml2::read_html()`.
+`article_text()` selects paragraphs inside article elements with XPath
+`//article//p`. If none exist, it uses `//p` across the page. It trims
+whitespace, drops empty paragraphs and joins the rest with blank lines.
+JavaScript does not run. Captions and other page content can appear in
+the output.
 
-```{r complete-records, echo=FALSE, results="asis"}
-# Render the actual data values as text, never as publisher HTML.
-tables <- list("Individual page" = recorded)
-for (label in names(tables)) {
-  rows <- tables[[label]]
-  for (i in seq_len(nrow(rows))) {
-    cat("\n\n#### ", label, " ", i, "\n\n", sep = "")
-    for (field in setdiff(names(rows), "text")) {
-      value <- htmltools::htmlEscape(as.character(rows[[field]][i]))
-      cat("- **", field, "** ", value, "\n", sep = "")
-    }
-    # Keep paragraph breaks and let the reader wrap each paragraph.
-    if ("text" %in% names(rows) && !is.na(rows$text[i])) {
-      paragraphs <- strsplit(rows$text[i], "\n\n", fixed = TRUE)[[1]]
-      for (paragraph in paragraphs) {
-        cat("\n```{=html}\n<p>", htmltools::htmlEscape(paragraph), "</p>\n```\n", sep = "")
-      }
-    }
+The bundled `first_paragraph` is the first paragraph returned by the
+extractor for each URL. `characters` counts the complete extraction.
+Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+use `cat(row$text)` to print the full response with its paragraph breaks.
+
+```{r complete-records}
+for (i in seq_len(nrow(recorded))) {
+  row <- recorded[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
   }
 }
 ```
@@ -198,19 +165,10 @@ pool <- candidates(inventory, diet)
 # Keep the publisher order explicit so Fox News always appears first.
 eligible <- table(factor(pool$publisher, levels = diet))
 selected <- table(factor(result$publisher, levels = diet))
-stages <- data.frame(
-  Stage = c("Distinct US metadata URLs", "Eligible Fox News / CNN URLs",
-            "Selected Fox News / CNN URLs", "Pages requested / returning paragraphs"),
-  Observed = c(format(us_urls, big.mark = ","),
-               paste(eligible, collapse = " / "),
-               paste(selected, collapse = " / "),
-               paste(nrow(result), sum(!is.na(characters)), sep = " / "))
-)
-knitr::kable(stages, align = c("l", "r"))
-#> Distinct US metadata URLs             56,370
-#> Eligible Fox News / CNN URLs       105 / 102
-#> Selected Fox News / CNN URLs           4 / 1
-#> Pages requested / returning paragraphs 5 / 5
+us_urls
+eligible
+selected
+c(requested = nrow(result), with_text = sum(!is.na(characters)))
 ```
 
 The original run contacted only five publisher pages. Four draws came
@@ -226,8 +184,6 @@ The estimate excludes archive processing and worker startup.
 ```{r timing}
 # Estimate from the existing draw without making any new requests.
 estimate_fetch(result, seconds_per_page = 2)
-#> reader       pages  solo_seconds  ready_seconds
-#> individual       5            10             10
 ```
 
 Five sequential page attempts at this rate take about 10 seconds.
@@ -238,7 +194,7 @@ For all extracted paragraphs, follow the [local recording instructions](https://
 Pass the absolute file path as `params = list(recording = path)` to
 render the same responses without new publisher requests.
 
-To regenerate this page from the repository root with newsdragger 0.1.2 or later,
+To regenerate this page from the repository root with newsdragger 0.1.6 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the

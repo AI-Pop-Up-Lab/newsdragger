@@ -8,12 +8,13 @@
 #'   counts and the 207 eligible URLs for foxnews.com and cnn.com only.}
 #'   \item{totals}{Distinct URL and publisher counts before applying the diet.}
 #'   \item{individual}{Five rows selected with seed 26, with archive_id, publisher,
-#'   URL, extraction error and measured character count.}
+#'   URL, extraction error, character count and first_paragraph.}
 #'   \item{sample}{A list of 12 assignments and 11 distinct pages from
 #'   seed 7. A draws five from both sources, B four from Fox News and C
-#'   three from CNN. Pages contain url, error and characters.}
+#'   three from CNN. Pages contain url, error, characters and first_paragraph.}
 #' }
-#' @details Recorded character counts replace publisher text. A missing
+#' @details The first_paragraph field is the first paragraph returned by
+#' [article_text()]. The characters field measures the entire extraction. A missing
 #' error means extraction returned paragraphs. Pages may have changed.
 #' @source GDELT Global Knowledge Graph and measurements from the selected
 #' publisher URLs. The repository includes data-raw/news_example.R to refresh them.

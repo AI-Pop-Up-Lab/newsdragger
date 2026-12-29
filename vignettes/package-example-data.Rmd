@@ -20,15 +20,6 @@ the entire guide offline.
 
 ```{r setup, include=FALSE}
 if (!exists("params")) params <- list(live = FALSE, recording = "")
-# Lines starting with #> show offline results in the plain Rmd source.
-# The rendered guide prints the actual results in their place.
-show_code <- knitr::knit_hooks$get("source")
-knitr::knit_hooks$set(source = function(x, options) {
-  lines <- strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)[[1]]
-  code <- paste(lines[!startsWith(lines, "#>")], collapse = "\n")
-  if (!nzchar(trimws(code))) return("")
-  show_code(code, options)
-})
 # Trim trailing padding from console tables in the generated Markdown.
 standard_output <- knitr::knit_hooks$get("output")
 knitr::knit_hooks$set(output = function(x, options) {
@@ -53,9 +44,7 @@ stopifnot(!(params$live && nzchar(params$recording)))
 saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 # Inspect the four parts of the bundled list before choosing one.
 names(news_example)
-#> "inventory" "totals" "individual" "sample"
 news_example$totals
-#> urls 56370   publishers 5033
 ```
 
 The [data preparation script](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/data-raw/news_example.R)
@@ -63,29 +52,17 @@ uses `build_inventory()` to read all 96 quarter-hour GDELT archives for
 26 August 2026 UTC. It counts URLs mentioning the US, then keeps the
 URLs from Fox News and CNN for these examples.
 
-| Component | What the package stores |
-|---|---|
-| `inventory` | Date, country, 96 archive match counts and 207 URLs from the two outlets |
-| `totals` | 56,370 distinct URLs across 5,033 sources before restricting the outlets |
-| `individual` | Five selected URLs with measured character counts and extraction errors |
-| `sample` | Twelve reader assignments and retrieval results for eleven distinct URLs |
+The `inventory` and `totals` describe the inputs. The `individual` and
+`sample` objects contain the recorded results for the two workflows.
 
 ## Inventory for the day
 
 ```{r example-inventory}
 names(news_example$inventory)
-#> "day" "country" "coverage" "articles"
 news_example$inventory[c("day", "country")]
-#> $day      "2026-08-26"
-#> $country  "US"
 head(news_example$inventory$coverage, 1)
-#> archive_id            matches
-#> 20260826000000      659
 # Print the first article as a list so the full URL fits on its own line.
 as.list(news_example$inventory$articles[1, ])
-#> $archive_id       "20260826001500"
-#> $publisher  "foxnews.com"
-#> $url        "https://www.foxnews.com/entertainment/dolly-parton-all-american-heart-country-icon-forged-special-bond-us-military"
 ```
 
 `coverage` counts all US matches in each archive. The first quarter-hour
@@ -108,16 +85,11 @@ remains in the pool. Each reader starts with a fresh pool.
 ## Individual results
 
 Each row of `individual` represents one draw. The package records the
-number of characters extracted and any error. It omits article bodies.
+first paragraph, the complete character count and any error.
 Here is the first row of the bundled metadata. The complete records follow below.
 
 ```{r example-individual}
 as.list(news_example$individual[1, ])
-#> $archive_id        "20260826010000"
-#> $publisher   "foxnews.com"
-#> $url         "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
-#> $error       NA
-#> $characters  5864
 ```
 
 ## Sample assignments and pages
@@ -128,25 +100,17 @@ and find every reader who drew it.
 ```{r example-assignments}
 group <- news_example$sample
 names(group)
-#> "assignments" "pages"
 page <- group$pages[1, ]
 assigned <- group$assignments[group$assignments$url == page$url, ]
-# Print the shared URL once so the other columns fit side by side.
+# Check the URL and both assignments.
 unique(assigned$url)
-#> "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
-#> reader  draw  archive_id            publisher
-#> A          1  20260826233000  foxnews.com
-#> B          3  20260826233000  foxnews.com
+assigned
 ```
 
 The two assignments point to one row in `pages`.
 
 ```{r example-page}
 as.list(page)
-#> $url         "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-#> $error       NA
-#> $characters  7088
 ```
 
 Reader A drew this page first and reader B drew it third. Both share
@@ -156,7 +120,7 @@ the extraction returned paragraphs.
 ## Inspect the retrieval records
 
 The two runs used different seeds and selected 16 distinct pages.
-The default display uses the saved measurements. To read full paragraphs,
+The default display includes the first paragraph from each page. To read full paragraphs,
 use a local recording or set `live = TRUE` to request those pages.
 
 ```{r records}
@@ -173,28 +137,41 @@ if (params$live) {
 
 ## Read every field from the retrieval
 
-The GitHub page shows the recorded metadata and extraction errors.
-For the full paragraphs, [render with a local recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-or use live mode. Each page’s text appears directly beneath its fields.
+**Extraction backend.** NewsDragger uses R’s `xml2` package and its
+libxml2 parser. `fetch_articles()` reads the HTML with `xml2::read_html()`.
+`article_text()` selects paragraphs inside article elements with XPath
+`//article//p`. If none exist, it uses `//p` across the page. It trims
+whitespace, drops empty paragraphs and joins the rest with blank lines.
+JavaScript does not run. Captions and other page content can appear in
+the output.
 
-```{r complete-records, echo=FALSE, results="asis"}
-# Render the actual data values as text, never as publisher HTML.
-tables <- list("Individual page" = recorded, "Shared page" = shared_pages)
-for (label in names(tables)) {
-  rows <- tables[[label]]
-  for (i in seq_len(nrow(rows))) {
-    cat("\n\n#### ", label, " ", i, "\n\n", sep = "")
-    for (field in setdiff(names(rows), "text")) {
-      value <- htmltools::htmlEscape(as.character(rows[[field]][i]))
-      cat("- **", field, "** ", value, "\n", sep = "")
-    }
-    # Keep paragraph breaks and let the reader wrap each paragraph.
-    if ("text" %in% names(rows) && !is.na(rows$text[i])) {
-      paragraphs <- strsplit(rows$text[i], "\n\n", fixed = TRUE)[[1]]
-      for (paragraph in paragraphs) {
-        cat("\n```{=html}\n<p>", htmltools::htmlEscape(paragraph), "</p>\n```\n", sep = "")
-      }
-    }
+The bundled `first_paragraph` is the first paragraph returned by the
+extractor for each URL. `characters` counts the complete extraction.
+Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+use `cat(row$text)` to print the full response with its paragraph breaks.
+
+```{r complete-records}
+for (i in seq_len(nrow(recorded))) {
+  row <- recorded[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
+  }
+}
+```
+
+The same extraction backend handles the distinct URLs shared by readers.
+
+```{r shared-records}
+for (i in seq_len(nrow(shared_pages))) {
+  row <- shared_pages[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
   }
 }
 ```
@@ -205,6 +182,6 @@ For all extracted paragraphs, follow the [local recording instructions](https://
 Pass the absolute file path as `params = list(recording = path)` to
 render the same responses without new publisher requests.
 
-With newsdragger 0.1.2 or later, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.1.6 or later, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.

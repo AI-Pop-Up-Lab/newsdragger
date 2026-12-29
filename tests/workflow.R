@@ -103,3 +103,12 @@ stopifnot(identical(a$url, news_example$individual$url),
           identical(unique(batch$assignments$url), news_example$sample$pages$url),
           !("text" %in% names(news_example$individual)),
           !("text" %in% names(news_example$sample$pages)))
+
+# A saved paragraph should be present for each successful extraction.
+for (records in list(news_example$individual, news_example$sample$pages)) {
+  successful <- is.na(records$error)
+  stopifnot("first_paragraph" %in% names(records),
+            all(nzchar(records$first_paragraph[successful])),
+            all(nchar(records$first_paragraph[successful]) <= records$characters[successful]),
+            !any(grepl("\n\n", records$first_paragraph, fixed = TRUE)))
+}

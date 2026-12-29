@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.5) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.6) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.5) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.5},
+  note    = {R package version 0.1.6},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.5](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.5) includes all five rendered guides and a full-day offline example.
+[Release 0.1.6](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.6) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -106,7 +106,8 @@ filename. For example, `20260826001500.gkg.csv.zip` gives `20260826001500`
 After `library(newsdragger)`, the built-in `news_example` dataset loads
 on first use. It contains all 96 match counts, 207 eligible URLs for the
 two outlets, the individual draw, the three-reader assignments and real
-retrieval measurements. Publisher text stays out of the download.
+retrieval measurements. The first paragraph from each real extraction is included as
+`first_paragraph`. Live results contain the complete `text`.
 
 ```r
 library(newsdragger)
@@ -147,6 +148,14 @@ one <- fetch_articles(news_example$individual[1, c("archive_id", "publisher", "u
 one$error
 cat(one$text, "\n")
 ```
+
+## How NewsDragger extracts text
+
+`fetch_articles()` reads HTML with R’s `xml2::read_html()`, backed by
+libxml2. `article_text()` selects `//article//p` and falls back to `//p`
+when there are no paragraphs inside article elements. It trims whitespace,
+drops empty paragraphs and joins the rest with blank lines. It does not
+execute JavaScript. Captions and other page material can appear in the text.
 
 ## Read the complete extracted text
 

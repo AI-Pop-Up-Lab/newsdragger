@@ -22,10 +22,16 @@ stopifnot(length(unique(assigned$url)) == 11L, !any(draw$url %in% assigned$url))
 individual <- fetch_articles(draw)
 batch <- fetch_sample(assigned, workers = 2L)
 
-# Keep the measured lengths and failures, without republishing article bodies.
+# Retain the first complete paragraph returned by the extractor.
+# Count the entire response before dropping the full article body.
+first_paragraph <- function(text) {
+  vapply(strsplit(text, "\n\n", fixed = TRUE), `[[`, character(1), 1L)
+}
 individual$characters <- nchar(individual$text)
+individual$first_paragraph <- first_paragraph(individual$text)
 individual$text <- NULL
 batch$pages$characters <- nchar(batch$pages$text)
+batch$pages$first_paragraph <- first_paragraph(batch$pages$text)
 batch$pages$text <- NULL
 news_example <- list(inventory = inventory, totals = totals,
                      individual = individual, sample = batch)

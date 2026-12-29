@@ -25,15 +25,6 @@ the retrieval outcome for every selected URL.
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
 if (!exists("params")) params <- list(live = FALSE, recording = "")
-# Lines starting with #> show offline results in the plain Rmd source.
-# The rendered guide prints the actual results in their place.
-show_code <- knitr::knit_hooks$get("source")
-knitr::knit_hooks$set(source = function(x, options) {
-  lines <- strsplit(paste(x, collapse = "\n"), "\n", fixed = TRUE)[[1]]
-  code <- paste(lines[!startsWith(lines, "#>")], collapse = "\n")
-  if (!nzchar(trimws(code))) return("")
-  show_code(code, options)
-})
 # Trim trailing padding from console tables in the generated Markdown.
 standard_output <- knitr::knit_hooks$get("output")
 knitr::knit_hooks$set(output = function(x, options) {
@@ -69,7 +60,6 @@ reader <- list(country = "US", diet = c("foxnews.com", "cnn.com"), k = 5L)
 archives <- archive_urls(day)
 # Check both ends of the window before downloading anything.
 basename(archives[c(1, length(archives))])
-#> "20260826000000.gkg.csv.zip" "20260826234500.gkg.csv.zip"
 ```
 
 ### 2. Read the metadata
@@ -91,11 +81,13 @@ if (params$live) {
 }
 ```
 
-| Scope | Observed result |
-|---|---:|
-| 00:00 UTC, US matches | 659 |
-| Full day, distinct US URLs | 56,370 |
-| Distinct sources among those URLs | 5,033 |
+```{r archive-counts}
+if (!params$live) {
+  # These counts come from the original metadata run.
+  news_example$inventory$coverage[1, ]
+  news_example$totals
+}
+```
 
 The parser takes the publisher from field 4 and the URL from field 5.
 It looks for a literal `#US#` in field 11. An international page that
@@ -115,10 +107,6 @@ Check the first three counts from the inventory we just loaded.
 
 ```{r inventory-preview}
 head(inventory$coverage, 3)
-#> archive_id      matches
-#> 20260826000000      659
-#> 20260826001500      657
-#> 20260826003000      660
 ```
 
 ### 3. Check every archive
@@ -131,7 +119,6 @@ coverage <- inventory$coverage
 # Compare timestamps in order. A count of 96 alone could hide duplicates.
 stopifnot(identical(coverage$archive_id, substr(basename(archives), 1, 14)))
 c(archives_checked = nrow(coverage), matching_rows = sum(coverage$matches))
-#> archives_checked 96   matching_rows 56370
 plot((seq_along(archives) - 1) / 4, coverage$matches, type = "h",
      xlab = "Hour (UTC)", ylab = "Matching rows", col = "#176967", lwd = 2)
 ```
@@ -144,11 +131,8 @@ each source contributes to the reader's pool.
 ```{r}
 # Search is forgiving. Eligibility uses the exact domain shown in the result.
 publishers(inventory, "Fox News")
-#> publisher   count
-#> foxnews.com   105
 pool <- candidates(inventory, reader$diet)
 table(pool$publisher)
-#> cnn.com 102   foxnews.com 105
 ```
 
 Fox News supplies 105 of 207 URLs. Its chance on the first draw is
@@ -168,24 +152,13 @@ stopifnot(nrow(draw) == reader$k, !anyDuplicated(draw$url))
 #### Inspect every selected article
 
 Each row is one draw. Check the dimensions and field types, then read
-the five rows in draw order. The numbered links show the exact URLs.
-The draw number is added for display. Two URLs can share an archive ID.
+the five rows in draw order. R prints the original row names. The order of the rows
+gives the draw order. Two URLs can share an archive ID.
 
 ```{r selected-rows}
 dim(draw)
-#> 5 3
 vapply(draw, typeof, character(1))
-#> archive_id "character"   publisher "character"   url "character"
-# Keep the original object intact and make long URLs clickable.
-view <- draw
-view$url <- sprintf("[Open draw %d](%s)", seq_len(nrow(view)), view$url)
-knitr::kable(view, row.names = FALSE, escape = FALSE)
-#> draw  archive_id  publisher  url
-#> 1  20260826010000  foxnews.com  https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
-#> 2  20260826101500  foxnews.com  https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
-#> 3  20260826210000  foxnews.com  https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
-#> 4  20260826200000  cnn.com  https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
-#> 5  20260826101500  foxnews.com  https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
+draw
 ```
 
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
@@ -201,7 +174,6 @@ set.seed(26)
 direct <- collect_news(day, reader$diet, reader$k, country = reader$country,
                        inventory = inventory)
 identical(draw, direct)
-#> TRUE
 ```
 
 The sample contains four Fox News URLs and one CNN URL. To explore a
@@ -214,9 +186,6 @@ set.seed(26)
 alternative <- sample_articles(inventory, reader$diet, reader$k,
                                publisher_weights = c(foxnews.com = 1, cnn.com = 2))
 rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
-#>          cnn.com foxnews.com
-#> uniform        1           4
-#> weighted       3           2
 ```
 
 #### Estimate page retrieval time
@@ -228,8 +197,6 @@ The estimate excludes archive processing and worker startup.
 ```{r timing}
 # Estimate from the existing draw without making any new requests.
 estimate_fetch(draw, seconds_per_page = 2)
-#> reader       pages  solo_seconds  ready_seconds
-#> individual       5            10             10
 ```
 
 Five sequential page attempts at this rate take about 10 seconds.
@@ -250,42 +217,33 @@ if (params$live) {
   stopifnot(!anyNA(position))
   recorded <- recorded[position, ]
 }
-characters <- recorded$characters
-errors <- recorded$error
-knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
-                        characters, error = errors))
-#> draw  source       characters  error
-#>    1  foxnews.com        5864  NA
-#>    2  foxnews.com        5711  NA
-#>    3  foxnews.com        5005  NA
-#>    4  cnn.com            3956  NA
-#>    5  foxnews.com        5412  NA
+names(recorded)
+recorded[c("archive_id", "publisher", "characters", "error")]
 ```
 
 ### Read every field from the retrieval
 
-The GitHub page shows the recorded metadata and extraction errors.
-For the full paragraphs, [render with a local recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-or use live mode. Each page’s text appears directly beneath its fields.
+**Extraction backend.** NewsDragger uses R’s `xml2` package and its
+libxml2 parser. `fetch_articles()` reads the HTML with `xml2::read_html()`.
+`article_text()` selects paragraphs inside article elements with XPath
+`//article//p`. If none exist, it uses `//p` across the page. It trims
+whitespace, drops empty paragraphs and joins the rest with blank lines.
+JavaScript does not run. Captions and other page content can appear in
+the output.
 
-```{r complete-records, echo=FALSE, results="asis"}
-# Render the actual data values as text, never as publisher HTML.
-tables <- list("Individual page" = recorded)
-for (label in names(tables)) {
-  rows <- tables[[label]]
-  for (i in seq_len(nrow(rows))) {
-    cat("\n\n#### ", label, " ", i, "\n\n", sep = "")
-    for (field in setdiff(names(rows), "text")) {
-      value <- htmltools::htmlEscape(as.character(rows[[field]][i]))
-      cat("- **", field, "** ", value, "\n", sep = "")
-    }
-    # Keep paragraph breaks and let the reader wrap each paragraph.
-    if ("text" %in% names(rows) && !is.na(rows$text[i])) {
-      paragraphs <- strsplit(rows$text[i], "\n\n", fixed = TRUE)[[1]]
-      for (paragraph in paragraphs) {
-        cat("\n```{=html}\n<p>", htmltools::htmlEscape(paragraph), "</p>\n```\n", sep = "")
-      }
-    }
+The bundled `first_paragraph` is the first paragraph returned by the
+extractor for each URL. `characters` counts the complete extraction.
+Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+use `cat(row$text)` to print the full response with its paragraph breaks.
+
+```{r complete-records}
+for (i in seq_len(nrow(recorded))) {
+  row <- recorded[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
   }
 }
 ```
@@ -296,7 +254,7 @@ For all extracted paragraphs, follow the [local recording instructions](https://
 Pass the absolute file path as `params = list(recording = path)` to
 render the same responses without new publisher requests.
 
-To regenerate this page from the repository root with newsdragger 0.1.2 or later,
+To regenerate this page from the repository root with newsdragger 0.1.6 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the

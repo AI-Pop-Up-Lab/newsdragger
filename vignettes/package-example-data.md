@@ -40,12 +40,8 @@ uses `build_inventory()` to read all 96 quarter-hour GDELT archives for
 26 August 2026 UTC. It counts URLs mentioning the US, then keeps the
 URLs from Fox News and CNN for these examples.
 
-| Component    | What the package stores                                                  |
-|--------------|--------------------------------------------------------------------------|
-| `inventory`  | Date, country, 96 archive match counts and 207 URLs from the two outlets |
-| `totals`     | 56,370 distinct URLs across 5,033 sources before restricting the outlets |
-| `individual` | Five selected URLs with measured character counts and extraction errors  |
-| `sample`     | Twelve reader assignments and retrieval results for eleven distinct URLs |
+The `inventory` and `totals` describe the inputs. The `individual` and
+`sample` objects contain the recorded results for the two workflows.
 
 ## Inventory for the day
 
@@ -106,9 +102,8 @@ while it remains in the pool. Each reader starts with a fresh pool.
 ## Individual results
 
 Each row of `individual` represents one draw. The package records the
-number of characters extracted and any error. It omits article bodies.
-Here is the first row of the bundled metadata. The complete records
-follow below.
+first paragraph, the complete character count and any error. Here is the
+first row of the bundled metadata. The complete records follow below.
 
 ``` r
 as.list(news_example$individual[1, ])
@@ -128,6 +123,9 @@ as.list(news_example$individual[1, ])
     ##
     ## $characters
     ## [1] 5864
+    ##
+    ## $first_paragraph
+    ## [1] "Arizona GOP U.S. congressional candidate Dr. Zuhdi Jasser discusses the harmful rhetoric of Michigan U.S. Senate candidate Abdul El-Sayed and New York City Mayor Zohran Mamdani on ‘Life, Liberty & Levin.’"
 
 ## Sample assignments and pages
 
@@ -144,20 +142,22 @@ names(group)
 ``` r
 page <- group$pages[1, ]
 assigned <- group$assignments[group$assignments$url == page$url, ]
-# Print the shared URL once so the other columns fit side by side.
+# Check the URL and both assignments.
 unique(assigned$url)
 ```
 
     ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
 
 ``` r
-knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
+assigned
 ```
 
-| reader | draw | archive_id     | publisher   |
-|:-------|-----:|:---------------|:------------|
-| A      |    1 | 20260826233000 | foxnews.com |
-| B      |    3 | 20260826233000 | foxnews.com |
+    ##   reader draw     archive_id   publisher
+    ## 1      A    1 20260826233000 foxnews.com
+    ## 8      B    3 20260826233000 foxnews.com
+    ##                                                                                                    url
+    ## 1 https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
+    ## 8 https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
 
 The two assignments point to one row in `pages`.
 
@@ -173,6 +173,9 @@ as.list(page)
     ##
     ## $characters
     ## [1] 7088
+    ##
+    ## $first_paragraph
+    ## [1] "Dolly Parton, the Grammy-winning singer, songwriter and philanthropist whose career spanned over six decades, has died at age 80."
 
 Reader A drew this page first and reader B drew it third. Both share the
 same retrieval result of 7,088 characters. An `NA` in `error` means the
@@ -181,8 +184,9 @@ extraction returned paragraphs.
 ## Inspect the retrieval records
 
 The two runs used different seeds and selected 16 distinct pages. The
-default display uses the saved measurements. To read full paragraphs,
-use a local recording or set `live = TRUE` to request those pages.
+default display includes the first paragraph from each page. To read
+full paragraphs, use a local recording or set `live = TRUE` to request
+those pages.
 
 ``` r
 recorded <- saved_run$individual
@@ -198,132 +202,268 @@ if (params$live) {
 
 ## Read every field from the retrieval
 
-The GitHub page shows the recorded metadata and extraction errors. For
-the full paragraphs, [render with a local
-recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-or use live mode. Each page’s text appears directly beneath its fields.
+**Extraction backend.** NewsDragger uses R’s `xml2` package and its
+libxml2 parser. `fetch_articles()` reads the HTML with
+`xml2::read_html()`. `article_text()` selects paragraphs inside article
+elements with XPath `//article//p`. If none exist, it uses `//p` across
+the page. It trims whitespace, drops empty paragraphs and joins the rest
+with blank lines. JavaScript does not run. Captions and other page
+content can appear in the output.
 
-#### Individual page 1
+The bundled `first_paragraph` is the first paragraph returned by the
+extractor for each URL. `characters` counts the complete extraction.
+Live runs and [local
+recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+use `cat(row$text)` to print the full response with its paragraph
+breaks.
 
-- **archive_id** 20260826010000
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb>
-- **error** NA
-- **characters** 5864
+``` r
+for (i in seq_len(nrow(recorded))) {
+  row <- recorded[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
+  }
+}
+```
 
-#### Individual page 2
+    ## $archive_id
+    ## [1] "20260826010000"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5864
+    ##
+    ## $first_paragraph
+    ## [1] "Arizona GOP U.S. congressional candidate Dr. Zuhdi Jasser discusses the harmful rhetoric of Michigan U.S. Senate candidate Abdul El-Sayed and New York City Mayor Zohran Mamdani on ‘Life, Liberty & Levin.’"
+    ##
+    ## $archive_id
+    ## [1] "20260826101500"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5711
+    ##
+    ## $first_paragraph
+    ## [1] "Justine Brooke Murray joins guest host Paul Gleiser on Fox Across America to give her take on why the Democratic Party's embrace of socialist policies and ideas will ultimately hurt them in November's midterm elections. "
+    ##
+    ## $archive_id
+    ## [1] "20260826210000"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5005
+    ##
+    ## $first_paragraph
+    ## [1] "‘The Ambush at Abbey Gate: The Afghanistan Withdrawal’ is now streaming on Fox Nation."
+    ##
+    ## $archive_id
+    ## [1] "20260826200000"
+    ##
+    ## $publisher
+    ## [1] "cnn.com"
+    ##
+    ## $url
+    ## [1] "https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 3956
+    ##
+    ## $first_paragraph
+    ## [1] "A man arrested with a guillotine in the bed of his pickup truck near the US Capitol told officers it was “the real deal,” according to an affidavit."
+    ##
+    ## $archive_id
+    ## [1] "20260826101500"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5412
+    ##
+    ## $first_paragraph
+    ## [1] "Sarah Goldberger, New York-based founder and CEO of Lord Jameson, tells Fox News Digital how ingredients like blueberries create colorful canine snacks and demonstrates the quality of the products by eating one herself."
 
-- **archive_id** 20260826101500
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation>
-- **error** NA
-- **characters** 5711
+The same extraction backend handles the distinct URLs shared by readers.
 
-#### Individual page 3
+``` r
+for (i in seq_len(nrow(shared_pages))) {
+  row <- shared_pages[i, ]
+  if ("text" %in% names(row)) {
+    print(as.list(row[setdiff(names(row), "text")]))
+    cat(row$text, "\n")
+  } else {
+    print(as.list(row))
+  }
+}
+```
 
-- **archive_id** 20260826210000
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary>
-- **error** NA
-- **characters** 5005
-
-#### Individual page 4
-
-- **archive_id** 20260826200000
-- **publisher** cnn.com
-- **url**
-  <https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le>
-- **error** NA
-- **characters** 3956
-
-#### Individual page 5
-
-- **archive_id** 20260826101500
-- **publisher** foxnews.com
-- **url**
-  <https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches>
-- **error** NA
-- **characters** 5412
-
-#### Shared page 1
-
-- **url**
-  <https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing>
-- **error** NA
-- **characters** 7088
-
-#### Shared page 2
-
-- **url**
-  <https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/>
-- **error** NA
-- **characters** 1275
-
-#### Shared page 3
-
-- **url**
-  <https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana>
-- **error** NA
-- **characters** 5325
-
-#### Shared page 4
-
-- **url**
-  <https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected>
-- **error** NA
-- **characters** 4076
-
-#### Shared page 5
-
-- **url**
-  <https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl>
-- **error** NA
-- **characters** 5811
-
-#### Shared page 6
-
-- **url**
-  <https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense>
-- **error** NA
-- **characters** 4937
-
-#### Shared page 7
-
-- **url**
-  <https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality>
-- **error** NA
-- **characters** 12202
-
-#### Shared page 8
-
-- **url**
-  <https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work>
-- **error** NA
-- **characters** 9286
-
-#### Shared page 9
-
-- **url**
-  <https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e>
-- **error** NA
-- **characters** 7911
-
-#### Shared page 10
-
-- **url**
-  <https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast>
-- **error** NA
-- **characters** 5519
-
-#### Shared page 11
-
-- **url**
-  <https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways>
-- **error** NA
-- **characters** 7666
+    ## $url
+    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 7088
+    ##
+    ## $first_paragraph
+    ## [1] "Dolly Parton, the Grammy-winning singer, songwriter and philanthropist whose career spanned over six decades, has died at age 80."
+    ##
+    ## $url
+    ## [1] "https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 1275
+    ##
+    ## $first_paragraph
+    ## [1] "A sweeping crackdown on hidden foreign funding could soon force social media influencers to expose who is paying them to shape American politics following newly introduced House legislation.Congresswoman Anna Paulina Luna (R-FL)joins to discuss the Foreign Agents Registration Act and how overseas adversaries manufacture political polarization, why her new bill has gained strong bipartisan support, and how the Department of Justice plans to enforce compliance."
+    ##
+    ## $url
+    ## [1] "https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5325
+    ##
+    ## $first_paragraph
+    ## [1] "SpaceX on Tuesday unveiled plans to construct a massive, $100 billion spaceport in Louisiana, where the company plans to launch its gargantuan Starship rocket thousands of times per year."
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 4076
+    ##
+    ## $first_paragraph
+    ## [1] "Rep. John James, R-Mich., joins 'Saturday in America' to discuss Michigan Senate candidate Abdul El-Sayed's controversial comments and state charges against noncitizens who voted."
+    ##
+    ## $url
+    ## [1] "https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5811
+    ##
+    ## $first_paragraph
+    ## [1] "One year ago, Evyatar David appeared in a Hamas propaganda video, weak and skeletal, gripping a shovel in a concrete tunnel and digging what he said was his own grave."
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 4937
+    ##
+    ## $first_paragraph
+    ## [1] "Meliza Campos-Sanchez was arrested on arson, child abuse and child neglect charges after a fire at her Miami, Florida home. (Instagram / @melizacsanchez)"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 12202
+    ##
+    ## $first_paragraph
+    ## [1] "Fox News senior national correspondent William La Jeunesse goes through the legacy of country music legend Dolly Parton on 'The Story.'"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 9286
+    ##
+    ## $first_paragraph
+    ## [1] "Newly obtained text messages from Dr. Anthony Fauci's device reveal private concerns about the safety of the COVID-19 vaccine during pregnancy, according to Sen. Ron Johnson. The documents contradict Fauci's public claims that the vaccine was safe and effective."
+    ##
+    ## $url
+    ## [1] "https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 7911
+    ##
+    ## $first_paragraph
+    ## [1] "EDITOR’S NOTE:  Call to Earth is a CNN editorial series committed to reporting on the environmental challenges facing our planet, together with the solutions. Rolex’s Perpetual Planet Initiative has partnered with CNN to drive awareness and education around key sustainability issues and to inspire positive action."
+    ##
+    ## $url
+    ## [1] "https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5519
+    ##
+    ## $first_paragraph
+    ## [1] "Iran’s status as an economic outcast is nothing new. It’s been a pariah in the eyes of much of the world for literally decades."
+    ##
+    ## $url
+    ## [1] "https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 7666
+    ##
+    ## $first_paragraph
+    ## [1] "President Donald Trump demonstrated his might with Republican primary voters Tuesday in South Carolina, as Darline Graham — the sister of the late Sen. Lindsey Graham and the president’s pick in the state’s special Senate primary runoff — claimed the GOP nomination."
 
 ## Reproduce this guide
 
@@ -332,7 +472,7 @@ instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-ext
 Pass the absolute file path as `params = list(recording = path)` to
 render the same responses without new publisher requests.
 
-With newsdragger 0.1.2 or later, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.1.6 or later, knitr, rmarkdown and Pandoc installed,
 run
 `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.

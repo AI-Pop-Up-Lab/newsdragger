@@ -1,5 +1,8 @@
 #' Extract paragraphs from a single page
 #'
+#' @details The xml2 package uses libxml2 to parse static HTML. Select
+#'   paragraphs inside article elements, falling back to all paragraphs
+#'   if there are none. JavaScript is not executed.
 #' @param page An HTML document parsed by xml2::read_html().
 #' @return One string with paragraphs separated by blank lines, or NA
 #'   when the page contains no nonempty paragraphs.
