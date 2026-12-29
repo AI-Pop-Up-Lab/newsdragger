@@ -84,29 +84,35 @@ remains in the pool. Each reader starts with a fresh pool.
 
 ## Individual results
 
-Each row of `individual` represents one draw. The recorded result preserves the
-full text and error field returned by `fetch_articles()`.
+Both workflows use the same two tables. Each row of `reader_draw` links
+a reader and draw number to a URL. Each row of `pages` contains the text
+or error for one distinct URL. This reader drew five different URLs, so
+both tables have five rows.
 
 ```{r example-individual}
-names(saved_run$individual)
+person <- saved_run$individual
+names(person)
+person$reader_draw
+names(person$pages)
+nrow(person$pages)
 ```
 
-## Sample assignments and pages
+## Sample draws and pages
 
 The sample stores two tables linked by `url`. Select the first page
 and find every reader who drew it.
 
-```{r example-assignments}
+```{r example-draws}
 group <- saved_run$sample
 names(group)
 page <- group$pages[1, ]
-assigned <- group$assignments[group$assignments$url == page$url, ]
-# Check the URL and both assignments.
+assigned <- group$reader_draw[group$reader_draw$url == page$url, ]
+# Check the URL and both draws.
 unique(assigned$url)
 assigned
 ```
 
-The two assignments point to one row in `pages`.
+The two draws point to one row in `pages`.
 
 ```{r example-page}
 names(page)
@@ -122,12 +128,12 @@ The two runs used different seeds and selected 16 distinct pages.
 Use the saved responses or set `live = TRUE` to request those pages again.
 
 ```{r records}
-recorded <- saved_run$individual
+recorded <- person$pages
 shared_pages <- saved_run$sample$pages
 if (params$live) {
   # Only request URLs that were actually selected in the example.
-  recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")], timing = TRUE)
-  shared_pages <- fetch_sample(group$assignments, workers = 2L, timing = TRUE)$pages
+  recorded <- fetch_articles(person$reader_draw, timing = TRUE)$pages
+  shared_pages <- fetch_sample(group$reader_draw, workers = 2L, timing = TRUE)$pages
 }
 ```
 
@@ -135,7 +141,7 @@ if (params$live) {
 print(recorded)
 ```
 
-The sample has 11 distinct pages for 12 assignments.
+The sample has 11 distinct pages for 12 draws.
 
 ```{r shared-records}
 print(shared_pages)
@@ -167,7 +173,7 @@ for (pages in list(individual = recorded, sample = shared_pages)) {
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-With newsdragger 0.1.10, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.2.0, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

@@ -171,7 +171,11 @@ archive IDs, publishers, URLs and their order.
 set.seed(26)
 direct <- collect_news(day, reader$diet, reader$k, country = reader$country,
                        inventory = inventory)
-identical(draw, direct)
+# The one-call result adds reader and draw identifiers to the metadata.
+# Ignore the inventory row names when comparing the selected columns.
+rownames(draw) <- NULL
+identical(draw, direct$reader_draw[names(draw)])
+is.null(direct$pages)
 ```
 
 The sample contains four Fox News URLs and one CNN URL. To explore a
@@ -195,17 +199,19 @@ seed-26 draw. A live run measures the current pages instead.
 if (params$live) {
   recorded <- fetch_articles(draw, timing = TRUE)
 } else {
-  # Match by address so a changed draw cannot inherit another page's outcome.
+  # Check that the saved results belong to this draw.
   recorded <- saved_run$individual
-  position <- match(draw$url, recorded$url)
-  stopifnot(!anyNA(position))
-  recorded <- recorded[position, ]
+  stopifnot(identical(draw$url, recorded$reader_draw$url))
 }
 names(recorded)
+recorded$reader_draw
 ```
 
+The five distinct URLs each have one row in `pages`. Match on `url`
+to link the text or error to the corresponding draw.
+
 ```{r complete-records}
-print(recorded)
+print(recorded$pages)
 ```
 
 ### Retrieval time
@@ -219,7 +225,7 @@ exclude the earlier GDELT lookup.
 ```{r timing}
 # Read the measurements saved with the articles. In live mode these
 # come from the request above, so the numbers can change.
-clock <- attr(recorded, "timing")
+clock <- attr(recorded$pages, "timing")
 pages <- clock$pages
 duration <- pages$download_seconds + pages$extract_seconds
 
@@ -236,7 +242,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.10,
+To regenerate this page from the repository root with newsdragger 0.2.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`.
 Live mode will download missing archives and request selected pages.

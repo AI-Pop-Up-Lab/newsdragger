@@ -7,9 +7,9 @@
 #'   \item{inventory}{A [build_inventory()] result with all US coverage
 #'   counts and the 207 eligible URLs for foxnews.com and cnn.com only.}
 #'   \item{totals}{Distinct URL and publisher counts before applying the diet.}
-#'   \item{individual}{Five rows selected with seed 26, with archive_id, publisher,
-#'   URL, error and the full extracted text from [fetch_articles()].}
-#'   \item{sample}{A list of 12 assignments and 11 distinct pages from
+#'   \item{individual}{Five draws and five distinct pages selected with seed 26.
+#'   The reader ID is "individual". Both workflows link `reader_draw` to `pages` by url.}
+#'   \item{sample}{A list of 12 draws and 11 distinct pages from
 #'   seed 7. A draws five from both sources, B four from Fox News and C
 #'   three from CNN. Pages contain url, error and text from [fetch_sample()].}
 #' }
@@ -21,6 +21,7 @@
 #' publisher URLs. The repository includes data-raw/news_example.R to refresh them.
 #' @examples
 #' publishers(news_example$inventory)
-#' news_example$individual[c("publisher", "error")]
-#' table(news_example$sample$assignments$reader)
+#' news_example$individual$reader_draw
+#' news_example$individual$pages[c("url", "error")]
+#' table(news_example$sample$reader_draw$reader)
 "news_example"

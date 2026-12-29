@@ -12,7 +12,7 @@ fetch_sample(
 )
 }
 \arguments{
-\item{assignments}{Data frame returned by \code{\link[=assign_articles]{assign_articles()}}.}
+\item{assignments}{A \code{reader_draw} table from \code{\link[=assign_articles]{assign_articles()}} or \code{\link[=collect_sample]{collect_sample()}}.}
 
 \item{workers}{Positive whole number of parallel R processes requested.
 Defaults to serial retrieval. At most one process per selected publisher
@@ -23,11 +23,11 @@ locally through reticulate with comments disabled. "xml2" uses the
 previous article-paragraph rule and requires no Python installation.}
 
 \item{timing}{Logical. If TRUE, attach a timing list to the returned
-page table. Access it with \code{attr(result, "timing")} for an individual
-or \code{attr(result$pages, "timing")} for a sample. Defaults to FALSE.}
+page table. Use \code{attr(result$pages, "timing")} for either workflow.
+Defaults to FALSE.}
 }
 \value{
-A list with assignments (all draws, unchanged) and pages (one
+A list with \code{reader_draw} (all draws, unchanged) and pages (one
 row per URL in first-draw order with url, text and error). Match on
 url to attach results to a reader. No persistent page cache is created.
 }

@@ -6,8 +6,8 @@ What changes when several readers follow the same outlets? In this
 has a separate diet and daily target. We pass all three to
 `collect_sample()` in one call.
 
-We’ll inspect the 12 assignments, trace them to 11 distinct pages and
-see why two readers can share a page without losing either assignment.
+We’ll inspect the 12 draws, trace them to 11 distinct pages and see why
+two readers can share a page without losing either draw.
 
 This guide uses the bundled day of news and runs offline by default. See
 [Package example
@@ -18,8 +18,7 @@ for a tour of `news_example` and the recorded results.
 
 We’ll give `collect_sample()` two inputs keyed by reader ID. The list
 `diets` sets the allowed sources and the vector `k` sets the daily
-counts. We’ll check the returned assignments before examining shared
-pages.
+counts. We’ll check the returned draws before examining shared pages.
 
 We pool distinct URLs across all 96 archives for the UTC day. Each
 reader draws uniformly without replacement from their eligible URLs by
@@ -29,8 +28,7 @@ URL.
 ### Preview a day for three readers
 
 The snapshot contains every eligible URL for these diets across the full
-UTC day. The preview returns assignments and leaves the page table
-empty.
+UTC day. The preview returns draws and leaves the page table empty.
 
 ``` r
 library(newsdragger)
@@ -50,8 +48,8 @@ c(archives = nrow(snapshot$coverage), eligible = nrow(snapshot$articles))
 ``` r
 set.seed(7)
 preview <- collect_sample("2026-08-26", diets, k, inventory = snapshot)
-# Count assignments separately from the number of pages to request.
-table(preview$assignments$reader)
+# Count draws separately from the number of pages to request.
+table(preview$reader_draw$reader)
 ```
 
     ##
@@ -59,7 +57,7 @@ table(preview$assignments$reader)
     ## 5 4 3
 
 ``` r
-length(unique(preview$assignments$url))
+length(unique(preview$reader_draw$url))
 ```
 
     ## [1] 11
@@ -73,14 +71,14 @@ is.null(preview$pages)
 ### What does the preview contain?
 
 `collect_sample()` returns a list. With retrieval disabled, the first
-element contains all assignments and the second is `NULL`. Inspect the
-list before comparing the publisher mix across readers.
+element contains all draws and the second is `NULL`. Inspect the list
+before comparing the publisher mix across readers.
 
 ``` r
 names(preview)
 ```
 
-    ## [1] "assignments" "pages"
+    ## [1] "reader_draw" "pages"
 
 ``` r
 preview$pages
@@ -92,7 +90,7 @@ preview$pages
 
 ``` r
 # A cross-tabulation shows which publishers supplied the requested draws.
-table(preview$assignments$reader, preview$assignments$publisher)
+table(preview$reader_draw$reader, preview$reader_draw$publisher)
 ```
 
     ##
@@ -101,27 +99,27 @@ table(preview$assignments$reader, preview$assignments$publisher)
     ##   B       0           4
     ##   C       3           0
 
-### Inspect all 12 assignments
+### Inspect all 12 draws
 
 Each row records one reader’s draw. The `draw` counter restarts for each
 reader. R prints the full URL column separately when it exceeds the
 console width. Row names connect the columns in each part of the output.
 
 ``` r
-dim(preview$assignments)
+dim(preview$reader_draw)
 ```
 
     ## [1] 12  5
 
 ``` r
-vapply(preview$assignments, typeof, character(1))
+vapply(preview$reader_draw, typeof, character(1))
 ```
 
     ##      reader        draw  archive_id   publisher         url
     ## "character"   "integer" "character" "character" "character"
 
 ``` r
-preview$assignments
+preview$reader_draw
 ```
 
     ##    reader draw     archive_id   publisher
@@ -155,13 +153,14 @@ A’s first draw and B’s third draw share a URL. Even when two rows share
 an archive ID and publisher, only an exact URL match identifies a shared
 page.
 
-The readers receive 12 assignments. Two readers share a URL, so this
-example needs 11 page requests. The amount saved varies with overlap.
+The three readers draw 12 articles in total. Two readers share a URL, so
+this example needs 11 page requests. The amount saved varies with
+overlap.
 
 ### Retrieve the shared pages
 
 The recording contains the original responses for all 11 requests. The
-offline example checks that the new draw matches the saved assignments.
+offline example checks that the selected URLs match the saved draws.
 Live mode requests the pages again. Their contents can change.
 
 ``` r
@@ -171,24 +170,24 @@ if (params$live) {
                         fetch = TRUE, workers = 2L, timing = TRUE)
 } else {
   out <- saved_run$sample
-  stopifnot(identical(preview$assignments$url, out$assignments$url))
+  stopifnot(identical(preview$reader_draw$url, out$reader_draw$url))
 }
-c(assignments = nrow(out$assignments), pages = nrow(out$pages),
+c(draws = nrow(out$reader_draw), pages = nrow(out$pages),
   extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
 ```
 
-    ## assignments       pages   extracted    failures
-    ##          12          11          11           0
+    ##     draws     pages extracted  failures
+    ##        12        11        11         0
 
-`out$assignments` preserves draw order. `out$pages` has one row per
+`out$reader_draw` preserves draw order. `out$pages` has one row per
 distinct URL. Each page contains `url`, `error` and `text`. Check the
-column types and count how many assignments use each page.
+column types and count how many draws use each page.
 
 ``` r
 names(out)
 ```
 
-    ## [1] "assignments" "pages"
+    ## [1] "reader_draw" "pages"
 
 ``` r
 vapply(out$pages, typeof, character(1))
@@ -199,7 +198,7 @@ vapply(out$pages, typeof, character(1))
 
 ``` r
 # Check that we can resolve every draw and that no URL was fetched twice.
-positions <- match(out$assignments$url, out$pages$url)
+positions <- match(out$reader_draw$url, out$pages$url)
 stopifnot(!anyNA(positions), !anyDuplicated(out$pages$url))
 # Index the counts in the same order as the page rows.
 tabulate(positions, nbins = nrow(out$pages))
@@ -248,13 +247,13 @@ print(out$pages)
     ## 10                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      Iran’s status as an economic outcast is nothing new. It’s been a pariah in the eyes of much of the world for literally decades.\nOver the years, the United States has slapped Iran with countless sanctions targeting its banking system, shipping companies, oil industry and military.\nThat’s why Operation Economic Outcast, the highly-anticipated sanctions campaign unveiled by US officials this week, doesn’t pack as much of a punch as the Treasury Department’s “Economic D-Day” rhetoric might suggest.\nYears and years of punishing sanctions have limited how much further action the United States can take.\n“It’s hard to know what to make of ‘Operation Economic Outcast’ because it’s mostly just an announcement that there will be future announcements,” Justin Wolfers, economics professor at the University of Michigan, wrote in his Substack newsletter.\nIran was already cut off from much of the global financial system. Inflation was already staggeringly-high. Basic necessities have long been in short supply.\n“There are diminishing returns. This country has been an economic pariah for 50 years now and the regime is still there,” said Aya Ibrahim, a State Department official in the Biden administration.\nIt’s akin to a referee trying to punish a hockey player who has already been ejected from the game. At a certain point, the punishment can be unsatisfying and lose its impact.\nBut US officials are betting that cranking up the pressure yet another notch – Operation Economic Outcast includes slapping sanctions on more than 60 targets, threatening sanctions on countries dealing with Iran and forcing every branch of Iran’s Bank Melli to be closed – will be enough to finally topple the regime, or at least spark the diplomatic breakthrough the economy craves.\nCrossing a red line\nOf course, Washington does have another big lever left to pull: Targeting Chinese banks that are allegedly enabling Tehran.\nAsked about applying secondary sanctions on Chinese banks, Treasury Secretary Scott Bessent warned Monday that “no one is above the reach of US sanctions” and any entity that facilitates Iranian transactions “will be targeted.”\nAnd yet Bessent stopped short of taking such action. That suggests the Trump administration does not have political appetite to go there – at least at this point.\nBessent gave a telling and surprisingly candid response when CNN’s Kevin Liptak noted D-Day in 1944 was an actual invasion, not a threat to invade, and asked why Treasury did not take immediate action.\n“Why would I want to blow up the global financial system?” Bessent said.\nBessent’s answer indicates that US officials worry going after Chinese banks would be crossing a red line.\n“Secondary sanctions could be very impactful – but there is a real question of political will,” said Ed Mills, Washington policy analyst at Raymond James.\nChina’s game-changing monopoly\nMills expects Operation Economic Outcast will ramp up the pressure on Iran – but only incrementally. That could include sanctions against entities in India, Malaysia or other countries if they’re found to be aiding Iran.\n“It’s not like this will be without consequence. But the largest lever probably does not get pulled,” he said.\nThe fear is Beijing could retaliate by hitting a key US vulnerability: Rare earths elements.\nChina has a virtual monopoly on these minerals, which are critical to making everything from cars and jet engines to smartphones and even the dye used in MRI machines.\n“Major parts of our economy do not work without rare earth minerals from China – including autos, aerospace and semiconductors,” Mills said.\nBeijing has already showed a willingness to play that card against Washington. A looming shortage of rare earths last year threatened to set off Covid-like supply disruptions.\n“We learned very quickly we cannot afford that lever being pulled,” said Ibrahim, the former Biden official who is now a senior fellow at the AI Now Institute and The Century Foundation.\nA rare earth shortage would be an economic and political nightmare for the White House – especially right before the midterms.\nDo Iran sanctions even work?\nA recent study that examined almost two million social media posts by Iranian influencers during previous rounds of sanctions found those punishments don’t necessarily weaken support for the Iranian government.\nIn fact, researchers found sanctions have at times backfired by fracturing opposition and boosting support for the regime – even among moderate opponents of the government.\n“You can make a country poorer for decades, but you don’t get to choose what its politics become,” said Wolfers, the University of Michigan professor.\nWolfers said the idea of using economic isolation to topple a regime isn’t new at all. It’s a playbook Washington has tried for more than six decades against Cuba.\n“It’s remarkable how much of the current moment looks like a barely edited rerun,” Wolfers said.\nSome also worry that Washington’s willingness to use its leverage in dollar-dominated financial system could backfire.\nWashington’s heavy sanctions hand in recent years – against Russia in the Biden years and now Iran under Trump – could embolden countries to find an alternative to the dollar, undermining the US role in the global banking system run by the SWIFT payment network.\n“We believe the risk is real,” Jaret Seiberg, managing director at TD Cowen’s Washington Research Group, wrote in a note to clients on Monday. “The more broadly the US weaponizes dollar access, the greater the risk countries and banks start looking for alternatives.”
     ## 11                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    President Donald Trump demonstrated his might with Republican primary voters Tuesday in South Carolina, as Darline Graham — the sister of the late Sen. Lindsey Graham and the president’s pick in the state’s special Senate primary runoff — claimed the GOP nomination.\nNow favored to win a full term in November, Darline Graham is, in many ways, a senator of Trump’s own making. The president lobbied South Carolina’s governor to appoint her to fill the remaining months in her brother’s term after he died in July. Then, he privately and publicly pressed her to run for a full six-year term.\nAnd when it looked like her rival in the runoff, Rep. Ralph Norman, might win, Trump visited Myrtle Beach to rally Republican loyalists to Graham’s cause, as his super PAC, MAGA Inc., disclosed spending more than $827,000 to support Graham.\n| CANDIDATE | PERCENT | VOTES | \n|---|---|---|\n|  |  |  | \n|  |  |  | \nGraham’s win is narrow — she led by just a few percentage points Tuesday evening — but symbolically significant for the president in a month full of political setbacks, with six of his endorsed picks losing Republican primaries.\nTrump notched another win in Oklahoma, where the Republican he endorsed won a primary runoff in the race for governor — defeating a rival who has sought to slow the construction of a massive aluminum plant the president supports.\nAnd in a low-turnout special election runoff in Georgia, Democrats filled a vacancy in the narrowly divided House.\nHere are takeaways from Tuesday’s elections in South Carolina, Oklahoma and Georgia:\nA badly needed win for Trump\nDarline Graham took to the stage at her victory party Tuesday night and declared: “South Carolina is truly Trump country.”\nUnlike her brother, who was close to the late Sen. John McCain and built a reputation as a foreign policy hawk independent from Trump, Darline Graham’s political profile was tied entirely to the president.\n“Our victory would not have been possible without you, and we are truly grateful,” she said in a message directed at Trump.\nFor Trump, the win was badly needed — a victory in one of his highest-risk interventions in Republican primaries this year, after a string of several losses this month and with midterm elections just over two months away. It could serve to remind Republican lawmakers who might be looking to distance themselves from an unpopular president of the potential political costs of being at odds with Trump.\nNorman acknowledged Trump’s role in the race’s outcome, telling his supporters Tuesday night that “the president got involved. He has that right.”\n“I never understood why he got in this race,” Norman said as some members of the crowd booed the president. “But it is what it is, and I’ll accept it.”\nGraham is now set to face Democratic nominee Annie Andrews, a pediatrician, in November. Andrews on Tuesday challenged Graham to at least three televised debates, saying in a statement that “no appointment, endorsement, or family connection entitles anyone to six years” in the Senate. Still, Graham is heavily favored to win the deep-red state in the general election.\nA senator of Trump’s making\nTrump has endorsed a slew of candidates this year, but rarely has he put his own political capital on the line like he did in South Carolina.\nWhen Trump initially talked up Darline Graham to fill the seat of her late brother, and Gov. Henry McMaster complied, it seemed like a short-term gig. The seat was already on the ballot for a full six-year term in November, so she’d have been a placeholder for a few months, until South Carolina voters nominated and elected one of the state’s myriad experienced Republicans who had been waiting decades for a Senate vacancy.\nBut Trump doubled down three days after she was sworn in, urging her on social media to seek a full term. And, days later, she announced she would do so.\nThe president’s “complete and total endorsement” wasn’t enough to clear the field. After all, Darline Graham had no political experience, and her brother wasn’t exactly beloved among conservative voters in South Carolina: He’d earned just 57% of the vote in his primary two months earlier against a handful of relative unknowns.\nThe results of the August 11 primary suggested she could be defeated in the runoff. She finished first, but with just shy of 33% of the vote.\nThere were reasons to believe Trump’s influence might be limited. After all, his choice in South Carolina’s GOP primary for governor, Lt. Gov. Pam Evette, lost to state Attorney General Alan Wilson — who Trump also endorsed at the last minute when it was clear his preference was on course for defeat.\nThe president did not have the luxury of the same face-saving tack here: Norman had endorsed and campaigned with former Gov. Nikki Haley as she ran against Trump for the 2024 GOP presidential nomination.\nGraham’s inexperience was on display during a debate with Norman earlier this month, when she declined to answer a question about Taiwan and the South China Sea, saying that national security was “not my thing.”\nBut Trump carried Graham over the finish line. He visited South Carolina on Friday, telling Republicans that he’d personally lobbied her to run for a full term. “Pretend, please, that I’m on the ballot,” he urged GOP voters.\nAnother endorsement test in Oklahoma\nTrump notched another victory in Oklahoma — this one even narrower — with his preferred candidate in the governor’s race, former state Sen. Mike Mazzei, winning a Republican primary runoff against state Attorney General Gentner Drummond.\nThe two are vying to take on Oklahoma House Minority Leader Cyndi Munson, the Democratic nominee, in the race to replace term-limited Republican Gov. Kevin Stitt in November.\n| CANDIDATE | PERCENT | VOTES | \n|---|---|---|\n|  |  |  | \n|  |  |  | \nThe race was another test of Trump’s influence — and there were significant questions over whether his endorsement would be enough for Mazzei, after Trump’s picks in Republican gubernatorial primaries in Georgia, Iowa and Minnesota all lost earlier this year.\nA key divide in the primary was a proposed $4 billion aluminum smelter at the Tulsa Port of Inola, estimated to bring about 1,000 jobs to the area. Trump touted the plant, claiming on Truth Social that it “will be one of the best projects ever conceived or built, not only in the Great State of Oklahoma, but in the United States, itself.” But, amid local concerns about pollution and damage to the livestock economy, Drummond has sued, asking a federal court to block the plant’s construction.\nGeorgia Dems fill a House seat\nDemocrat Everton Blair, a former Gwinnett County School Board chair, won the special election for Georgia’s 13th District House seat vacated by the late Rep. David Scott’s death in April.\nBut he won’t hold that seat for long.\nBlair, who will be the first out gay member of Congress from Georgia, defeated the longtime lawmaker’s daughter Marcye Scott in the special election runoff on Tuesday. He campaigned on a pledge to be a stronger opponent to Trump and advocate for a more progressive affordability agenda than both the late congressman and his daughter.\n| CANDIDATE | PERCENT | VOTES | \n|---|---|---|\n|  |  |  | \n|  |  |  | \nHowever, Blair finished a distant third in the regular House primary earlier this year, so he won’t be on the ballot in November.\nState lawmaker Jasmine Clark is the Democratic nominee for a full two-year term in the deep-blue district in November. She did not run in the special election because under state law, she would have had to resign her seat in the Georgia House — costing Democrats a seat just as Republican Gov. Brian Kemp was launching an unsuccessful push for mid-decade redistricting.\nIn the meantime, Blair’s win, and the special election of state Sen. Aisha Wahab in California last week, will help Democrats further narrow the already razor-thin GOP majority in the House.\nCNN’s Katie Doran and Adam Cancryn contributed to this report.
 
-Page 1 serves two assignments. A failed request keeps its URL and error
+Page 1 serves two draws. A failed request keeps its URL and error
 message and has missing text.
 
 ### Save and reopen the two tables
 
 Save the complete list and read it back to verify that both tables
-survive the round trip, including the order of the assignments.
+survive the round trip, including the order of the draws.
 
 ``` r
 # A temporary file keeps repeated renders from overwriting research data.
@@ -264,7 +263,7 @@ saved <- readRDS(path)
 names(saved)
 ```
 
-    ## [1] "assignments" "pages"
+    ## [1] "reader_draw" "pages"
 
 ``` r
 identical(saved, out)
@@ -279,7 +278,7 @@ names(saved$pages)
     ## [1] "url"   "error" "text"
 
 If you already approved a preview, use
-`fetch_sample(preview$assignments, workers = 2L)` to keep those exact
+`fetch_sample(preview$reader_draw, workers = 2L)` to keep those exact
 draws. The default of one worker avoids process startup for small jobs.
 Two workers can help here because two publishers are represented. Higher
 settings cannot add parallelism for this diet.
@@ -317,14 +316,14 @@ slow page can make the actual wait much longer.
 ``` r
 # Use the individual run to estimate the sample before comparing it
 # with the measurements from the two workers.
-pilot <- attr(news_example$individual, "timing")$pages
+pilot <- attr(news_example$individual$pages, "timing")$pages
 rate <- mean(pilot$download_seconds + pilot$extract_seconds)
-forecast <- estimate_fetch(out$assignments, rate, workers = 2L)
+forecast <- estimate_fetch(out$reader_draw, rate, workers = 2L)
 
 # Each page's recorded finish time starts at the beginning of the call.
 # Match shared pages by URL and find each reader's last finish.
-index <- match(out$assignments$url, clock$pages$url)
-last <- tapply(clock$pages$ready_seconds[index], out$assignments$reader, max)
+index <- match(out$reader_draw$url, clock$pages$url)
+last <- tapply(clock$pages$ready_seconds[index], out$reader_draw$reader, max)
 finished <- as.numeric(last[forecast$reader])
 
 # Compare estimates and measurements from the first request onward.
@@ -350,8 +349,8 @@ eight times the average used in the estimate.
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger
-0.1.10, knitr, rmarkdown and Pandoc installed, run
+To regenerate this page from the repository root with newsdragger 0.2.0,
+knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
 Live mode will request the 11 selected pages using the packaged
 inventory.

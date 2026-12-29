@@ -34,7 +34,11 @@ set.seed(26)
 a <- sample_articles(x, diet, 5)
 set.seed(26)
 b <- collect_news(day, diet, 5, inventory = x)
-stopifnot(identical(a, b), !anyDuplicated(a$url))
+# A one-reader sample and a single persona should be interchangeable.
+set.seed(26)
+single <- collect_sample(day, list(individual = diet), c(individual = 5), inventory = x)
+stopifnot(identical(single, b), is.null(b$pages), !anyDuplicated(a$url),
+          identical(b$reader_draw, news_example$individual$reader_draw))
 
 # Reassign all eligible URLs to one archive without changing row order.
 # The same random stream must give the same draw regardless of grouping.
@@ -43,7 +47,7 @@ regrouped$articles$archive_id[] <- substr(files[1], 1, 14)
 set.seed(26)
 same_draw <- sample_articles(regrouped, diet, 5)
 stopifnot(identical(a$url, same_draw$url), length(unique(a$archive_id)) > 1L,
-          identical(a$archive_id, news_example$individual$archive_id))
+          identical(a$archive_id, news_example$individual$reader_draw$archive_id))
 
 # A zero excludes every URL from a publisher. Missing scores must fail.
 w <- c(foxnews.com = 0, cnn.com = 1)
@@ -64,7 +68,7 @@ set.seed(7)
 group <- assign_articles(x, diets, k)
 set.seed(7)
 batch <- collect_sample(day, diets, k, inventory = x)
-stopifnot(identical(group, batch$assignments), is.null(batch$pages),
+stopifnot(identical(group, batch$reader_draw), is.null(batch$pages),
           nrow(group) == 12L, length(unique(group$url)) == 11L,
           all(group$publisher[group$reader == "B"] == "foxnews.com"),
           all(group$publisher[group$reader == "C"] == "cnn.com"))
@@ -77,8 +81,25 @@ for (i in seq_along(paths)) writeLines(sprintf("<p>Page %d</p>", i), paths[i])
 group$url <- paths[match(group$url, urls)]
 serial <- fetch_sample(group, backend = "xml2")
 concurrent <- fetch_sample(group, workers = 2L, backend = "xml2")
-stopifnot(identical(serial, concurrent), identical(serial$assignments, group),
+stopifnot(identical(serial, concurrent), identical(serial$reader_draw, group),
           identical(serial$pages$text, paste("Page", seq_along(paths))))
+
+# Exercise both master functions on the same local files. Reusing the
+# preview must preserve the draw keys and the order of the text.
+local_day <- x
+local_day$articles$url <- file.path(cache, paste0("local", seq_len(nrow(x$articles)), ".html"))
+for (path in local_day$articles$url) writeLines("<p>Test page</p>", path)
+set.seed(26)
+person <- collect_news(day, diet, 5, inventory = local_day, fetch = TRUE, backend = "xml2")
+set.seed(26)
+shared <- collect_sample(day, list(individual = diet), c(individual = 5),
+                         inventory = local_day, fetch = TRUE, backend = "xml2")
+stopifnot(identical(person, shared),
+          identical(person, fetch_articles(person$reader_draw, backend = "xml2")),
+          identical(person$reader_draw$url, person$pages$url))
+repeated <- fetch_articles(person$reader_draw[c(1, 2, 1), ], backend = "xml2", timing = TRUE)
+stopifnot(nrow(repeated$reader_draw) == 3L, nrow(repeated$pages) == 2L,
+          identical(attr(repeated$pages, "timing")$pages$url, repeated$pages$url))
 
 # Two seconds is an illustrative input. Verify the last completion time
 # under both scheduling policies, including the shared page.
@@ -97,13 +118,13 @@ stopifnot(identical(reuse, again), !dir.exists(unused))
 
 # Recreate both bundled draws and ensure every stored page belongs to
 # the selected addresses. Compare with the real retrieval schema.
-stopifnot(identical(a$url, news_example$individual$url),
-          identical(batch$assignments$url, news_example$sample$assignments$url),
-          identical(batch$assignments$archive_id, news_example$sample$assignments$archive_id),
-          identical(unique(batch$assignments$url), news_example$sample$pages$url),
-          identical(names(news_example$individual), c(names(a), "error", "text")),
+stopifnot(identical(a$url, news_example$individual$reader_draw$url),
+          identical(batch$reader_draw$url, news_example$sample$reader_draw$url),
+          identical(batch$reader_draw$archive_id, news_example$sample$reader_draw$archive_id),
+          identical(unique(batch$reader_draw$url), news_example$sample$pages$url),
+          identical(names(news_example$individual$pages), names(serial$pages)),
           identical(names(news_example$sample$pages), names(serial$pages)))
-for (records in list(news_example$individual, news_example$sample$pages)) {
+for (records in list(news_example$individual$pages, news_example$sample$pages)) {
   stopifnot(identical(is.na(records$text), !is.na(records$error)))
 }
 
@@ -127,7 +148,7 @@ if (identical(Sys.getenv("NEWSDRAGGER_TEST_PYTHON"), "true")) {
 # A worker may finish early, but no reader can finish after the batch.
 # Each distinct URL must have exactly one timing in result order.
 timed <- fetch_sample(group, workers = 2L, backend = "xml2", timing = TRUE)
-for (tab in list(timed$pages, news_example$individual, news_example$sample$pages)) {
+for (tab in list(timed$pages, news_example$individual$pages, news_example$sample$pages)) {
   clock <- attr(tab, "timing")
   stopifnot(identical(clock$pages$url, tab$url),
             clock$setup_seconds >= 0,

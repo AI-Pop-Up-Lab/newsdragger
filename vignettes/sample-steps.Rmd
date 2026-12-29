@@ -19,7 +19,7 @@ fresh pool. **Step by step** means we separate building the inventory,
 assigning articles and retrieving shared pages so you can inspect each
 decision.
 
-We’ll follow one article from two readers’ assignments to a single
+We’ll follow one article from two readers’ draws to a single
 retrieval result, then reconstruct reader B’s four draws in order.
 
 ```{r setup, include=FALSE}
@@ -91,7 +91,7 @@ data.frame(available, requested = k)
 
 ### 3. Draw independently and measure overlap
 
-Use `assign_articles()` to generate one row per draw. Count assignments
+Use `assign_articles()` to generate one row per draw. Count draws
 by reader and publisher, then find URLs selected by more than one reader.
 
 ```{r}
@@ -99,24 +99,24 @@ by reader and publisher, then find URLs selected by more than one reader.
 set.seed(7)
 assigned <- assign_articles(inventory, diets, k)
 table(assigned$reader, assigned$publisher)
-# Count repeated URLs across readers without dropping any assignments.
+# Count repeated URLs across readers without dropping any draws.
 uses <- table(assigned$url)
-c(assignments = nrow(assigned), pages = length(uses))
+c(draws = nrow(assigned), pages = length(uses))
 shared <- names(uses[uses > 1])
 assigned[assigned$url %in% shared, c("reader", "draw", "publisher")]
 shared
 ```
 
 Seed 7 illustrates overlap. A's first draw and B's third draw have the
-same URL. We retain all 12 assignments and queue 11 pages.
+same URL. We retain all 12 draws and queue 11 pages.
 
-#### Inspect all 12 assignments
+#### Inspect all 12 draws
 
 Each row records one reader's draw. The `draw` counter restarts for each
 reader. R prints the full URL column separately when it exceeds the
 console width. Row names connect the columns in each part of the output.
 
-```{r all-assignments}
+```{r all-draws}
 dim(assigned)
 vapply(assigned, typeof, character(1))
 assigned
@@ -129,7 +129,7 @@ a shared page.
 ### 4. Retrieve the shared pages
 
 The recording contains the original responses for all 11 requests.
-The offline example checks that the new draw matches the saved assignments.
+The offline example checks that the selected URLs match the saved draws.
 Live mode requests the pages again. Their contents can change.
 
 ```{r retrieve}
@@ -137,21 +137,21 @@ if (params$live) {
   out <- fetch_sample(assigned, workers = 2L, timing = TRUE)
 } else {
   out <- saved_run$sample
-  stopifnot(identical(assigned$url, out$assignments$url))
+  stopifnot(identical(assigned$url, out$reader_draw$url))
 }
-c(assignments = nrow(out$assignments), pages = nrow(out$pages),
+c(draws = nrow(out$reader_draw), pages = nrow(out$pages),
   extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
 ```
 
-`out$assignments` preserves draw order. `out$pages` has one row per
+`out$reader_draw` preserves draw order. `out$pages` has one row per
 distinct URL. Each page contains `url`, `error` and `text`.
-Check the column types and count how many assignments use each page.
+Check the column types and count how many draws use each page.
 
 ```{r page-details}
 names(out)
 vapply(out$pages, typeof, character(1))
 # Check that we can resolve every draw and that no URL was fetched twice.
-positions <- match(out$assignments$url, out$pages$url)
+positions <- match(out$reader_draw$url, out$pages$url)
 stopifnot(!anyNA(positions), !anyDuplicated(out$pages$url))
 # Index the counts in the same order as the page rows.
 tabulate(positions, nbins = nrow(out$pages))
@@ -161,23 +161,23 @@ tabulate(positions, nbins = nrow(out$pages))
 print(out$pages)
 ```
 
-Page 1 serves two assignments. A failed request keeps its URL and error
+Page 1 serves two draws. A failed request keeps its URL and error
 message and has missing text.
 
 ### 5. Match shared results back to reader B
 
-Select B’s assignments and use each URL to find its page. The resulting
+Select B’s draws and use each URL to find its page. The resulting
 four rows should follow B’s original draw order.
 
 ```{r reader-results}
 # Matching by URL preserves draw order even if some pages fail.
-b <- subset(out$assignments, reader == "B")
+b <- subset(out$reader_draw, reader == "B")
 positions <- match(b$url, out$pages$url)
 data.frame(draw = b$draw, page_row = positions, error = out$pages$error[positions])
 ```
 
 B's third draw reuses A's first page. All 11 URLs returned paragraphs
-in the recorded run. A failed request would keep its assignment and
+in the recorded run. A failed request would keep its draw and
 record an error and missing text.
 
 ### Retrieval time
@@ -210,14 +210,14 @@ A slow page can make the actual wait much longer.
 ```{r reader-times}
 # Use the individual run to estimate the sample before comparing it
 # with the measurements from the two workers.
-pilot <- attr(news_example$individual, "timing")$pages
+pilot <- attr(news_example$individual$pages, "timing")$pages
 rate <- mean(pilot$download_seconds + pilot$extract_seconds)
-forecast <- estimate_fetch(out$assignments, rate, workers = 2L)
+forecast <- estimate_fetch(out$reader_draw, rate, workers = 2L)
 
 # Each page's recorded finish time starts at the beginning of the call.
 # Match shared pages by URL and find each reader's last finish.
-index <- match(out$assignments$url, clock$pages$url)
-last <- tapply(clock$pages$ready_seconds[index], out$assignments$reader, max)
+index <- match(out$reader_draw$url, clock$pages$url)
+last <- tapply(clock$pages$ready_seconds[index], out$reader_draw$reader, max)
 finished <- as.numeric(last[forecast$reader])
 
 # Compare estimates and measurements from the first request onward.
@@ -238,7 +238,7 @@ times the average used in the estimate.
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.10,
+To regenerate this page from the repository root with newsdragger 0.2.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
 Live mode will download missing archives and request selected pages.

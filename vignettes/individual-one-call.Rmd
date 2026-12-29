@@ -38,7 +38,7 @@ for a tour of `news_example` and the recorded results.
 
 We’ll give `collect_news()` a UTC date, the two allowed domains and a
 target of five URLs. First we’ll check how many articles are available.
-Then we’ll draw without replacement and inspect the returned data frame
+Then we’ll draw without replacement and inspect the draws
 before looking up the recorded page results.
 
 We pool distinct URLs across all 96 archives for the UTC day. Each reader
@@ -69,30 +69,32 @@ c(archives = nrow(inventory$coverage), eligible = nrow(candidates(inventory, die
 
 ### Draw five articles
 
-The seed fixes the draw for this inventory. With `fetch = FALSE` the
-result contains only metadata, so this call makes no publisher requests.
+The seed fixes the draw for this inventory. The result has two parts.
+`reader_draw` records who drew each URL. In offline mode, `pages` is
+`NULL` until we look up the saved results. Live mode retrieves the
+articles in the same call.
 
 ```{r draw}
-# Set the seed immediately before the draw. Fetch only after checking the draw.
+# Set the seed immediately before the draw. Live mode also records retrieval times.
 set.seed(26)
 result <- collect_news(
   day = day, country = "US", diet = diet, k = 5L,
-  inventory = inventory, cache = cache, fetch = FALSE
+  inventory = inventory, cache = cache, fetch = params$live, timing = TRUE
 )
-stopifnot(length(unique(result$url)) == 5L)
+stopifnot(length(unique(result$reader_draw$url)) == 5L)
 # Inspect the actual return columns and publisher mix before fetching more data.
 names(result)
-table(result$publisher)
+table(result$reader_draw$publisher)
 ```
 
 ### Check the draw
 
-Check the number of draws and the column types before retrieving the articles.
+The reader ID is `individual`. Each draw has its own row in `reader_draw`.
 
 ```{r selected-rows}
-dim(result)
-vapply(result, typeof, character(1))
-result$archive_id
+dim(result$reader_draw)
+result$reader_draw
+is.null(result$pages)
 ```
 
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
@@ -101,21 +103,22 @@ so both count toward this reader's five distinct articles.
 ### Retrieve the five articles
 
 Live mode requests the five pages and records how long each takes.
-Offline, we match the saved results to the draw by URL.
+Offline, we check the saved draws against the seeded draw.
 
 ```{r measurements}
 if (params$live) {
-  recorded <- fetch_articles(result, timing = TRUE)
+  recorded <- result
 } else {
   recorded <- saved_run$individual
-  position <- match(result$url, recorded$url)
-  stopifnot(!anyNA(position))
-  recorded <- recorded[position, ]
+  stopifnot(identical(result$reader_draw, recorded$reader_draw))
 }
 ```
 
+The five distinct URLs each have one row in `pages`. Match on `url`
+to link the text or error to the corresponding draw.
+
 ```{r complete-records}
-print(recorded)
+print(recorded$pages)
 ```
 
 ### Retrieval time
@@ -129,7 +132,7 @@ exclude the earlier GDELT lookup.
 ```{r timing}
 # Read the measurements saved with the articles. In live mode these
 # come from the request above, so the numbers can change.
-clock <- attr(recorded, "timing")
+clock <- attr(recorded$pages, "timing")
 pages <- clock$pages
 duration <- pages$download_seconds + pages$extract_seconds
 
@@ -146,7 +149,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.10,
+To regenerate this page from the repository root with newsdragger 0.2.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 Live mode requests the five selected pages without downloading any archives.

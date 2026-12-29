@@ -2,27 +2,30 @@
 % Please edit documentation in R/collect.R
 \name{fetch_articles}
 \alias{fetch_articles}
-\title{Retrieve selected pages while keeping failed draws}
+\title{Retrieve selected pages for one reader}
 \usage{
 fetch_articles(articles, backend = c("trafilatura", "xml2"), timing = FALSE)
 }
 \arguments{
-\item{articles}{A data frame from \code{\link[=sample_articles]{sample_articles()}} with a url column.}
+\item{articles}{Rows from \code{\link[=sample_articles]{sample_articles()}} or the \code{reader_draw} table
+from \code{\link[=collect_news]{collect_news()}}. A supplied reader ID and draw numbers are kept.}
 
 \item{backend}{Extraction method. The default, "trafilatura", calls Python
 locally through reticulate with comments disabled. "xml2" uses the
 previous article-paragraph rule and requires no Python installation.}
 
 \item{timing}{Logical. If TRUE, attach a timing list to the returned
-page table. Access it with \code{attr(result, "timing")} for an individual
-or \code{attr(result$pages, "timing")} for a sample. Defaults to FALSE.}
+page table. Use \code{attr(result$pages, "timing")} for either workflow.
+Defaults to FALSE.}
 }
 \value{
-The same rows with text and error columns. A failed request or
+A list with \code{reader_draw} (one row per draw, default reader ID
+"individual") and pages (url, error and text for each distinct URL in
+first-draw order). Match the tables by url. A failed request or
 empty extraction has missing text and an explanation in error.
 }
 \description{
-Retrieve selected pages while keeping failed draws
+Retrieve selected pages for one reader
 }
 \details{
 Timing uses wall-clock seconds from the start of retrieval,

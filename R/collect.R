@@ -86,13 +86,31 @@ page_bytes <- function(url) {
   readBin(path, "raw", n = file.size(path))
 }
 
-#' Retrieve selected pages while keeping failed draws
+#' Label one reader's draws
 #'
-#' @param articles A data frame from [sample_articles()] with a url column.
+#' @param articles Rows from [sample_articles()] or the `reader_draw` table
+#'   from [collect_news()]. A supplied reader ID and draw numbers are kept.
+#' @return An assignment table in draw order with reader and draw columns.
+#' @keywords internal
+individual_assignments <- function(articles) {
+  stopifnot(is.data.frame(articles), "url" %in% names(articles))
+  # A preview already has identifiers. Keep them when fetching a subset.
+  if (!"reader" %in% names(articles)) articles$reader <- rep("individual", nrow(articles))
+  if (!"draw" %in% names(articles)) articles$draw <- seq_len(nrow(articles))
+  if (length(unique(articles$reader)) > 1L) stop("Use fetch_sample() for multiple readers.")
+  ids <- c("reader", "draw")
+  articles <- articles[c(ids, setdiff(names(articles), ids))]
+  rownames(articles) <- NULL
+  articles
+}
+
+#' Retrieve selected pages for one reader
+#'
+#' @inheritParams individual_assignments
 #' @inheritParams article_text
 #' @param timing Logical. If TRUE, attach a timing list to the returned
-#'   page table. Access it with `attr(result, "timing")` for an individual
-#'   or `attr(result$pages, "timing")` for a sample. Defaults to FALSE.
+#'   page table. Use `attr(result$pages, "timing")` for either workflow.
+#'   Defaults to FALSE.
 #' @details Timing uses wall-clock seconds from the start of retrieval,
 #'   excluding inventory construction and sampling. The timing list contains
 #'   started_at (Unix seconds), setup_seconds (time until the first request,
@@ -100,13 +118,30 @@ page_bytes <- function(url) {
 #'   and pages in result order. Each page records its URL, download_seconds
 #'   (including reading bytes), extract_seconds (NA if download failed) and
 #'   ready_seconds (when the attempt finished, including failed attempts).
-#' @return The same rows with text and error columns. A failed request or
+#' @return A list with `reader_draw` (one row per draw, default reader ID
+#'   "individual") and pages (url, error and text for each distinct URL in
+#'   first-draw order). Match the tables by url. A failed request or
 #'   empty extraction has missing text and an explanation in error.
 #' @export
 fetch_articles <- function(articles, backend = c("trafilatura", "xml2"), timing = FALSE) {
+  assignments <- individual_assignments(articles)
+  # Keep all assignments but request each address only once.
+  queue <- assignments[!duplicated(assignments$url), "url", drop = FALSE]
+  rownames(queue) <- NULL
+  pages <- fetch_pages(queue, match.arg(backend), timing)
+  list(reader_draw = assignments, pages = pages)
+}
+
+#' Download and extract one ordered queue of distinct pages
+#'
+#' @param articles A data frame containing one url column.
+#' @inheritParams fetch_articles
+#' @return A page table with url, error and text, optionally with a timing
+#'   attribute. Both individual and sample retrieval use this worker.
+#' @keywords internal
+fetch_pages <- function(articles, backend, timing) {
   started <- as.numeric(Sys.time())
   stopifnot(is.logical(timing), length(timing) == 1L, !is.na(timing))
-  backend <- match.arg(backend)
   # Fail once before contacting any publisher if Python is unavailable.
   if (nrow(articles) && backend == "trafilatura") trafilatura_module()
   articles$text <- articles$error <- rep(NA_character_, nrow(articles))
@@ -167,8 +202,9 @@ fetch_articles <- function(articles, backend = c("trafilatura", "xml2"), timing 
 #' @param fetch Logical. TRUE requests selected pages. FALSE returns metadata.
 #' @param inventory Optional prebuilt inventory for the same day and country.
 #'   When supplied, skips all archive downloads and ignores cache.
-#' @return A data frame from [sample_articles()] or, with fetch enabled,
-#'   [fetch_articles()]. The inventory is not attached to the result.
+#' @return A list with `reader_draw` (reader, draw, archive_id, publisher and
+#'   url) and pages. The reader ID is "individual". Pages is NULL until
+#'   retrieval is requested, then contains the page table from [fetch_articles()].
 #' @examples
 #' \dontrun{
 #' set.seed(26)
@@ -183,7 +219,8 @@ collect_news <- function(day, diet, k, country = "US", fetch = FALSE,
   inventory <- resolve_day(day, country, cache, inventory)
   selected <- sample_articles(inventory, diet, k, popularity_weights, publisher_weights)
   # This is the only point where the workflow can contact publishers.
-  if (fetch) fetch_articles(selected, match.arg(backend), timing) else selected
+  if (fetch) return(fetch_articles(selected, match.arg(backend), timing))
+  list(reader_draw = individual_assignments(selected), pages = NULL)
 }
 
 #' Obtain or validate the shared inventory

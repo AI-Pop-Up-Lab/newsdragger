@@ -52,11 +52,11 @@ locally through reticulate with comments disabled. "xml2" uses the
 previous article-paragraph rule and requires no Python installation.}
 
 \item{timing}{Logical. If TRUE, attach a timing list to the returned
-page table. Access it with \code{attr(result, "timing")} for an individual
-or \code{attr(result$pages, "timing")} for a sample. Defaults to FALSE.}
+page table. Use \code{attr(result$pages, "timing")} for either workflow.
+Defaults to FALSE.}
 }
 \value{
-A list with assignments from \code{\link[=assign_articles]{assign_articles()}} and pages
+A list with \code{reader_draw} from \code{\link[=assign_articles]{assign_articles()}} and pages
 from \code{\link[=fetch_sample]{fetch_sample()}}. With fetch disabled, pages is NULL.
 }
 \description{
