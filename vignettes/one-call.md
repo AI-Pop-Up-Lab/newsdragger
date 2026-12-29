@@ -11,10 +11,78 @@ downloaded.
 Our example reader follows Fox News and CNN. We draw five distinct URLs
 from the 96 quarter-hour GDELT archives for 26 August 2026 UTC.
 
-## Run the workflow
+## Where does `news_example` come from?
+
+`news_example` is a dataset included with newsdragger since version
+0.1.1. Loading the package makes it available in R. The first time you
+use it, R reads it from the installed package without contacting GDELT
+or publishers. Run `?news_example` for the dataset documentation.
 
 ``` r
 library(newsdragger)
+# Inspect the four parts of the bundled list before choosing one.
+names(news_example)
+```
+
+    ## [1] "inventory"  "totals"     "individual" "sample"
+
+``` r
+news_example$totals
+```
+
+    ##       urls publishers
+    ##      56370       5033
+
+The [data preparation
+script](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/data-raw/news_example.R)
+uses `build_inventory()` to read all 96 quarter-hour GDELT archives for
+26 August 2026 UTC. It counts URLs mentioning the US, then keeps the
+URLs from Fox News and CNN for these examples.
+
+| Component    | What the package stores                                                  |
+|--------------|--------------------------------------------------------------------------|
+| `inventory`  | Date, country, 96 archive match counts and 207 URLs from the two outlets |
+| `totals`     | 56,370 distinct URLs across 5,033 sources before restricting the outlets |
+| `individual` | Five selected URLs with measured character counts and extraction errors  |
+| `sample`     | Twelve reader assignments and retrieval results for eleven distinct URLs |
+
+The package omits article bodies. To see the inputs to the draw, inspect
+the inventory’s four fields and the first row of each table.
+
+``` r
+names(news_example$inventory)
+```
+
+    ## [1] "day"      "country"  "coverage" "articles"
+
+``` r
+head(news_example$inventory$coverage, 1)
+```
+
+    ##             slot matches
+    ## 1 20260826000000     659
+
+``` r
+# Print the first article as a list so the full URL fits on its own line.
+as.list(news_example$inventory$articles[1, ])
+```
+
+    ## $slot
+    ## [1] "20260826001500"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/entertainment/dolly-parton-all-american-heart-country-icon-forged-special-bond-us-military"
+
+`coverage` counts all US matches in each archive. The first quarter-hour
+had 659 matches. The first URL from either selected outlet appears in
+the next archive, at 00:15 UTC.
+
+## Run the workflow
+
+``` r
 day <- "2026-08-26"
 diet <- c("foxnews.com", "cnn.com")
 cache <- file.path(path.expand("~"), "gdelt-cache")
