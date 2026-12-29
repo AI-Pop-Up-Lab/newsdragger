@@ -1,10 +1,10 @@
 Package example data
 ================
 
-The four workflow guides use the same dataset, `news_example`. This
-guide shows what is saved in each part, how the archive records became a
-pool of eligible articles, and how two readers can share a page. You can
-run the entire guide offline.
+The two workflow guides use the same dataset, `news_example`. This guide
+shows what is saved in each part, how the archive records became a pool
+of eligible articles, and how two readers can share a page. You can run
+the entire guide offline.
 
 ## Load the example and inspect the totals
 
@@ -301,7 +301,7 @@ for (pages in list(individual = person$pages, sample = group$pages)) {
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-With newsdragger 0.4.0, knitr, rmarkdown and Pandoc installed, run
+With newsdragger 0.4.1, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

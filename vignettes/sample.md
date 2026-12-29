@@ -1,14 +1,13 @@
-Multi-persona example, step by step
+Multi-persona example
 ================
 
-Build a day of news for three readers who follow different combinations
-of Fox News and CNN. **Multi-persona** means each reader draws from a
-fresh pool. **Step by step** means we separate building the inventory,
-assigning articles and retrieving shared pages so you can inspect each
-decision.
+What changes when several readers follow the same outlets? In this
+**multi-persona** example, three readers share one day of news but each
+has a separate diet and daily target. We pass all three to
+`collect_sample()` in one call.
 
-We’ll follow one article from two readers’ draws to a single retrieval
-result, then reconstruct reader B’s four draws in order.
+We’ll inspect the 12 draws, trace them to 11 distinct pages and see why
+two readers can share a page without losing either draw.
 
 This guide uses the bundled day of news and runs offline by default. See
 [Package example
@@ -17,81 +16,81 @@ for a tour of `news_example` and the recorded results.
 
 ## Run the workflow
 
-We’ll check the shared inventory, assign URLs independently to each
-reader and count the distinct pages to retrieve. Then we’ll use the page
-table to look up all four of reader B’s results.
+We’ll give `collect_sample()` two inputs keyed by reader ID. The list
+`diets` sets the allowed sources and the vector `k` sets the daily
+counts. We’ll check the returned draws before examining shared pages.
 
 We pool distinct URLs across all 96 archives for the UTC day. Each
 reader draws uniformly without replacement from their eligible URLs by
 default. The `archive_id` records the first matching archive for each
 URL.
 
-### 1. Share one day of metadata
+### Preview a day for three readers
 
-Three readers share the US location filter on 26 August 2026 UTC. The
-bundled inventory covers all 96 archives and both sources they follow.
+The snapshot contains every eligible URL for these diets across the full
+UTC day. The preview returns draws and leaves the page table empty.
 
 ``` r
 library(newsdragger)
 # Use an alternative recording only if a path is supplied.
 stopifnot(!(params$live && nzchar(params$recording)))
 saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
-day <- "2026-08-26"
-inventory <- news_example$inventory
-# Check that the timestamps match this exact day in archive order.
-expected <- substr(basename(archive_urls(day)), 1, 14)
-stopifnot(identical(inventory$coverage$archive_id, expected))
-publishers(inventory)
-```
-
-    ##     publisher count
-    ## 1 foxnews.com   105
-    ## 2     cnn.com   102
-
-For a new date or different sources, replace the snapshot with a single
-live inventory before sampling. Run separate groups for different
-countries.
-
-``` r
-if (params$live) {
-  # Download GDELT metadata once for the group.
-  inventory <- build_inventory(day, "US", cache = "~/gdelt-cache")
-}
-c(archives = nrow(inventory$coverage), matching_rows = sum(inventory$coverage$matches))
-```
-
-    ##      archives matching_rows
-    ##            96         56370
-
-### 2. Supply diets and counts by reader ID
-
-Check the requested count against the number of eligible URLs for each
-reader. Sampling without replacement requires at least that many URLs.
-
-``` r
-# A follows both sources. B and C each follow one.
+# Use the same ID in the list of diets and the vector of daily counts.
 diets <- list(A = c("foxnews.com", "cnn.com"), B = "foxnews.com", C = "cnn.com")
 k <- c(A = 5, B = 4, C = 3)
-# Inspect the number of eligible URLs before drawing.
-available <- vapply(diets, function(diet) nrow(candidates(inventory, diet)), integer(1))
-data.frame(available, requested = k)
+snapshot <- news_example$inventory
+c(archives = nrow(snapshot$coverage), eligible = nrow(snapshot$articles))
 ```
 
-    ##   available requested
-    ## A       207         5
-    ## B       105         4
-    ## C       102         3
-
-### 3. Draw independently and measure overlap
-
-Use `assign_articles()` to generate one row per draw. Count draws by
-reader and publisher, then find URLs selected by more than one reader.
+    ## archives eligible
+    ##       96      207
 
 ``` r
-# Set one seed for the entire group. Keep the reader order stable.
 set.seed(7)
-assigned <- assign_articles(inventory, diets, k)
-table(assigned$reader, assigned$publisher)
+preview <- collect_sample("2026-08-26", diets, k, inventory = snapshot)
+# Count draws separately from the number of pages to request.
+table(preview$selections$reader)
+```
+
+    ##
+    ## A B C
+    ## 5 4 3
+
+``` r
+length(unique(preview$selections$url))
+```
+
+    ## [1] 11
+
+``` r
+is.null(preview$pages)
+```
+
+    ## [1] TRUE
+
+### What does the preview contain?
+
+`collect_sample()` returns a list. With retrieval disabled, the first
+element contains all draws and the second is `NULL`. Inspect the list
+before comparing the publisher mix across readers.
+
+``` r
+names(preview)
+```
+
+    ## [1] "selections" "pages"
+
+``` r
+preview$pages
+```
+
+    ## NULL
+
+### What did each reader draw?
+
+``` r
+# A cross-tabulation shows which publishers supplied the requested draws.
+table(preview$selections$reader, preview$selections$publisher)
 ```
 
     ##
@@ -100,54 +99,27 @@ table(assigned$reader, assigned$publisher)
     ##   B       0           4
     ##   C       3           0
 
-``` r
-# Count repeated URLs across readers without dropping any draws.
-uses <- table(assigned$url)
-c(draws = nrow(assigned), pages = length(uses))
-```
-
-    ## draws pages
-    ##    12    11
-
-``` r
-shared <- names(uses[uses > 1])
-assigned[assigned$url %in% shared, c("reader", "draw", "publisher")]
-```
-
-    ##   reader draw   publisher
-    ## 1      A    1 foxnews.com
-    ## 8      B    3 foxnews.com
-
-``` r
-shared
-```
-
-    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-
-Seed 7 illustrates overlap. A’s first draw and B’s third draw have the
-same URL. We retain all 12 draws and queue 11 pages.
-
-#### Inspect all 12 draws
+### Inspect all 12 draws
 
 Each row records one reader’s draw. The `draw` counter restarts for each
 reader. R prints the full URL column separately when it exceeds the
 console width. Row names connect the columns in each part of the output.
 
 ``` r
-dim(assigned)
+dim(preview$selections)
 ```
 
     ## [1] 12  5
 
 ``` r
-vapply(assigned, typeof, character(1))
+vapply(preview$selections, typeof, character(1))
 ```
 
     ##      reader        draw  archive_id   publisher         url
     ## "character"   "integer" "character" "character" "character"
 
 ``` r
-assigned
+preview$selections
 ```
 
     ##    reader draw     archive_id   publisher
@@ -181,7 +153,11 @@ A’s first draw and B’s third draw share a URL. Even when two rows share
 an archive ID and publisher, only an exact URL match identifies a shared
 page.
 
-### 4. Retrieve the shared pages
+The three readers draw 12 articles in total. Two readers share a URL, so
+this example needs 11 page requests. The amount saved varies with
+overlap.
+
+### Retrieve the shared pages
 
 The recording contains the original responses for all 11 requests. The
 offline example checks that the selected URLs match the saved draws.
@@ -201,10 +177,12 @@ leaves each reader’s selections unchanged.
 
 ``` r
 if (params$live) {
-  out <- fetch_sample(assigned, workers = "auto", timing = TRUE)
+  set.seed(7)
+  out <- collect_sample("2026-08-26", diets, k, inventory = snapshot,
+                        fetch = TRUE, workers = "auto", timing = TRUE)
 } else {
   out <- saved_run$sample
-  stopifnot(identical(assigned$url, out$selections$url))
+  stopifnot(identical(preview$selections$url, out$selections$url))
 }
 c(draws = nrow(out$selections), pages = nrow(out$pages),
   extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
@@ -284,27 +262,36 @@ print(out$pages)
 Page 1 serves two draws. A failed request keeps its URL and error
 message and has missing text.
 
-### 5. Match shared results back to reader B
+### Save and reopen the two tables
 
-Select B’s draws and use each URL to find its page. The resulting four
-rows should follow B’s original draw order.
+Save the complete list and read it back to verify that both tables
+survive the round trip, including the order of the draws.
 
 ``` r
-# Matching by URL preserves draw order even if some pages fail.
-b <- subset(out$selections, reader == "B")
-positions <- match(b$url, out$pages$url)
-data.frame(draw = b$draw, page_row = positions, error = out$pages$error[positions])
+# A temporary file keeps repeated renders from overwriting research data.
+path <- tempfile(fileext = ".rds")
+saveRDS(out, path)
+saved <- readRDS(path)
+names(saved)
 ```
 
-    ##   draw page_row error
-    ## 1    1        6  <NA>
-    ## 2    2        7  <NA>
-    ## 3    3        1  <NA>
-    ## 4    4        8  <NA>
+    ## [1] "selections" "pages"
 
-B’s third draw reuses A’s first page. All 11 URLs returned paragraphs in
-the recorded run. A failed request would keep its draw and record an
-error and missing text.
+``` r
+identical(saved, out)
+```
+
+    ## [1] TRUE
+
+``` r
+names(saved$pages)
+```
+
+    ## [1] "url"   "error" "text"
+
+If you already approved a preview, use
+`fetch_sample(preview$selections, workers = "auto")` to keep those exact
+draws.
 
 ### Retrieval time
 
@@ -398,7 +385,7 @@ counts <- c(A = 5, B = 3)
 
 # Start each URL at weight one. A favours the first CNN article, while
 # B excludes that article altogether. Match by exact URL and reader ID.
-pool <- candidates(inventory, domains)
+pool <- candidates(snapshot, domains)
 scores <- setNames(rep(1, nrow(pool)), pool$url)
 story <- pool$url[which(pool$publisher == "cnn.com")[1]]
 articles <- list(A = scores, B = scores)
@@ -414,8 +401,9 @@ vapply(articles, function(w) sum(w[pool$publisher == "cnn.com"]) / sum(w), numer
 
 ``` r
 set.seed(26)
-selected <- assign_articles(inventory, both, counts,
-                            popularity_weights = articles)
+weighted <- collect_sample("2026-08-26", both, counts, inventory = snapshot,
+                           popularity_weights = articles)
+selected <- weighted$selections
 table(selected$reader, selected$publisher)
 ```
 
@@ -434,10 +422,10 @@ reader’s remaining draws use the other available publishers.
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.4.0,
+To regenerate this page from the repository root with newsdragger 0.4.1,
 knitr, rmarkdown and Pandoc installed, run
-`rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
-Live mode will download missing archives and request selected pages.
+`rmarkdown::render("vignettes/sample.Rmd", "github_document")`. Live
+mode will request the 11 selected pages using the packaged inventory.
 
 ## How the text was extracted
 

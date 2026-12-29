@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.0) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.4.0},
+  note    = {R package version 0.4.1},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.4.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.4.0) includes all five rendered guides and a full-day offline example.
+[Release 0.4.1](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.4.1) includes all three rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -50,13 +50,11 @@ remotes::install_github("AI-Pop-Up-Lab/newsdragger", build_vignettes = TRUE,
 browseVignettes("newsdragger")
 ```
 
-Start with [Package example data](vignettes/package-example-data.md) to
-inspect the bundled inventory, reader draws and retrieval results.
-
-| Who are you modelling? | Walk through the decisions | Run the workflow |
-|---|---|---|
-| One persona | [Step by step](vignettes/steps.md) | [One call](vignettes/individual-one-call.md) |
-| A sample of readers | [Step by step](vignettes/sample-steps.md) | [One call](vignettes/sample-one-call.md) |
+| Guide | What it covers |
+|---|---|
+| [Package example data](vignettes/package-example-data.md) | Inspect the bundled inventory, reader draws and retrieval results |
+| [Single persona example](vignettes/individual.md) | Draw five articles for one reader |
+| [Multi-persona example](vignettes/sample.md) | Draw articles for three readers and retrieve shared URLs once |
 
 [PDF reference manual](manual.pdf) · [R source](R) · [Offline tests](tests/workflow.R)
 
@@ -174,7 +172,7 @@ dir.create("local-results", showWarnings = FALSE)
 saveRDS(recording, "local-results/recorded.rds")
 ```
 
-All five guides can use this file. The following prints the first full
+All three guides can use this file. The following prints the first full
 article in R and renders every guide to a separate local HTML document.
 The saved recording preserves publisher responses even if pages later change.
 
@@ -243,7 +241,7 @@ clock$elapsed_seconds
 ```
 
 Pass `timing = TRUE` to a retrieval call to record your own timings.
-The [sample guide](vignettes/sample-steps.md) shows the comparison in R.
+The [sample guide](vignettes/sample.md) shows the comparison in R.
 
 ## How often is metadata collected?
 
@@ -444,7 +442,7 @@ R_RD4PDF=times,hyper R CMD Rd2pdf --internals --no-preview --force -o manual.pdf
 
 Download or clone this repository and open R at its root. With newsdragger,
 knitr, rmarkdown and Pandoc installed, run the following to rebuild all
-five Markdown files and the chart. The default uses the bundled snapshot
+three Markdown files. The default uses the bundled snapshot
 and recorded responses. No network access is needed to render.
 
 ```r
@@ -455,10 +453,9 @@ for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
 ```
 
 For just one guide, run
-`rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
+`rmarkdown::render("vignettes/individual.Rmd", "github_document")`.
 To repeat the live collection, add `params = list(live = TRUE)` to that
-call. This downloads missing metadata and requests selected publisher
-pages. Live results can change. Render again offline before committing
+call. This requests the selected publisher pages using the saved inventory. Live results can change. Render again offline before committing
 the published example.
 
 ## How NewsDragger extracts text
