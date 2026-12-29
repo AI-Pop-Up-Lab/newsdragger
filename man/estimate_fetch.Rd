@@ -10,25 +10,26 @@ estimate_fetch(assignments, seconds_per_page, workers = 1L)
 \item{assignments}{A single draw from \code{\link[=sample_articles]{sample_articles()}} or a group
 from \code{\link[=assign_articles]{assign_articles()}}. A single draw uses serial retrieval.}
 
-\item{seconds_per_page}{Assumed positive seconds per page including
-transfer and extraction. Use elapsed serial fetch time divided by
-pages attempted on a comparable run.}
+\item{seconds_per_page}{Positive average time in seconds to download
+and extract a page. Exclude one-time setup costs from this average.}
 
 \item{workers}{Positive whole number of parallel R processes requested.
 Defaults to serial retrieval. At most one process per selected publisher
 is used. Each publisher's pages are requested sequentially.}
 }
 \value{
-A data frame with reader ID, number of pages, solo_seconds
-(serial time in isolation) and ready_seconds (time from the start of
-retrieval to the reader's last completed page). The largest ready time
-estimates batch duration. Excludes metadata, worker startup and saving.
+A data frame with one row per reader. \code{reader} identifies the
+reader and \code{pages} counts their draws. \code{solo_seconds} estimates how
+long it would take to fetch only that reader's pages in sequence.
+\code{ready_seconds} estimates when their last page finishes in the shared
+queue, measured from the first request. Both exclude setup.
 }
 \description{
 Estimate when each reader's selected pages will finish
 }
 \details{
 No network requests are made. All pages are assumed to take
-equally long. Shared pages finish at the same time for every reader.
+equally long. With one or more workers, readers can wait behind other
+readers' requests. A shared URL finishes once for everyone who drew it.
 The batch function returns only after all readers finish.
 }

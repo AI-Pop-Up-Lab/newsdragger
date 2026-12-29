@@ -83,11 +83,10 @@ table(result$publisher)
     ##     cnn.com foxnews.com
     ##           1           4
 
-### Inspect every selected article
+### Check the draw
 
-Each row is one draw. Check the dimensions and field types, then read
-the five rows in draw order. R prints the original row names. The order
-of the rows gives the draw order. Two URLs can share an archive ID.
+Check the number of draws and the column types before retrieving the
+articles.
 
 ``` r
 dim(result)
@@ -103,53 +102,19 @@ vapply(result, typeof, character(1))
     ## "character" "character" "character"
 
 ``` r
-result
+result$archive_id
 ```
 
-    ##         archive_id   publisher
-    ## 5   20260826010000 foxnews.com
-    ## 62  20260826101500 foxnews.com
-    ## 183 20260826210000 foxnews.com
-    ## 167 20260826200000     cnn.com
-    ## 67  20260826101500 foxnews.com
-    ##                                                                                                                       url
-    ## 5   https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
-    ## 62                                 https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
-    ## 183  https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
-    ## 167                                   https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
-    ## 67            https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
+    ## [1] "20260826010000" "20260826101500" "20260826210000" "20260826200000"
+    ## [5] "20260826101500"
 
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader’s five distinct articles.
 
-## Estimate page retrieval time
+### Retrieve the five articles
 
-Use the five measured downloads and extractions in the bundled
-individual run to estimate page work on the same outlets. The mean
-excludes startup. The estimate assumes equal page durations and makes no
-requests.
-
-``` r
-pilot <- attr(news_example$individual, "timing")$pages
-seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
-seconds_per_page
-```
-
-    ## [1] 0.3295235
-
-``` r
-forecast <- estimate_fetch(result, seconds_per_page)
-forecast
-```
-
-    ##       reader pages solo_seconds ready_seconds
-    ## 1 individual     5     1.647617      1.647617
-
-For a live run, `fetch_articles()` downloads five pages and calls
-Trafilatura 2.4.0 locally through `reticulate`. The first run may
-download Python and its dependencies. Each row keeps the full plain text
-returned by `extract()` with reader comments disabled. Offline, we match
-the saved results by URL.
+Live mode requests the five pages and records how long each takes.
+Offline, we match the saved results to the draw by URL.
 
 ``` r
 if (params$live) {
@@ -161,49 +126,6 @@ if (params$live) {
   recorded <- recorded[position, ]
 }
 ```
-
-## Measured retrieval time
-
-With `timing = TRUE`, the page table stores measurements from the same
-call that returned the text. Setup runs until the first request. The
-total includes setup and all page attempts, excluding GDELT processing.
-The rows follow the page table. Each `ready_seconds` value includes
-setup.
-
-``` r
-clock <- attr(recorded, "timing")
-c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
-```
-
-    ##   setup_seconds elapsed_seconds
-    ##        5.037562        6.686171
-
-``` r
-round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
-```
-
-    ##   download_seconds extract_seconds ready_seconds
-    ## 1            0.156           0.040         5.234
-    ## 2            0.150           0.087         5.470
-    ## 3            0.073           0.037         5.580
-    ## 4            0.766           0.149         6.495
-    ## 5            0.144           0.046         6.685
-
-The offline estimate uses this same five-page run, so it describes the
-average cost of these pages. It is not an independent prediction. In
-live mode the comparison uses fresh measurements. Network conditions and
-Python startup can change the total.
-
-``` r
-c(estimated_work = forecast$ready_seconds,
-  measured_work = sum(clock$pages$download_seconds + clock$pages$extract_seconds),
-  measured_with_setup = clock$elapsed_seconds)
-```
-
-    ##      estimated_work       measured_work measured_with_setup
-    ##            1.647617            1.647617            6.686171
-
-### What did we retrieve from the five selected URLs?
 
 ``` r
 print(recorded)
@@ -234,13 +156,56 @@ print(recorded)
     ## 167                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   A man arrested with a guillotine in the bed of his pickup truck near the US Capitol told officers it was “the real deal,” according to an affidavit.\nPhilan-Tam-Duy Le, 35, of Julian, California, was arrested Tuesday and charged with carrying a dangerous weapon, US Capitol Police said in a news release. Le appeared in court Wednesday and pleaded not guilty, according to online court records.\nPolice said officers spotted the pickup truck shortly after 3 p.m., parked illegally along the East Capitol Street, a small street that runs next to the Supreme Court and steps from the US Capitol building. USCP shared photos showing the massive guillotine.\nAccording to court documents, Le said the 10-foot-tall wooden guillotine with a metal blade was the “the real deal” when asked by an officer if the weapon was fully functioning.\nLe stated he “wasn’t there for any specific reason” and “didn’t have issues with specific members of Congress,” the affidavit said.\nLawmakers were not at the Capitol when Le was arrested as Congress is in recess. But the arrest comes amid concerns around the rising threats of violence to members of Congress and the US government.\nIn 2025, Capitol Police responded to nearly 15,000 “concerning statements, behaviors, and communications directed against Members of Congress, their families, staff, and the Capitol Complex,” according to a January press release. This was a more than a 57% increase from 2024.\nPolice said Le drove from California to Washington, DC. They are going through his background to learn more about his motivation to come to the nation’s capital.\nCNN has reached to an attorney listed for Le for comment. A status hearing in the case is set for September 24.\nAn Instagram story posted early Tuesday afternoon from an account that appears to belong to Le showed a video of a man sitting down with a guillotine behind him.\n“Outside the FBI building, just eating some cheese pizza,” the man said in the video, which was captioned with the words “Guillotine adventures,” and “Capital hill next.”\nThe account features other politically charged videos of the same man, including a post on August 12, showing the man with the guillotine, which he says he built. In the video, which contains references to conspiracy theories, he goes after “unelected officials making all the decisions of this place and getting us involved in international conflicts and forever wars,” and so-called “people above” them, whose names “our government decided to redact.”\n“I am not okay with not knowing who these people are, and you shouldn’t be either,” he says. “The last few months, however, I’ve been working on a solution. I built a guillotine. I’m gonna drive this f**ker to Washington, DC.”\nHe goes on to to say the guillotine is “strictly for self-defense purposes … I harbor no ill will or intentions of violence towards anyone.”\nLast month, police arrested a man at the north barricade of the Capitol who they said had a handgun, which is prohibited on the grounds.\nLe’s brother, Kelvin Le, told the Los Angeles Times that the guillotine was a “symbol of disapproval,” adding that Le was unhappy with Democrats and Republicans, and disliked both President Donald Trump and California Gov. Gavin Newsom.\n“I don’t think he’d hurt anyone,” said Kelvin Le, who told the LA Times he was surprised to learn of the arrest.\nWhether Le’s actions could be protected by the First Amendment “depends on specific factual circumstances,” said CNN senior legal analyst Elie Honig.\n“Generally speaking, a person has broad rights under the First Amendment, including speech that is aggressive, distasteful or controversial,” Honig said, adding, “The decisive question is going to be was the object operational or a symbol. Could a person actually have been harmed? How did he display it? And what did he say about it?”\nCNN’s Jordan Budney contributed to this report.\nThis story was updated with additional details.
     ## 67                                                                                                                                                                                                                                                                                                                                                It's National Dog Day, and one dog treat creator thinks dogs should be included in the Make America Healthy Again (MAHA) initiative, which emphasizes whole, nutrient-dense foods.\n"We have never used anything artificial," Sarah Goldberger, New York-based founder and CEO of organic dog treat company Lord Jameson, told Fox News Digital.\n"We've never used fake food coloring. We've never used fake flavoring. All of our bright, beautiful colors come from real fruits and vegetables."\nCHEAP, HEALTHY FOOD IS REJECTED BY MOST AMERICANS EVEN AS MAHA MOVEMENT PUSHES IT\nSince becoming an official federal initiative in February 2025, the MAHA Commission has promoted a greater focus on whole, nutrient-dense foods while calling for reductions in refined carbohydrates, added sugars and certain artificial additives.\nGoldberger believes those nutritional priorities will "translate into the pet space."\n"My hope is that as a brand, we can inspire other pet brands to make better choices to really impact the lives and the health and wellness of dogs," she said.\nGoldberger started Lord Jameson in 2019, inspired by her late dog, Jameson, after noticing what she described as a void in the market for healthier dog treats.\nHERE'S WHY DOGS DON'T NEED 'HUMAN FOOD,' SAYS VIRGINIA VETERINARIAN: 'NO REASON FOR IT'\n"Jameson had gone through a pretty serious medical issue, and the medication he was being given actually created toxicity in his body," Goldberger said.\nGoldberger said she wanted to offer treats made with "completely clean ingredients, organic, gluten-free, no preservatives, no toxins, no artificial colors or flavors."\n"So we started working with a homeopathic vet, and we were reminded of the power of plant-based medicine. A lot of the formulas, especially in our wellness products, are meant to serve dogs during a time of needed healing with plant-based products, more herbs and botanicals."\nCLICK HERE FOR MORE LIFESTYLE NEWS\nWhen she set out to create the brand, Goldberger said she surveyed more than 1,000 pet parents and found that many reported their dogs had allergies or sensitivities to various animal proteins, preservatives and food colorings.\nGoldberger said she wanted to offer treats made with "completely clean ingredients, organic, gluten-free, no preservatives, no toxins, no artificial colors or flavors."\nDespite not using preservatives, the treats have an 18-month shelf life, which Goldberger said is "very difficult to achieve in production" and is "another key selling point for us."\nLord Jameson, Goldberger said, has "truly reimagined what dog treats can be and should be."\nCLICK HERE TO SIGN UP FOR OUR LIFESTYLE NEWSLETTER\nShe said she eats the treats herself and even puts them in her children's lunchboxes.\nThey've been a hit with pet owners for a variety of reasons, including what Goldberger described as their effect on dogs' digestive systems.\n"As a dog mom myself, I know the frustration when you go to the store, you buy food or a treat, you bring it home and all of a sudden they have diarrhea," she said.\n"Because we're using whole-food ingredients and no preservatives, you're going to get a nice firm poop after they eat. It sounds funny to say, but this is something you'll see in a lot of our reviews."\nGoldberger also said the treats can be suitable for some dogs with colitis, diabetes or other specialized dietary needs.\nTEST YOURSELF WITH OUR LATEST LIFESTYLE QUIZ\nLord Jameson has since launched a line of "protein-inspired" flavors as part of its Love Puffs line, made with organic sorghum, a whole grain that contains protein and fiber.\nAnother feature that sets Lord Jameson apart, Goldberger said, is that the brand is "completely vertically integrated," with its manufacturing operations, including its kitchen, warehouse and fulfillment center, based in Boulder, Colorado.\n"We've had no price increase for three or four years, no issues with any tariffs because everything is sourced primarily in North America," Goldberger said.\nCLICK HERE TO DOWNLOAD THE FOX NEWS APP\nLord Jameson treats are sold at 5,500 independent pet retailers in the United States, as well as at some grocery stores, and are available internationally in four countries.\nKelly McGreal of Fox News Digital contributed to this report.
 
+### Retrieval time
+
+The five pages were retrieved one at a time. In the bundled run, setup
+took **5.04 seconds** before the first request. Downloading and
+extracting the five articles took another **1.65 seconds**, or **0.33
+seconds per article** on average. The full call took **6.69 seconds**.
+These times exclude the earlier GDELT lookup.
+
+``` r
+# Read the measurements saved with the articles. In live mode these
+# come from the request above, so the numbers can change.
+clock <- attr(recorded, "timing")
+pages <- clock$pages
+duration <- pages$download_seconds + pages$extract_seconds
+
+# All times are in seconds. Each row corresponds to one draw.
+round(data.frame(download = pages$download_seconds,
+                 extraction = pages$extract_seconds,
+                 total = duration), 3)
+```
+
+    ##   download extraction total
+    ## 1    0.156      0.040 0.197
+    ## 2    0.150      0.087 0.236
+    ## 3    0.073      0.037 0.109
+    ## 4    0.766      0.149 0.915
+    ## 5    0.144      0.046 0.191
+
+``` r
+round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
+        total_including_setup = clock$elapsed_seconds), 2)
+```
+
+    ##                 setup      average_per_page total_including_setup
+    ##                  5.04                  0.33                  6.69
+
 ## Reproduce this guide
 
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.9,
-knitr, rmarkdown and Pandoc installed, run
+To regenerate this page from the repository root with newsdragger
+0.1.10, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 Live mode requests the five selected pages without downloading any
 archives.
+
+## How the text was extracted
+
+R downloads the HTML from each publisher. Trafilatura 2.4.0 runs locally
+through `reticulate` and returns the article text with reader comments
+excluded. The first live run may install Python and its dependencies.
+The saved example works offline.

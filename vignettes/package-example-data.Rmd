@@ -131,7 +131,17 @@ if (params$live) {
 }
 ```
 
-## How long did retrieval take?
+```{r complete-records}
+print(recorded)
+```
+
+The sample has 11 distinct pages for 12 assignments.
+
+```{r shared-records}
+print(shared_pages)
+```
+
+## Retrieval time
 
 Both page tables store measurements from the calls that produced the text.
 The rows below follow the order of the URLs in each table. Download and
@@ -144,26 +154,12 @@ for (pages in list(individual = recorded, sample = shared_pages)) {
   clock <- attr(pages, "timing")
   print(c(pages = nrow(pages), setup_seconds = clock$setup_seconds,
           elapsed_seconds = clock$elapsed_seconds))
-  print(round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3))
+  # Show when each page finished on the clock shared by the workers.
+  times <- clock$pages
+  print(round(data.frame(download = times$download_seconds,
+                         extraction = times$extract_seconds,
+                         finished_at_seconds = times$ready_seconds), 3))
 }
-```
-
-## Read every field from the retrieval
-
-**Extraction backend.** R downloads the selected HTML and calls Trafilatura
-2.4.0 locally through `reticulate`. The `text` column preserves the complete
-plain text returned by `extract()` with reader comments disabled. The first
-live extraction may download Python and its dependencies. Reading the
-bundled results requires no Python setup.
-
-```{r complete-records}
-print(recorded)
-```
-
-The same extraction backend handles the distinct URLs shared by readers.
-
-```{r shared-records}
-print(shared_pages)
 ```
 
 ## Reproduce this guide
@@ -171,6 +167,13 @@ print(shared_pages)
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-With newsdragger 0.1.9, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.1.10, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
+
+## How the text was extracted
+
+R downloads the HTML from each publisher. Trafilatura 2.4.0 runs locally
+through `reticulate` and returns the article text with reader comments
+excluded. The first live run may install Python and its dependencies.
+The saved example works offline.

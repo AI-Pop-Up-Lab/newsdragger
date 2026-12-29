@@ -153,16 +153,17 @@ page_queue <- function(assignments, workers) {
 #'
 #' @param assignments A single draw from [sample_articles()] or a group
 #'   from [assign_articles()]. A single draw uses serial retrieval.
-#' @param seconds_per_page Assumed positive seconds per page including
-#'   transfer and extraction. Use elapsed serial fetch time divided by
-#'   pages attempted on a comparable run.
+#' @param seconds_per_page Positive average time in seconds to download
+#'   and extract a page. Exclude one-time setup costs from this average.
 #' @inheritParams fetch_sample
-#' @return A data frame with reader ID, number of pages, solo_seconds
-#'   (serial time in isolation) and ready_seconds (time from the start of
-#'   retrieval to the reader's last completed page). The largest ready time
-#'   estimates batch duration. Excludes metadata, worker startup and saving.
+#' @return A data frame with one row per reader. `reader` identifies the
+#'   reader and `pages` counts their draws. `solo_seconds` estimates how
+#'   long it would take to fetch only that reader's pages in sequence.
+#'   `ready_seconds` estimates when their last page finishes in the shared
+#'   queue, measured from the first request. Both exclude setup.
 #' @details No network requests are made. All pages are assumed to take
-#'   equally long. Shared pages finish at the same time for every reader.
+#'   equally long. With one or more workers, readers can wait behind other
+#'   readers' requests. A shared URL finishes once for everyone who drew it.
 #'   The batch function returns only after all readers finish.
 #' @export
 estimate_fetch <- function(assignments, seconds_per_page, workers = 1L) {

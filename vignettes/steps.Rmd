@@ -149,16 +149,14 @@ draw <- sample_articles(inventory, reader$diet, reader$k)
 stopifnot(nrow(draw) == reader$k, !anyDuplicated(draw$url))
 ```
 
-#### Inspect every selected article
+#### Check the draw
 
-Each row is one draw. Check the dimensions and field types, then read
-the five rows in draw order. R prints the original row names. The order of the rows
-gives the draw order. Two URLs can share an archive ID.
+Check the number of draws and the column types before retrieving the articles.
 
 ```{r selected-rows}
 dim(draw)
 vapply(draw, typeof, character(1))
-draw
+draw$archive_id
 ```
 
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
@@ -188,21 +186,7 @@ alternative <- sample_articles(inventory, reader$diet, reader$k,
 rbind(uniform = table(draw$publisher), weighted = table(alternative$publisher))
 ```
 
-#### Estimate page retrieval time
-
-Use the five measured downloads and extractions in the bundled individual
-run to estimate page work on the same outlets. The mean excludes startup.
-The estimate assumes equal page durations and makes no requests.
-
-```{r timing}
-pilot <- attr(news_example$individual, "timing")$pages
-seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
-seconds_per_page
-forecast <- estimate_fetch(draw, seconds_per_page)
-forecast
-```
-
-### 6. Retrieve just the original five
+### 6. Retrieve the five articles
 
 The offline table uses the stored responses for the original
 seed-26 draw. A live run measures the current pages instead.
@@ -220,40 +204,31 @@ if (params$live) {
 names(recorded)
 ```
 
-#### Measured retrieval time
-
-With `timing = TRUE`, the page table stores measurements from the same
-call that returned the text. Setup runs until the first request. The
-total includes setup and all page attempts, excluding GDELT processing.
-The rows follow the page table. Each `ready_seconds` value includes setup.
-
-```{r observed}
-clock <- attr(recorded, "timing")
-c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
-round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
-```
-
-The offline estimate uses this same five-page run, so it describes
-the average cost of these pages. It is not an independent prediction.
-In live mode the comparison uses fresh measurements. Network conditions
-and Python startup can change the total.
-
-```{r compare-times}
-c(estimated_work = forecast$ready_seconds,
-  measured_work = sum(clock$pages$download_seconds + clock$pages$extract_seconds),
-  measured_with_setup = clock$elapsed_seconds)
-```
-
-### Read every field from the retrieval
-
-**Extraction backend.** R downloads the selected HTML and calls Trafilatura
-2.4.0 locally through `reticulate`. The `text` column preserves the complete
-plain text returned by `extract()` with reader comments disabled. The first
-live extraction may download Python and its dependencies. Reading the
-bundled results requires no Python setup.
-
 ```{r complete-records}
 print(recorded)
+```
+
+### Retrieval time
+
+The five pages were retrieved one at a time. In the bundled run, setup
+took **5.04 seconds** before the first request. Downloading and extracting
+the five articles took another **1.65 seconds**, or **0.33 seconds per
+article** on average. The full call took **6.69 seconds**. These times
+exclude the earlier GDELT lookup.
+
+```{r timing}
+# Read the measurements saved with the articles. In live mode these
+# come from the request above, so the numbers can change.
+clock <- attr(recorded, "timing")
+pages <- clock$pages
+duration <- pages$download_seconds + pages$extract_seconds
+
+# All times are in seconds. Each row corresponds to one draw.
+round(data.frame(download = pages$download_seconds,
+                 extraction = pages$extract_seconds,
+                 total = duration), 3)
+round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
+        total_including_setup = clock$elapsed_seconds), 2)
 ```
 
 ## Reproduce this guide
@@ -261,7 +236,14 @@ print(recorded)
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.9,
+To regenerate this page from the repository root with newsdragger 0.1.10,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`.
 Live mode will download missing archives and request selected pages.
+
+## How the text was extracted
+
+R downloads the HTML from each publisher. Trafilatura 2.4.0 runs locally
+through `reticulate` and returns the article text with reader comments
+excluded. The first live run may install Python and its dependencies.
+The saved example works offline.

@@ -158,32 +158,7 @@ page.
 The readers receive 12 assignments. Two readers share a URL, so this
 example needs 11 page requests. The amount saved varies with overlap.
 
-### Estimate page retrieval time
-
-Use the five measured downloads and extractions in the bundled
-individual run to estimate page work on the same outlets. The mean
-excludes startup. The estimate assumes equal page durations and makes no
-requests.
-
-``` r
-pilot <- attr(news_example$individual, "timing")$pages
-seconds_per_page <- mean(pilot$download_seconds + pilot$extract_seconds)
-seconds_per_page
-```
-
-    ## [1] 0.3295235
-
-``` r
-forecast <- estimate_fetch(preview$assignments, seconds_per_page, workers = 2L)
-forecast
-```
-
-    ##   reader pages solo_seconds ready_seconds
-    ## 1      A     5    1.6476173     0.9885704
-    ## 2      B     4    1.3180939     1.9771408
-    ## 3      C     3    0.9885704     1.6476173
-
-### Inspect the shared pages
+### Retrieve the shared pages
 
 The recording contains the original responses for all 11 requests. The
 offline example checks that the new draw matches the saved assignments.
@@ -204,8 +179,6 @@ c(assignments = nrow(out$assignments), pages = nrow(out$pages),
 
     ## assignments       pages   extracted    failures
     ##          12          11          11           0
-
-### Inspect the returned list and all 11 page results
 
 `out$assignments` preserves draw order. `out$pages` has one row per
 distinct URL. Each page contains `url`, `error` and `text`. Check the
@@ -233,67 +206,6 @@ tabulate(positions, nbins = nrow(out$pages))
 ```
 
     ##  [1] 2 1 1 1 1 1 1 1 1 1 1
-
-### Measured retrieval time
-
-With `timing = TRUE`, the page table stores measurements from the same
-call that returned the text. Setup runs until the first request. The
-total includes setup and all page attempts, excluding GDELT processing.
-The rows follow the page table. Each `ready_seconds` value includes
-setup.
-
-``` r
-clock <- attr(out$pages, "timing")
-c(setup_seconds = clock$setup_seconds, elapsed_seconds = clock$elapsed_seconds)
-```
-
-    ##   setup_seconds elapsed_seconds
-    ##        2.828795        8.588762
-
-``` r
-round(clock$pages[c("download_seconds", "extract_seconds", "ready_seconds")], 3)
-```
-
-    ##    download_seconds extract_seconds ready_seconds
-    ## 1             0.245           0.119         3.192
-    ## 2             0.908           0.030         4.131
-    ## 3             0.287           0.205         3.377
-    ## 4             0.253           0.106         4.490
-    ## 5             0.522           0.207         4.107
-    ## 6             0.174           0.101         4.764
-    ## 7             0.145           0.048         4.957
-    ## 8             0.067           0.055         5.079
-    ## 9             0.105           0.369         4.581
-    ## 10            0.750           0.251         5.582
-    ## 11            2.746           0.215         8.543
-
-Match each draw to its measured finish time. A shared URL has the same
-finish time for both readers. Compare the estimate with observed seconds
-after the first request, then include startup in the last column. The
-function returns the whole batch together after worker shutdown.
-
-``` r
-index <- match(out$assignments$url, clock$pages$url)
-last <- tapply(clock$pages$ready_seconds[index], out$assignments$reader, max)
-ready <- as.numeric(last[forecast$reader])
-data.frame(reader = forecast$reader,
-           estimated_work = forecast$ready_seconds,
-           observed_work = ready - clock$setup_seconds,
-           observed_with_setup = ready)
-```
-
-    ##   reader estimated_work observed_work observed_with_setup
-    ## 1      A      0.9885704      1.660768            4.489563
-    ## 2      B      1.9771408      2.249978            5.078773
-    ## 3      C      1.6476173      5.713820            8.542614
-
-### Read every field from the retrieval
-
-**Extraction backend.** R downloads the selected HTML and calls
-Trafilatura 2.4.0 locally through `reticulate`. The `text` column
-preserves the complete plain text returned by `extract()` with reader
-comments disabled. The first live extraction may download Python and its
-dependencies. Reading the bundled results requires no Python setup.
 
 ``` r
 print(out$pages)
@@ -372,13 +284,81 @@ draws. The default of one worker avoids process startup for small jobs.
 Two workers can help here because two publishers are represented. Higher
 settings cannot add parallelism for this diet.
 
+### Retrieval time
+
+The two workers fetched 11 distinct pages in **8.59 seconds** in the
+bundled run. That includes **2.83 seconds** before the first request.
+Each reader’s last article finished at a different time, but R returned
+all three readers’ results together.
+
+``` r
+# These measurements come from the same call as the extracted text.
+clock <- attr(out$pages, "timing")
+round(c(setup = clock$setup_seconds, total = clock$elapsed_seconds), 2)
+```
+
+    ## setup total
+    ##  2.83  8.59
+
+How well could we have predicted each reader’s wait? In the separate
+five-article example, downloading and extracting an article took **0.33
+seconds** on average. We use that average for every URL in the sample. A
+slow page can make the actual wait much longer.
+
+`estimate_fetch()` gives two estimates in seconds, both excluding setup.
+
+- `solo_seconds` estimates how long it would take to fetch just that
+  reader’s articles, one at a time.
+- `ready_seconds` estimates when the reader’s last article would finish
+  in the sample. This includes waiting behind other readers’ requests.
+  It applies with one worker or several. Readers who share a URL wait
+  for the same download.
+
+``` r
+# Use the individual run to estimate the sample before comparing it
+# with the measurements from the two workers.
+pilot <- attr(news_example$individual, "timing")$pages
+rate <- mean(pilot$download_seconds + pilot$extract_seconds)
+forecast <- estimate_fetch(out$assignments, rate, workers = 2L)
+
+# Each page's recorded finish time starts at the beginning of the call.
+# Match shared pages by URL and find each reader's last finish.
+index <- match(out$assignments$url, clock$pages$url)
+last <- tapply(clock$pages$ready_seconds[index], out$assignments$reader, max)
+finished <- as.numeric(last[forecast$reader])
+
+# Compare estimates and measurements from the first request onward.
+# The final column also includes the time spent starting the workers.
+data.frame(reader = forecast$reader,
+           estimated_alone = round(forecast$solo_seconds, 2),
+           estimated_in_sample = round(forecast$ready_seconds, 2),
+           actual_in_sample = round(finished - clock$setup_seconds, 2),
+           actual_with_setup = round(finished, 2))
+```
+
+    ##   reader estimated_alone estimated_in_sample actual_in_sample actual_with_setup
+    ## 1      A            1.65                0.99             1.66              4.49
+    ## 2      B            1.32                1.98             2.25              5.08
+    ## 3      C            0.99                1.65             5.71              8.54
+
+In the bundled run, reader C’s last page finished **8.54 seconds** after
+the call began. One download alone took **2.75 seconds**, more than
+eight times the average used in the estimate.
+
 ## Reproduce this guide
 
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.9,
-knitr, rmarkdown and Pandoc installed, run
+To regenerate this page from the repository root with newsdragger
+0.1.10, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
 Live mode will request the 11 selected pages using the packaged
 inventory.
+
+## How the text was extracted
+
+R downloads the HTML from each publisher. Trafilatura 2.4.0 runs locally
+through `reticulate` and returns the article text with reader comments
+excluded. The first live run may install Python and its dependencies.
+The saved example works offline.

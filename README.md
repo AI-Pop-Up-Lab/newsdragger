@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.9) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.10) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.9) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.9},
+  note    = {R package version 0.1.10},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.9](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.9) includes all five rendered guides and a full-day offline example.
+[Release 0.1.10](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.10) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -148,44 +148,6 @@ one$error
 cat(one$text, "\n")
 ```
 
-## How NewsDragger extracts text
-
-| Stage | What happens | Access |
-|---|---|---|
-| Discovery | R downloads 96 quarter-hour [GDELT GKG archives](https://www.gdeltproject.org/data.html) per UTC day and reuses cached ZIPs | Public files, no API key |
-| Selection | R filters metadata and draws URLs for each reader | Local, no Python |
-| Retrieval | With `fetch = TRUE`, R requests the selected HTML directly from publishers, once per distinct sample URL | Publishers can restrict access |
-| Extraction | [Trafilatura 2.4.0](https://pypi.org/project/trafilatura/2.4.0/) processes the response bytes locally | No extraction service or API key |
-
-**First live extraction.** [reticulate](https://rstudio.github.io/reticulate/reference/py_require.html)
-can download and cache Python 3.10+ and the pinned extractor automatically.
-Allow extra setup time and internet access on the first run. No terminal
-activation is needed. Reading the example and sampling URLs work offline
-with the supplied inventory.
-
-If R already uses a Python environment, it must contain Trafilatura 2.4.0.
-To let reticulate manage it, restart R and run
-`Sys.setenv(RETICULATE_PYTHON = "managed")` before using Python.
-
-```r
-# Use one saved selection to try the default extractor.
-selected <- news_example$individual[1, c("archive_id", "publisher", "url")]
-page <- fetch_articles(selected)
-cat(page$text)
-
-# Optional alternative for an R session without Python.
-legacy <- fetch_articles(selected, backend = "xml2")
-```
-
-All four retrieval functions accept `backend`. The default passes the original
-bytes and URL to Python's `trafilatura.extract(..., include_comments=False)`.
-R keeps the complete returned string, including Unicode and line breaks.
-This is the extracted article body. Trafilatura decides what to omit, so
-inspect the result for missing content or promotions. Neither method runs
-JavaScript. The explicit `xml2` option reads paragraphs within article tags
-or falls back to all paragraphs. A Python setup failure stops the run
-before publisher requests. Individual page failures stay in `error`.
-
 ## Read the complete extracted text
 
 The saved example includes the original extraction results. To see the five
@@ -246,7 +208,7 @@ Rerun with the same cache to resume. Remove a damaged ZIP before retrying.
 To skip parsing as well, save the inventory with `saveRDS()` and supply
 it through `inventory` on a later call.
 
-## How long will each reader wait?
+## Retrieval time
 
 On 29 December 2026 the five selected pages took **6.69 seconds** in a
 fresh R session. Setup took 5.04 seconds. Download and extraction averaged
@@ -260,7 +222,9 @@ request. Both runs reused the inventory and installed Python dependencies.
 | B | 4 | 1.98 s | 2.25 s | 5.08 s |
 | C | 3 | 1.65 s | 5.71 s | 8.54 s |
 
-Each reader's time ends when their last page finishes. All readers receive
+In `estimate_fetch()`, `solo_seconds` assumes one reader's pages are fetched
+one at a time in isolation. `ready_seconds` estimates when that reader's last
+page finishes in the shared queue, with one or more workers. Both exclude setup. All readers receive
 the batch together. The estimate assumes equal page durations, but one
 download alone took 2.75 seconds. Network and startup costs vary.
 
@@ -346,7 +310,7 @@ Save the returned object to preserve fetched text.
 | Reader | Supply a diet and a positive integer `k` | Readers can share a URL. Each reader sees it at most once. |
 | Exposure | Uniform draw over eligible URLs by default | Higher-volume sources get more chances. No audience or click counts are inferred. |
 | Reproducibility | Set the seed once and keep input order fixed | Changing the order of readers can change later draws. |
-| Text | Trafilatura 2.4.0 with reader comments disabled | Scripts do not run. Boilerplate, paywalls and non-news pages can appear. Inspect the results. |
+| Text | [Article extraction](#how-newsdragger-extracts-text) excludes reader comments | Scripts do not run. Boilerplate, paywalls and non-news pages can appear. Inspect the results. |
 
 ### How weights change the first draw
 
@@ -432,3 +396,41 @@ To repeat the live collection, add `params = list(live = TRUE)` to that
 call. This downloads missing metadata and requests selected publisher
 pages. Live results can change. Render again offline before committing
 the published example.
+
+## How NewsDragger extracts text
+
+| Stage | What happens | Access |
+|---|---|---|
+| Discovery | R downloads 96 quarter-hour [GDELT GKG archives](https://www.gdeltproject.org/data.html) per UTC day and reuses cached ZIPs | Public files, no API key |
+| Selection | R filters metadata and draws URLs for each reader | Local, no Python |
+| Retrieval | With `fetch = TRUE`, R requests the selected HTML directly from publishers, once per distinct sample URL | Publishers can restrict access |
+| Extraction | [Trafilatura 2.4.0](https://pypi.org/project/trafilatura/2.4.0/) processes the response bytes locally | No extraction service or API key |
+
+**First live extraction.** [reticulate](https://rstudio.github.io/reticulate/reference/py_require.html)
+can download and cache Python 3.10+ and the pinned extractor automatically.
+Allow extra setup time and internet access on the first run. No terminal
+activation is needed. Reading the example and sampling URLs work offline
+with the supplied inventory.
+
+If R already uses a Python environment, it must contain Trafilatura 2.4.0.
+To let reticulate manage it, restart R and run
+`Sys.setenv(RETICULATE_PYTHON = "managed")` before using Python.
+
+```r
+# Use one saved selection to try the default extractor.
+selected <- news_example$individual[1, c("archive_id", "publisher", "url")]
+page <- fetch_articles(selected)
+cat(page$text)
+
+# Optional alternative for an R session without Python.
+legacy <- fetch_articles(selected, backend = "xml2")
+```
+
+All four retrieval functions accept `backend`. The default passes the original
+bytes and URL to Python's `trafilatura.extract(..., include_comments=False)`.
+R keeps the complete returned string, including Unicode and line breaks.
+This is the extracted article body. Trafilatura decides what to omit, so
+inspect the result for missing content or promotions. Neither method runs
+JavaScript. The explicit `xml2` option reads paragraphs within article tags
+or falls back to all paragraphs. A Python setup failure stops the run
+before publisher requests. Individual page failures stay in `error`.
