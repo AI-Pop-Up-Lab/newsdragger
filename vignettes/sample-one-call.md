@@ -49,7 +49,7 @@ c(archives = nrow(snapshot$coverage), eligible = nrow(snapshot$articles))
 set.seed(7)
 preview <- collect_sample("2026-08-26", diets, k, inventory = snapshot)
 # Count draws separately from the number of pages to request.
-table(preview$reader_draw$reader)
+table(preview$selections$reader)
 ```
 
     ##
@@ -57,7 +57,7 @@ table(preview$reader_draw$reader)
     ## 5 4 3
 
 ``` r
-length(unique(preview$reader_draw$url))
+length(unique(preview$selections$url))
 ```
 
     ## [1] 11
@@ -78,7 +78,7 @@ before comparing the publisher mix across readers.
 names(preview)
 ```
 
-    ## [1] "reader_draw" "pages"
+    ## [1] "selections" "pages"
 
 ``` r
 preview$pages
@@ -90,7 +90,7 @@ preview$pages
 
 ``` r
 # A cross-tabulation shows which publishers supplied the requested draws.
-table(preview$reader_draw$reader, preview$reader_draw$publisher)
+table(preview$selections$reader, preview$selections$publisher)
 ```
 
     ##
@@ -106,20 +106,20 @@ reader. R prints the full URL column separately when it exceeds the
 console width. Row names connect the columns in each part of the output.
 
 ``` r
-dim(preview$reader_draw)
+dim(preview$selections)
 ```
 
     ## [1] 12  5
 
 ``` r
-vapply(preview$reader_draw, typeof, character(1))
+vapply(preview$selections, typeof, character(1))
 ```
 
     ##      reader        draw  archive_id   publisher         url
     ## "character"   "integer" "character" "character" "character"
 
 ``` r
-preview$reader_draw
+preview$selections
 ```
 
     ##    reader draw     archive_id   publisher
@@ -163,6 +163,13 @@ The recording contains the original responses for all 11 requests. The
 offline example checks that the selected URLs match the saved draws.
 Live mode requests the pages again. Their contents can change.
 
+A worker is an R process that retrieves pages. The default
+`workers = 1L` fetches one page at a time. With `workers = 2L`, one
+process handles the six Fox News URLs while another handles the five CNN
+URLs. Each visits its publisher’s pages one at a time. More workers
+would sit idle here because there are only two publishers. In R, `2L` is
+the integer 2.
+
 ``` r
 if (params$live) {
   set.seed(7)
@@ -170,16 +177,16 @@ if (params$live) {
                         fetch = TRUE, workers = 2L, timing = TRUE)
 } else {
   out <- saved_run$sample
-  stopifnot(identical(preview$reader_draw$url, out$reader_draw$url))
+  stopifnot(identical(preview$selections$url, out$selections$url))
 }
-c(draws = nrow(out$reader_draw), pages = nrow(out$pages),
+c(draws = nrow(out$selections), pages = nrow(out$pages),
   extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
 ```
 
     ##     draws     pages extracted  failures
     ##        12        11        11         0
 
-`out$reader_draw` preserves draw order. `out$pages` has one row per
+`out$selections` preserves draw order. `out$pages` has one row per
 distinct URL. Each page contains `url`, `error` and `text`. Check the
 column types and count how many draws use each page.
 
@@ -187,7 +194,7 @@ column types and count how many draws use each page.
 names(out)
 ```
 
-    ## [1] "reader_draw" "pages"
+    ## [1] "selections" "pages"
 
 ``` r
 vapply(out$pages, typeof, character(1))
@@ -198,7 +205,7 @@ vapply(out$pages, typeof, character(1))
 
 ``` r
 # Check that we can resolve every draw and that no URL was fetched twice.
-positions <- match(out$reader_draw$url, out$pages$url)
+positions <- match(out$selections$url, out$pages$url)
 stopifnot(!anyNA(positions), !anyDuplicated(out$pages$url))
 # Index the counts in the same order as the page rows.
 tabulate(positions, nbins = nrow(out$pages))
@@ -263,7 +270,7 @@ saved <- readRDS(path)
 names(saved)
 ```
 
-    ## [1] "reader_draw" "pages"
+    ## [1] "selections" "pages"
 
 ``` r
 identical(saved, out)
@@ -278,10 +285,8 @@ names(saved$pages)
     ## [1] "url"   "error" "text"
 
 If you already approved a preview, use
-`fetch_sample(preview$reader_draw, workers = 2L)` to keep those exact
-draws. The default of one worker avoids process startup for small jobs.
-Two workers can help here because two publishers are represented. Higher
-settings cannot add parallelism for this diet.
+`fetch_sample(preview$selections, workers = 2L)` to keep those exact
+draws.
 
 ### Retrieval time
 
@@ -318,12 +323,12 @@ slow page can make the actual wait much longer.
 # with the measurements from the two workers.
 pilot <- attr(news_example$individual$pages, "timing")$pages
 rate <- mean(pilot$download_seconds + pilot$extract_seconds)
-forecast <- estimate_fetch(out$reader_draw, rate, workers = 2L)
+forecast <- estimate_fetch(out$selections, rate, workers = 2L)
 
 # Each page's recorded finish time starts at the beginning of the call.
 # Match shared pages by URL and find each reader's last finish.
-index <- match(out$reader_draw$url, clock$pages$url)
-last <- tapply(clock$pages$ready_seconds[index], out$reader_draw$reader, max)
+index <- match(out$selections$url, clock$pages$url)
+last <- tapply(clock$pages$ready_seconds[index], out$selections$reader, max)
 finished <- as.numeric(last[forecast$reader])
 
 # Compare estimates and measurements from the first request onward.
@@ -349,7 +354,7 @@ eight times the average used in the estimate.
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.2.0,
+To regenerate this page from the repository root with newsdragger 0.3.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-one-call.Rmd", "github_document")`.
 Live mode will request the 11 selected pages using the packaged

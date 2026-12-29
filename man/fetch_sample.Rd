@@ -12,7 +12,7 @@ fetch_sample(
 )
 }
 \arguments{
-\item{assignments}{A \code{reader_draw} table from \code{\link[=assign_articles]{assign_articles()}} or \code{\link[=collect_sample]{collect_sample()}}.}
+\item{assignments}{A \code{selections} table from \code{\link[=assign_articles]{assign_articles()}} or \code{\link[=collect_sample]{collect_sample()}}.}
 
 \item{workers}{Positive whole number of parallel R processes requested.
 Defaults to serial retrieval. At most one process per selected publisher
@@ -27,7 +27,7 @@ page table. Use \code{attr(result$pages, "timing")} for either workflow.
 Defaults to FALSE.}
 }
 \value{
-A list with \code{reader_draw} (all draws, unchanged) and pages (one
+A list with \code{selections} (all draws, unchanged) and pages (one
 row per URL in first-draw order with url, text and error). Match on
 url to attach results to a reader. No persistent page cache is created.
 }

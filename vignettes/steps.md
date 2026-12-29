@@ -204,7 +204,7 @@ direct <- collect_news(day, reader$diet, reader$k, country = reader$country,
 # The one-call result adds reader and draw identifiers to the metadata.
 # Ignore the inventory row names when comparing the selected columns.
 rownames(draw) <- NULL
-identical(draw, direct$reader_draw[names(draw)])
+identical(draw, direct$selections[names(draw)])
 ```
 
     ## [1] TRUE
@@ -242,15 +242,15 @@ if (params$live) {
 } else {
   # Check that the saved results belong to this draw.
   recorded <- saved_run$individual
-  stopifnot(identical(draw$url, recorded$reader_draw$url))
+  stopifnot(identical(draw$url, recorded$selections$url))
 }
 names(recorded)
 ```
 
-    ## [1] "reader_draw" "pages"
+    ## [1] "selections" "pages"
 
 ``` r
-recorded$reader_draw
+recorded$selections
 ```
 
     ##       reader draw     archive_id   publisher
@@ -333,7 +333,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.2.0,
+To regenerate this page from the repository root with newsdragger 0.3.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`. Live mode
 will download missing archives and request selected pages.

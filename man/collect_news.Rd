@@ -51,7 +51,7 @@ page table. Use \code{attr(result$pages, "timing")} for either workflow.
 Defaults to FALSE.}
 }
 \value{
-A list with \code{reader_draw} (reader, draw, archive_id, publisher and
+A list with \code{selections} (reader, draw, archive_id, publisher and
 url) and pages. The reader ID is "individual". Pages is NULL until
 retrieval is requested, then contains the page table from \code{\link[=fetch_articles]{fetch_articles()}}.
 }

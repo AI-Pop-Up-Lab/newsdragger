@@ -7,7 +7,7 @@
 individual_assignments(articles)
 }
 \arguments{
-\item{articles}{Rows from \code{\link[=sample_articles]{sample_articles()}} or the \code{reader_draw} table
+\item{articles}{Rows from \code{\link[=sample_articles]{sample_articles()}} or the \code{selections} table
 from \code{\link[=collect_news]{collect_news()}}. A supplied reader ID and draw numbers are kept.}
 }
 \value{

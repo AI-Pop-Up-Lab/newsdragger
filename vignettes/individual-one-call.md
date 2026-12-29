@@ -59,7 +59,7 @@ c(archives = nrow(inventory$coverage), eligible = nrow(candidates(inventory, die
 ### Draw five articles
 
 The seed fixes the draw for this inventory. The result has two parts.
-`reader_draw` records who drew each URL. In offline mode, `pages` is
+`selections` records who drew each URL. In offline mode, `pages` is
 `NULL` until we look up the saved results. Live mode retrieves the
 articles in the same call.
 
@@ -70,15 +70,15 @@ result <- collect_news(
   day = day, country = "US", diet = diet, k = 5L,
   inventory = inventory, cache = cache, fetch = params$live, timing = TRUE
 )
-stopifnot(length(unique(result$reader_draw$url)) == 5L)
+stopifnot(length(unique(result$selections$url)) == 5L)
 # Inspect the actual return columns and publisher mix before fetching more data.
 names(result)
 ```
 
-    ## [1] "reader_draw" "pages"
+    ## [1] "selections" "pages"
 
 ``` r
-table(result$reader_draw$publisher)
+table(result$selections$publisher)
 ```
 
     ##
@@ -88,16 +88,16 @@ table(result$reader_draw$publisher)
 ### Check the draw
 
 The reader ID is `individual`. Each draw has its own row in
-`reader_draw`.
+`selections`.
 
 ``` r
-dim(result$reader_draw)
+dim(result$selections)
 ```
 
     ## [1] 5 5
 
 ``` r
-result$reader_draw
+result$selections
 ```
 
     ##       reader draw     archive_id   publisher
@@ -132,7 +132,7 @@ if (params$live) {
   recorded <- result
 } else {
   recorded <- saved_run$individual
-  stopifnot(identical(result$reader_draw, recorded$reader_draw))
+  stopifnot(identical(result$selections, recorded$selections))
 }
 ```
 
@@ -203,7 +203,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.2.0,
+To regenerate this page from the repository root with newsdragger 0.3.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 Live mode requests the five selected pages without downloading any

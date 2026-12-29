@@ -101,20 +101,22 @@ while it remains in the pool. Each reader starts with a fresh pool.
 
 ## Individual results
 
-Both workflows use the same two tables. Each row of `reader_draw` links
-a reader and draw number to a URL. Each row of `pages` contains the text
+Both workflows use the same two tables. Each row of `selections` links a
+reader and draw number to a URL. Each row of `pages` contains the text
 or error for one distinct URL. This reader drew five different URLs, so
-both tables have five rows.
+both tables have five rows. By default we use the recorded results. Set
+`live = TRUE` to request the same five individual and eleven sample
+pages again.
 
 ``` r
 person <- saved_run$individual
 names(person)
 ```
 
-    ## [1] "reader_draw" "pages"
+    ## [1] "selections" "pages"
 
 ``` r
-person$reader_draw
+person$selections
 ```
 
     ##       reader draw     archive_id   publisher
@@ -131,78 +133,11 @@ person$reader_draw
     ## 5           https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
 
 ``` r
-names(person$pages)
-```
-
-    ## [1] "url"   "error" "text"
-
-``` r
-nrow(person$pages)
-```
-
-    ## [1] 5
-
-## Sample draws and pages
-
-The sample stores two tables linked by `url`. Select the first page and
-find every reader who drew it.
-
-``` r
-group <- saved_run$sample
-names(group)
-```
-
-    ## [1] "reader_draw" "pages"
-
-``` r
-page <- group$pages[1, ]
-assigned <- group$reader_draw[group$reader_draw$url == page$url, ]
-# Check the URL and both draws.
-unique(assigned$url)
-```
-
-    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-
-``` r
-assigned
-```
-
-    ##   reader draw     archive_id   publisher
-    ## 1      A    1 20260826233000 foxnews.com
-    ## 8      B    3 20260826233000 foxnews.com
-    ##                                                                                                    url
-    ## 1 https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
-    ## 8 https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
-
-The two draws point to one row in `pages`.
-
-``` r
-names(page)
-```
-
-    ## [1] "url"   "error" "text"
-
-Reader A drew this page first and reader B drew it third. Both share the
-same retrieval result of 6050 characters. An `NA` in `error` means the
-extraction returned paragraphs.
-
-## Inspect the retrieval records
-
-The two runs used different seeds and selected 16 distinct pages. Use
-the saved responses or set `live = TRUE` to request those pages again.
-
-``` r
-recorded <- person$pages
-shared_pages <- saved_run$sample$pages
 if (params$live) {
-  # Only request URLs that were actually selected in the example.
-  recorded <- fetch_articles(person$reader_draw, timing = TRUE)$pages
-  shared_pages <- fetch_sample(group$reader_draw, workers = 2L, timing = TRUE)$pages
+  # Reuse the selected URLs so the live and saved runs cover the same draws.
+  person <- fetch_articles(person$selections, timing = TRUE)
 }
-```
-
-``` r
-print(recorded)
+print(person$pages)
 ```
 
     ##                                                                                                                     url
@@ -224,10 +159,54 @@ print(recorded)
     ## 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   A man arrested with a guillotine in the bed of his pickup truck near the US Capitol told officers it was “the real deal,” according to an affidavit.\nPhilan-Tam-Duy Le, 35, of Julian, California, was arrested Tuesday and charged with carrying a dangerous weapon, US Capitol Police said in a news release. Le appeared in court Wednesday and pleaded not guilty, according to online court records.\nPolice said officers spotted the pickup truck shortly after 3 p.m., parked illegally along the East Capitol Street, a small street that runs next to the Supreme Court and steps from the US Capitol building. USCP shared photos showing the massive guillotine.\nAccording to court documents, Le said the 10-foot-tall wooden guillotine with a metal blade was the “the real deal” when asked by an officer if the weapon was fully functioning.\nLe stated he “wasn’t there for any specific reason” and “didn’t have issues with specific members of Congress,” the affidavit said.\nLawmakers were not at the Capitol when Le was arrested as Congress is in recess. But the arrest comes amid concerns around the rising threats of violence to members of Congress and the US government.\nIn 2025, Capitol Police responded to nearly 15,000 “concerning statements, behaviors, and communications directed against Members of Congress, their families, staff, and the Capitol Complex,” according to a January press release. This was a more than a 57% increase from 2024.\nPolice said Le drove from California to Washington, DC. They are going through his background to learn more about his motivation to come to the nation’s capital.\nCNN has reached to an attorney listed for Le for comment. A status hearing in the case is set for September 24.\nAn Instagram story posted early Tuesday afternoon from an account that appears to belong to Le showed a video of a man sitting down with a guillotine behind him.\n“Outside the FBI building, just eating some cheese pizza,” the man said in the video, which was captioned with the words “Guillotine adventures,” and “Capital hill next.”\nThe account features other politically charged videos of the same man, including a post on August 12, showing the man with the guillotine, which he says he built. In the video, which contains references to conspiracy theories, he goes after “unelected officials making all the decisions of this place and getting us involved in international conflicts and forever wars,” and so-called “people above” them, whose names “our government decided to redact.”\n“I am not okay with not knowing who these people are, and you shouldn’t be either,” he says. “The last few months, however, I’ve been working on a solution. I built a guillotine. I’m gonna drive this f**ker to Washington, DC.”\nHe goes on to to say the guillotine is “strictly for self-defense purposes … I harbor no ill will or intentions of violence towards anyone.”\nLast month, police arrested a man at the north barricade of the Capitol who they said had a handgun, which is prohibited on the grounds.\nLe’s brother, Kelvin Le, told the Los Angeles Times that the guillotine was a “symbol of disapproval,” adding that Le was unhappy with Democrats and Republicans, and disliked both President Donald Trump and California Gov. Gavin Newsom.\n“I don’t think he’d hurt anyone,” said Kelvin Le, who told the LA Times he was surprised to learn of the arrest.\nWhether Le’s actions could be protected by the First Amendment “depends on specific factual circumstances,” said CNN senior legal analyst Elie Honig.\n“Generally speaking, a person has broad rights under the First Amendment, including speech that is aggressive, distasteful or controversial,” Honig said, adding, “The decisive question is going to be was the object operational or a symbol. Could a person actually have been harmed? How did he display it? And what did he say about it?”\nCNN’s Jordan Budney contributed to this report.\nThis story was updated with additional details.
     ## 5                                                                                                                                                                                                                                                                                                                                               It's National Dog Day, and one dog treat creator thinks dogs should be included in the Make America Healthy Again (MAHA) initiative, which emphasizes whole, nutrient-dense foods.\n"We have never used anything artificial," Sarah Goldberger, New York-based founder and CEO of organic dog treat company Lord Jameson, told Fox News Digital.\n"We've never used fake food coloring. We've never used fake flavoring. All of our bright, beautiful colors come from real fruits and vegetables."\nCHEAP, HEALTHY FOOD IS REJECTED BY MOST AMERICANS EVEN AS MAHA MOVEMENT PUSHES IT\nSince becoming an official federal initiative in February 2025, the MAHA Commission has promoted a greater focus on whole, nutrient-dense foods while calling for reductions in refined carbohydrates, added sugars and certain artificial additives.\nGoldberger believes those nutritional priorities will "translate into the pet space."\n"My hope is that as a brand, we can inspire other pet brands to make better choices to really impact the lives and the health and wellness of dogs," she said.\nGoldberger started Lord Jameson in 2019, inspired by her late dog, Jameson, after noticing what she described as a void in the market for healthier dog treats.\nHERE'S WHY DOGS DON'T NEED 'HUMAN FOOD,' SAYS VIRGINIA VETERINARIAN: 'NO REASON FOR IT'\n"Jameson had gone through a pretty serious medical issue, and the medication he was being given actually created toxicity in his body," Goldberger said.\nGoldberger said she wanted to offer treats made with "completely clean ingredients, organic, gluten-free, no preservatives, no toxins, no artificial colors or flavors."\n"So we started working with a homeopathic vet, and we were reminded of the power of plant-based medicine. A lot of the formulas, especially in our wellness products, are meant to serve dogs during a time of needed healing with plant-based products, more herbs and botanicals."\nCLICK HERE FOR MORE LIFESTYLE NEWS\nWhen she set out to create the brand, Goldberger said she surveyed more than 1,000 pet parents and found that many reported their dogs had allergies or sensitivities to various animal proteins, preservatives and food colorings.\nGoldberger said she wanted to offer treats made with "completely clean ingredients, organic, gluten-free, no preservatives, no toxins, no artificial colors or flavors."\nDespite not using preservatives, the treats have an 18-month shelf life, which Goldberger said is "very difficult to achieve in production" and is "another key selling point for us."\nLord Jameson, Goldberger said, has "truly reimagined what dog treats can be and should be."\nCLICK HERE TO SIGN UP FOR OUR LIFESTYLE NEWSLETTER\nShe said she eats the treats herself and even puts them in her children's lunchboxes.\nThey've been a hit with pet owners for a variety of reasons, including what Goldberger described as their effect on dogs' digestive systems.\n"As a dog mom myself, I know the frustration when you go to the store, you buy food or a treat, you bring it home and all of a sudden they have diarrhea," she said.\n"Because we're using whole-food ingredients and no preservatives, you're going to get a nice firm poop after they eat. It sounds funny to say, but this is something you'll see in a lot of our reviews."\nGoldberger also said the treats can be suitable for some dogs with colitis, diabetes or other specialized dietary needs.\nTEST YOURSELF WITH OUR LATEST LIFESTYLE QUIZ\nLord Jameson has since launched a line of "protein-inspired" flavors as part of its Love Puffs line, made with organic sorghum, a whole grain that contains protein and fiber.\nAnother feature that sets Lord Jameson apart, Goldberger said, is that the brand is "completely vertically integrated," with its manufacturing operations, including its kitchen, warehouse and fulfillment center, based in Boulder, Colorado.\n"We've had no price increase for three or four years, no issues with any tariffs because everything is sourced primarily in North America," Goldberger said.\nCLICK HERE TO DOWNLOAD THE FOX NEWS APP\nLord Jameson treats are sold at 5,500 independent pet retailers in the United States, as well as at some grocery stores, and are available internationally in four countries.\nKelly McGreal of Fox News Digital contributed to this report.
 
-The sample has 11 distinct pages for 12 draws.
+## Sample draws and pages
+
+The sample stores two tables linked by `url`. Select the first page and
+find every reader who drew it.
+
+A worker is an R process that retrieves pages. The default
+`workers = 1L` fetches one page at a time. With `workers = 2L`, one
+process handles the six Fox News URLs while another handles the five CNN
+URLs. Each visits its publisher’s pages one at a time. More workers
+would sit idle here because there are only two publishers. In R, `2L` is
+the integer 2.
 
 ``` r
-print(shared_pages)
+group <- saved_run$sample
+if (params$live) {
+  # Fetch each distinct URL once, even when two readers drew it.
+  group <- fetch_sample(group$selections, workers = 2L, timing = TRUE)
+}
+names(group)
+```
+
+    ## [1] "selections" "pages"
+
+``` r
+page <- group$pages[1, ]
+assigned <- group$selections[group$selections$url == page$url, ]
+# Check the URL and both draws.
+unique(assigned$url)
+```
+
+    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
+
+``` r
+assigned
+```
+
+    ##   reader draw     archive_id   publisher
+    ## 1      A    1 20260826233000 foxnews.com
+    ## 8      B    3 20260826233000 foxnews.com
+    ##                                                                                                    url
+    ## 1 https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
+    ## 8 https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
+
+The two draws point to the first row in `pages`. Reader A drew this URL
+first and reader B drew it third. The 12 draws therefore share 11 pages.
+
+``` r
+print(group$pages)
 ```
 
     ##                                                                                                                                         url
@@ -276,7 +255,7 @@ from the start of the call until that page finished, including startup.
 Two workers fetched the sample, so rows can finish out of order.
 
 ``` r
-for (pages in list(individual = recorded, sample = shared_pages)) {
+for (pages in list(individual = person$pages, sample = group$pages)) {
   clock <- attr(pages, "timing")
   print(c(pages = nrow(pages), setup_seconds = clock$setup_seconds,
           elapsed_seconds = clock$elapsed_seconds))
@@ -316,7 +295,7 @@ for (pages in list(individual = recorded, sample = shared_pages)) {
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-With newsdragger 0.2.0, knitr, rmarkdown and Pandoc installed, run
+With newsdragger 0.3.0, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

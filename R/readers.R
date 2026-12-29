@@ -45,11 +45,11 @@ assign_articles <- function(inventory, diets, k, popularity_weights = NULL,
 #' @inheritParams fetch_articles
 #' @details See [fetch_articles()] for timing fields. Shared URLs have one
 #'   completion time. The elapsed time includes worker startup and shutdown.
-#' @param assignments A `reader_draw` table from [assign_articles()] or [collect_sample()].
+#' @param assignments A `selections` table from [assign_articles()] or [collect_sample()].
 #' @param workers Positive whole number of parallel R processes requested.
 #'   Defaults to serial retrieval. At most one process per selected publisher
 #'   is used. Each publisher's pages are requested sequentially.
-#' @return A list with `reader_draw` (all draws, unchanged) and pages (one
+#' @return A list with `selections` (all draws, unchanged) and pages (one
 #'   row per URL in first-draw order with url, text and error). Match on
 #'   url to attach results to a reader. No persistent page cache is created.
 #' @export
@@ -107,7 +107,7 @@ fetch_sample <- function(assignments, workers = 1L,
                                  elapsed_seconds = as.numeric(Sys.time()) - started,
                                  pages = clocks)
   }
-  list(reader_draw = assignments, pages = pages)
+  list(selections = assignments, pages = pages)
 }
 
 #' Collect news for a sample of readers on one UTC day and optionally retrieve shared pages
@@ -116,7 +116,7 @@ fetch_sample <- function(assignments, workers = 1L,
 #' @inheritParams assign_articles
 #' @inheritParams fetch_sample
 #' @param k Named numeric vector of daily counts, one per reader ID.
-#' @return A list with `reader_draw` from [assign_articles()] and pages
+#' @return A list with `selections` from [assign_articles()] and pages
 #'   from [fetch_sample()]. With fetch disabled, pages is NULL.
 #' @export
 collect_sample <- function(day, diets, k, country = "US", fetch = FALSE,
@@ -130,7 +130,7 @@ collect_sample <- function(day, diets, k, country = "US", fetch = FALSE,
                                    publisher_weights)
   # Finish every draw before starting workers. Parallelism affects only I/O.
   if (fetch) return(fetch_sample(assignments, workers, match.arg(backend), timing))
-  list(reader_draw = assignments, pages = NULL)
+  list(selections = assignments, pages = NULL)
 }
 
 #' Prepare the shared publisher queues

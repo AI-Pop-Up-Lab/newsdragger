@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.2.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.3.0) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.2.0) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.2.0},
+  note    = {R package version 0.3.0},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.2.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.2.0) includes all five rendered guides and a full-day offline example.
+[Release 0.3.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.3.0) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -111,7 +111,7 @@ unmodified retrieval results, including the complete `text` and `error` fields.
 ```r
 library(newsdragger)
 news_example$totals
-print(news_example$individual$reader_draw)
+print(news_example$individual$selections)
 print(news_example$sample$pages)
 ```
 
@@ -126,15 +126,15 @@ snapshot <- news_example$inventory
 diet <- c("foxnews.com", "cnn.com")
 set.seed(26)
 reader <- collect_news(day, diet, k = 5, inventory = snapshot)
-reader$reader_draw
+reader$selections
 
 # Each reader has a separate pool. Match daily counts to diets by ID.
 diets <- list(A = diet, B = "foxnews.com", C = "cnn.com")
 counts <- c(A = 5, B = 4, C = 3)
 set.seed(7)
 group <- collect_sample(day, diets, counts, inventory = snapshot)
-table(group$reader_draw$reader, group$reader_draw$publisher)
-length(unique(group$reader_draw$url))  # 11 pages for 12 draws
+table(group$selections$reader, group$selections$publisher)
+length(unique(group$selections$url))  # 11 pages for 12 draws
 ```
 
 ## Try one live page
@@ -143,7 +143,7 @@ This uses the first recorded draw and makes one publisher request.
 No GDELT downloads or API keys are needed.
 
 ```r
-one <- fetch_articles(news_example$individual$reader_draw[1, ])
+one <- fetch_articles(news_example$individual$selections[1, ])
 one$pages$error
 cat(one$pages$text, "\n")
 ```
@@ -167,9 +167,9 @@ library(newsdragger)
 recording <- news_example
 # Keep the original URL and draw order. Preserve every field from the new call.
 recording$individual <- fetch_articles(
-  recording$individual$reader_draw, timing = TRUE
+  recording$individual$selections, timing = TRUE
 )
-recording$sample <- fetch_sample(recording$sample$reader_draw, workers = 2L, timing = TRUE)
+recording$sample <- fetch_sample(recording$sample$selections, workers = 2L, timing = TRUE)
 dir.create("local-results", showWarnings = FALSE)
 saveRDS(recording, "local-results/recorded.rds")
 ```
@@ -196,8 +196,8 @@ for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
 | Explore a new day | `inv <- build_inventory(day, "US", cache = "~/gdelt-cache")` | Missing GDELT ZIPs only |
 | Find a domain | `publishers(inv, "Fox News")` | None |
 | Inspect eligible rows | `candidates(inv, diet)` | None |
-| Retrieve one approved draw | `fetch_articles(reader$reader_draw)` | One request per distinct URL |
-| Retrieve a group preview | `fetch_sample(group$reader_draw, workers = 2)` | One request per distinct URL |
+| Retrieve one approved draw | `fetch_articles(reader$selections)` | One request per distinct URL |
+| Retrieve a group preview | `fetch_sample(group$selections, workers = 2)` | One request per distinct URL |
 | Run one persona end to end | `collect_news(day, diet, 5, fetch = TRUE)` | Metadata and five selected pages |
 | Run a sample end to end | `collect_sample(day, diets, counts, fetch = TRUE, workers = 2)` | Shared metadata and distinct selected pages |
 
@@ -233,12 +233,12 @@ download alone took 2.75 seconds. Network and startup costs vary.
 pilot <- attr(news_example$individual$pages, "timing")$pages
 rate <- mean(pilot$download_seconds + pilot$extract_seconds)
 batch <- news_example$sample
-estimate_fetch(batch$reader_draw, seconds_per_page = rate, workers = 2L)
+estimate_fetch(batch$selections, seconds_per_page = rate, workers = 2L)
 
 # Match every draw to its actual completion time, including setup.
 clock <- attr(batch$pages, "timing")
-index <- match(batch$reader_draw$url, clock$pages$url)
-tapply(clock$pages$ready_seconds[index], batch$reader_draw$reader, max)
+index <- match(batch$selections$url, clock$pages$url)
+tapply(clock$pages$ready_seconds[index], batch$selections$reader, max)
 clock$elapsed_seconds
 ```
 
@@ -291,7 +291,7 @@ draws survive. A URL links each draw to its text or error.
 |---|---|---|
 | Sampling | One pool | Index sources once, then draw from a fresh pool per reader |
 | Retrieval | Serial | Serial by default, optionally parallel across publishers |
-| Output | `reader_draw` and `pages` linked by URL | Same two tables, with shared URLs stored once |
+| Output | `selections` and `pages` linked by URL | Same two tables, with shared URLs stored once |
 | Failure | Keep the row and record the error | Share the same error across affected readers |
 
 Set `workers` to limit parallel R processes. A publisher's queue runs
@@ -336,17 +336,16 @@ than `k` positive candidates cause an error.
 
 ## Reading the results
 
-**Changed in 0.2.0.** `collect_news()` and `fetch_articles()` now return
-the same list as their sample counterparts. Use `result$reader_draw`
-for one row per draw and `result$pages` for one row per distinct URL.
-The default reader ID for a single persona is `individual`. For sample results, replace `result$assignments` with `result$reader_draw`. Older code
-that read `result$text` should use `result$pages$text`.
+**Changed in 0.3.0.** The table called `reader_draw` in 0.2.0 is now
+`selections` in both workflows. Use `result$selections` for one row per
+draw and `result$pages` for one row per distinct URL. The default reader
+ID for a single persona is `individual`.
 
 ```r
 # This works with either news_example$individual or news_example$sample.
 result <- news_example$individual
-index <- match(result$reader_draw$url, result$pages$url)
-articles <- cbind(result$reader_draw, result$pages[index, c("error", "text")])
+index <- match(result$selections$url, result$pages$url)
+articles <- cbind(result$selections, result$pages[index, c("error", "text")])
 ```
 
 | Column | Meaning |
@@ -430,7 +429,7 @@ To let reticulate manage it, restart R and run
 
 ```r
 # Use one saved selection to try the default extractor.
-selected <- news_example$individual$reader_draw[1, ]
+selected <- news_example$individual$selections[1, ]
 page <- fetch_articles(selected)
 cat(page$pages$text)
 

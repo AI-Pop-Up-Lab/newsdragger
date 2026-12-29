@@ -84,17 +84,22 @@ remains in the pool. Each reader starts with a fresh pool.
 
 ## Individual results
 
-Both workflows use the same two tables. Each row of `reader_draw` links
+Both workflows use the same two tables. Each row of `selections` links
 a reader and draw number to a URL. Each row of `pages` contains the text
 or error for one distinct URL. This reader drew five different URLs, so
-both tables have five rows.
+both tables have five rows. By default we use the recorded results.
+Set `live = TRUE` to request the same five individual and eleven sample
+pages again.
 
 ```{r example-individual}
 person <- saved_run$individual
 names(person)
-person$reader_draw
-names(person$pages)
-nrow(person$pages)
+person$selections
+if (params$live) {
+  # Reuse the selected URLs so the live and saved runs cover the same draws.
+  person <- fetch_articles(person$selections, timing = TRUE)
+}
+print(person$pages)
 ```
 
 ## Sample draws and pages
@@ -102,49 +107,31 @@ nrow(person$pages)
 The sample stores two tables linked by `url`. Select the first page
 and find every reader who drew it.
 
+A worker is an R process that retrieves pages. The default `workers = 1L`
+fetches one page at a time. With `workers = 2L`, one process handles the
+six Fox News URLs while another handles the five CNN URLs. Each visits
+its publisher's pages one at a time. More workers would sit idle here
+because there are only two publishers. In R, `2L` is the integer 2.
+
 ```{r example-draws}
 group <- saved_run$sample
+if (params$live) {
+  # Fetch each distinct URL once, even when two readers drew it.
+  group <- fetch_sample(group$selections, workers = 2L, timing = TRUE)
+}
 names(group)
 page <- group$pages[1, ]
-assigned <- group$reader_draw[group$reader_draw$url == page$url, ]
+assigned <- group$selections[group$selections$url == page$url, ]
 # Check the URL and both draws.
 unique(assigned$url)
 assigned
 ```
 
-The two draws point to one row in `pages`.
+The two draws point to the first row in `pages`. Reader A drew this URL
+first and reader B drew it third. The 12 draws therefore share 11 pages.
 
 ```{r example-page}
-names(page)
-```
-
-Reader A drew this page first and reader B drew it third. Both share
-the same retrieval result of `r nchar(page$text)` characters. An `NA` in `error` means
-the extraction returned paragraphs.
-
-## Inspect the retrieval records
-
-The two runs used different seeds and selected 16 distinct pages.
-Use the saved responses or set `live = TRUE` to request those pages again.
-
-```{r records}
-recorded <- person$pages
-shared_pages <- saved_run$sample$pages
-if (params$live) {
-  # Only request URLs that were actually selected in the example.
-  recorded <- fetch_articles(person$reader_draw, timing = TRUE)$pages
-  shared_pages <- fetch_sample(group$reader_draw, workers = 2L, timing = TRUE)$pages
-}
-```
-
-```{r complete-records}
-print(recorded)
-```
-
-The sample has 11 distinct pages for 12 draws.
-
-```{r shared-records}
-print(shared_pages)
+print(group$pages)
 ```
 
 ## Retrieval time
@@ -156,7 +143,7 @@ start of the call until that page finished, including startup. Two
 workers fetched the sample, so rows can finish out of order.
 
 ```{r timing}
-for (pages in list(individual = recorded, sample = shared_pages)) {
+for (pages in list(individual = person$pages, sample = group$pages)) {
   clock <- attr(pages, "timing")
   print(c(pages = nrow(pages), setup_seconds = clock$setup_seconds,
           elapsed_seconds = clock$elapsed_seconds))
@@ -173,7 +160,7 @@ for (pages in list(individual = recorded, sample = shared_pages)) {
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-With newsdragger 0.2.0, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.3.0, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

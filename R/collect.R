@@ -88,7 +88,7 @@ page_bytes <- function(url) {
 
 #' Label one reader's draws
 #'
-#' @param articles Rows from [sample_articles()] or the `reader_draw` table
+#' @param articles Rows from [sample_articles()] or the `selections` table
 #'   from [collect_news()]. A supplied reader ID and draw numbers are kept.
 #' @return An assignment table in draw order with reader and draw columns.
 #' @keywords internal
@@ -118,7 +118,7 @@ individual_assignments <- function(articles) {
 #'   and pages in result order. Each page records its URL, download_seconds
 #'   (including reading bytes), extract_seconds (NA if download failed) and
 #'   ready_seconds (when the attempt finished, including failed attempts).
-#' @return A list with `reader_draw` (one row per draw, default reader ID
+#' @return A list with `selections` (one row per draw, default reader ID
 #'   "individual") and pages (url, error and text for each distinct URL in
 #'   first-draw order). Match the tables by url. A failed request or
 #'   empty extraction has missing text and an explanation in error.
@@ -129,7 +129,7 @@ fetch_articles <- function(articles, backend = c("trafilatura", "xml2"), timing 
   queue <- assignments[!duplicated(assignments$url), "url", drop = FALSE]
   rownames(queue) <- NULL
   pages <- fetch_pages(queue, match.arg(backend), timing)
-  list(reader_draw = assignments, pages = pages)
+  list(selections = assignments, pages = pages)
 }
 
 #' Download and extract one ordered queue of distinct pages
@@ -202,7 +202,7 @@ fetch_pages <- function(articles, backend, timing) {
 #' @param fetch Logical. TRUE requests selected pages. FALSE returns metadata.
 #' @param inventory Optional prebuilt inventory for the same day and country.
 #'   When supplied, skips all archive downloads and ignores cache.
-#' @return A list with `reader_draw` (reader, draw, archive_id, publisher and
+#' @return A list with `selections` (reader, draw, archive_id, publisher and
 #'   url) and pages. The reader ID is "individual". Pages is NULL until
 #'   retrieval is requested, then contains the page table from [fetch_articles()].
 #' @examples
@@ -220,7 +220,7 @@ collect_news <- function(day, diet, k, country = "US", fetch = FALSE,
   selected <- sample_articles(inventory, diet, k, popularity_weights, publisher_weights)
   # This is the only point where the workflow can contact publishers.
   if (fetch) return(fetch_articles(selected, match.arg(backend), timing))
-  list(reader_draw = individual_assignments(selected), pages = NULL)
+  list(selections = individual_assignments(selected), pages = NULL)
 }
 
 #' Obtain or validate the shared inventory

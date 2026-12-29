@@ -56,7 +56,7 @@ page table. Use \code{attr(result$pages, "timing")} for either workflow.
 Defaults to FALSE.}
 }
 \value{
-A list with \code{reader_draw} from \code{\link[=assign_articles]{assign_articles()}} and pages
+A list with \code{selections} from \code{\link[=assign_articles]{assign_articles()}} and pages
 from \code{\link[=fetch_sample]{fetch_sample()}}. With fetch disabled, pages is NULL.
 }
 \description{
