@@ -5,7 +5,7 @@
 #'   Each unique name is a reader ID. List order determines draw order.
 #' @param k Named numeric vector of positive whole numbers, one per reader
 #'   ID. The order of this vector does not matter.
-#' @return A data frame of reader, draw (within-reader position), slot,
+#' @return A data frame of reader, draw (within-reader position), archive_id,
 #'   publisher and url. The same URL may occur for multiple readers.
 #' @details Set the seed once before sampling. The random stream advances
 #'   across readers. Weight vectors, if supplied, are shared across readers.

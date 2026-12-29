@@ -1,7 +1,7 @@
 library(newsdragger)
 
 # Give every quarter-hour a real ZIP with a tiny synthetic GKG member.
-# The same URL in every slot makes cross-archive deduplication observable.
+# The same URL in every archive makes cross-archive deduplication observable.
 cache <- tempfile()
 dir.create(cache)
 day <- "2026-08-26"
@@ -20,12 +20,12 @@ setwd(old)
 stopifnot(nrow(read_gkg(file.path(cache, files[1]), NULL)) == 2L)
 daily <- build_inventory(day, cache = cache)
 stopifnot(all(daily$coverage$matches == 1), nrow(daily$articles) == 1L,
-          daily$articles$slot == "20260826000000")
+          daily$articles$archive_id == "20260826000000")
 
 # The offline example retains every candidate for these two domains.
 x <- news_example$inventory
 diet <- c("foxnews.com", "cnn.com")
-stopifnot(identical(x$coverage$slot, substr(files, 1, 14)),
+stopifnot(identical(x$coverage$archive_id, substr(files, 1, 14)),
           sum(x$coverage$matches) == 56370,
           publishers(x, "Fox News")$count == 105,
           nrow(candidates(x, diet)) == 207)
@@ -35,6 +35,15 @@ a <- sample_articles(x, diet, 5)
 set.seed(26)
 b <- collect_news(day, diet, 5, inventory = x)
 stopifnot(identical(a, b), !anyDuplicated(a$url))
+
+# Reassign all eligible URLs to one archive without changing row order.
+# The same random stream must give the same draw regardless of grouping.
+regrouped <- x
+regrouped$articles$archive_id[] <- substr(files[1], 1, 14)
+set.seed(26)
+same_draw <- sample_articles(regrouped, diet, 5)
+stopifnot(identical(a$url, same_draw$url), length(unique(a$archive_id)) > 1L,
+          identical(a$archive_id, news_example$individual$archive_id))
 
 # A zero excludes every URL from a publisher. Missing scores must fail.
 w <- c(foxnews.com = 0, cnn.com = 1)
@@ -90,6 +99,7 @@ stopifnot(identical(reuse, again), !dir.exists(unused))
 # the selected addresses. Publisher bodies must stay out of the dataset.
 stopifnot(identical(a$url, news_example$individual$url),
           identical(batch$assignments$url, news_example$sample$assignments$url),
+          identical(batch$assignments$archive_id, news_example$sample$assignments$archive_id),
           identical(unique(batch$assignments$url), news_example$sample$pages$url),
           !("text" %in% names(news_example$individual)),
           !("text" %in% names(news_example$sample$pages)))

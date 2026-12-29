@@ -1,7 +1,7 @@
 Single persona example, step by step
 ================
 
-To regenerate this page from the repository root with newsdragger 0.1.1
+To regenerate this page from the repository root with newsdragger 0.1.2
 or later, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`. The
 default run is offline. Add `params = list(live = TRUE)` to the render
@@ -71,7 +71,7 @@ news_example$inventory[c("day", "country")]
 head(news_example$inventory$coverage, 1)
 ```
 
-    ##             slot matches
+    ##       archive_id matches
     ## 1 20260826000000     659
 
 ``` r
@@ -79,7 +79,7 @@ head(news_example$inventory$coverage, 1)
 as.list(news_example$inventory$articles[1, ])
 ```
 
-    ## $slot
+    ## $archive_id
     ## [1] "20260826001500"
     ##
     ## $publisher
@@ -92,6 +92,19 @@ as.list(news_example$inventory$articles[1, ])
 had 659 matches. The first URL from either selected outlet appears in
 the next archive, at 00:15 UTC.
 
+### How the draw works
+
+The `archive_id` comes from the archive filename. For example,
+`20260826001500.gkg.csv.zip` identifies the 00:15 UTC archive on 26
+August 2026. Each URL keeps its first matching archive ID. The timestamp
+records archive inclusion, not publication time.
+
+**We sample distinct URLs across the entire day.** We combine the
+location matches from all 96 archives, remove duplicate URLs and apply
+each reader’s diet. We never draw archives or impose a quota per
+archive. By default, each eligible URL has the same chance on each draw
+while it remains in the pool. Each reader starts with a fresh pool.
+
 ### Individual results
 
 Each row of `individual` represents one draw. The package records the
@@ -102,7 +115,7 @@ Here is the first row with all five fields.
 as.list(news_example$individual[1, ])
 ```
 
-    ## $slot
+    ## $archive_id
     ## [1] "20260826010000"
     ##
     ## $publisher
@@ -139,10 +152,10 @@ unique(assigned$url)
     ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
 
 ``` r
-knitr::kable(assigned[c("reader", "draw", "slot", "publisher")], row.names = FALSE)
+knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
 ```
 
-| reader | draw | slot           | publisher   |
+| reader | draw | archive_id     | publisher   |
 |:-------|-----:|:---------------|:------------|
 | A      |    1 | 20260826233000 | foxnews.com |
 | B      |    3 | 20260826233000 | foxnews.com |
@@ -172,9 +185,9 @@ extraction returned paragraphs.
 day <- "2026-08-26"
 # The diet lists allowed domains. It sets no quota for either outlet.
 reader <- list(country = "US", diet = c("foxnews.com", "cnn.com"), k = 5L)
-slots <- archive_urls(day)
+archives <- archive_urls(day)
 # Check both ends of the window before downloading anything.
-basename(slots[c(1, length(slots))])
+basename(archives[c(1, length(archives))])
 ```
 
     ## [1] "20260826000000.gkg.csv.zip" "20260826234500.gkg.csv.zip"
@@ -183,7 +196,7 @@ basename(slots[c(1, length(slots))])
 
 The next block rebuilds the example from GDELT. Enable live mode to
 download about 501 MiB of compressed metadata. The first call reads all
-96 slots. The second inspects one cached ZIP with the same parser.
+96 archives. The second inspects one cached ZIP with the same parser.
 Neither call visits publishers.
 
 ``` r
@@ -191,9 +204,9 @@ if (params$live) {
   # Choose a persistent directory so a second run can reuse completed ZIPs.
   cache <- file.path(path.expand("~"), "gdelt-cache")
   inventory <- build_inventory(day, reader$country, cache)
-  first <- read_gkg(file.path(cache, basename(slots[1])), reader$country)
+  first <- read_gkg(file.path(cache, basename(archives[1])), reader$country)
   # Inspect the first quarter-hour separately from the whole day.
-  print(c(first_slot = nrow(first), distinct_urls = nrow(inventory$articles),
+  print(c(first_archive = nrow(first), distinct_urls = nrow(inventory$articles),
           sources = nrow(publishers(inventory))))
 }
 ```
@@ -227,34 +240,34 @@ diet.
 head(inventory$coverage, 3)
 ```
 
-    ##             slot matches
+    ##       archive_id matches
     ## 1 20260826000000     659
     ## 2 20260826001500     657
     ## 3 20260826003000     660
 
 ``` r
 first_match <- head(candidates(inventory, reader$diet), 1)
-knitr::kable(first_match[c("slot", "publisher")], row.names = FALSE)
+knitr::kable(first_match[c("archive_id", "publisher")], row.names = FALSE)
 ```
 
-| slot           | publisher   |
+| archive_id     | publisher   |
 |:---------------|:------------|
 | 20260826001500 | foxnews.com |
 
-## 3. Check every slot
+## 3. Check every archive
 
 ``` r
 coverage <- inventory$coverage
 # Compare timestamps in order. A count of 96 alone could hide duplicates.
-stopifnot(identical(coverage$slot, substr(basename(slots), 1, 14)))
-c(slots_checked = nrow(coverage), matching_rows = sum(coverage$matches))
+stopifnot(identical(coverage$archive_id, substr(basename(archives), 1, 14)))
+c(archives_checked = nrow(coverage), matching_rows = sum(coverage$matches))
 ```
 
-    ## slots_checked matching_rows
-    ##            96         56370
+    ## archives_checked    matching_rows
+    ##               96            56370
 
 ``` r
-plot((seq_along(slots) - 1) / 4, coverage$matches, type = "h",
+plot((seq_along(archives) - 1) / 4, coverage$matches, type = "h",
      xlab = "Hour (UTC)", ylab = "Matching rows", col = "#176967", lwd = 2)
 ```
 
@@ -294,10 +307,10 @@ Fox News supplies 105 of 207 URLs. Its chance on the first draw is
 set.seed(26)
 draw <- sample_articles(inventory, reader$diet, reader$k)
 stopifnot(nrow(draw) == reader$k, !anyDuplicated(draw$url))
-knitr::kable(draw[c("slot", "publisher")], row.names = FALSE)
+knitr::kable(draw[c("archive_id", "publisher")], row.names = FALSE)
 ```
 
-| slot           | publisher   |
+| archive_id     | publisher   |
 |:---------------|:------------|
 | 20260826010000 | foxnews.com |
 | 20260826101500 | foxnews.com |

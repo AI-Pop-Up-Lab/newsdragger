@@ -27,7 +27,7 @@ ID. The order of this vector does not matter.}
 or NULL. Each eligible article receives its publisher's multiplier.}
 }
 \value{
-A data frame of reader, draw (within-reader position), slot,
+A data frame of reader, draw (within-reader position), archive_id,
 publisher and url. The same URL may occur for multiple readers.
 }
 \description{

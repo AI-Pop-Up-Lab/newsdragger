@@ -26,12 +26,14 @@ desired subdomains separately. Repeating a domain has no effect.}
 or NULL. Each eligible article receives its publisher's multiplier.}
 }
 \value{
-A data frame of k rows in draw order, with slot, publisher and url.
+A data frame of k rows in draw order, with archive_id, publisher and url.
 }
 \description{
 Draw distinct articles for one media diet
 }
 \details{
+Pool distinct eligible URLs across the entire UTC day. Archives
+are never sampled. By default each remaining URL is equally likely.
 Each supplied vector must cover every eligible key. On each
 draw, probability is proportional to the product of the two weights
 among remaining URLs. NULL contributes one. Zero removes eligibility.

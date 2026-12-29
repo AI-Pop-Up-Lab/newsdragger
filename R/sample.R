@@ -53,11 +53,13 @@ align_weights <- function(weights, keys) {
 #' @param popularity_weights Named numeric vector keyed by exact URL, or NULL.
 #' @param publisher_weights Named numeric vector keyed by lowercase domain,
 #'   or NULL. Each eligible article receives its publisher's multiplier.
-#' @details Each supplied vector must cover every eligible key. On each
+#' @details Pool distinct eligible URLs across the entire UTC day. Archives
+#'   are never sampled. By default each remaining URL is equally likely.
+#'   Each supplied vector must cover every eligible key. On each
 #'   draw, probability is proportional to the product of the two weights
 #'   among remaining URLs. NULL contributes one. Zero removes eligibility.
 #'   Use set.seed() immediately before calling to repeat a draw.
-#' @return A data frame of k rows in draw order, with slot, publisher and url.
+#' @return A data frame of k rows in draw order, with archive_id, publisher and url.
 #' @export
 sample_articles <- function(inventory, diet, k, popularity_weights = NULL,
                             publisher_weights = NULL) {

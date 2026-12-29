@@ -10,7 +10,7 @@ A list with four elements.
 \item{inventory}{A \code{\link[=build_inventory]{build_inventory()}} result with all US coverage
 counts and the 207 eligible URLs for foxnews.com and cnn.com only.}
 \item{totals}{Distinct URL and publisher counts before applying the diet.}
-\item{individual}{Five rows selected with seed 26, with slot, publisher,
+\item{individual}{Five rows selected with seed 26, with archive_id, publisher,
 URL, extraction error and measured character count.}
 \item{sample}{A list of 12 assignments and 11 distinct pages from
 seed 7. A draws five from both sources, B four from Fox News and C

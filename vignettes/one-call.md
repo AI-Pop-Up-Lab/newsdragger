@@ -1,7 +1,7 @@
 Single persona example
 ================
 
-To regenerate this page from the repository root with newsdragger 0.1.1
+To regenerate this page from the repository root with newsdragger 0.1.2
 or later, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/one-call.Rmd", "github_document")`. The
 default run is offline. Add `params = list(live = TRUE)` to the render
@@ -71,7 +71,7 @@ news_example$inventory[c("day", "country")]
 head(news_example$inventory$coverage, 1)
 ```
 
-    ##             slot matches
+    ##       archive_id matches
     ## 1 20260826000000     659
 
 ``` r
@@ -79,7 +79,7 @@ head(news_example$inventory$coverage, 1)
 as.list(news_example$inventory$articles[1, ])
 ```
 
-    ## $slot
+    ## $archive_id
     ## [1] "20260826001500"
     ##
     ## $publisher
@@ -92,6 +92,19 @@ as.list(news_example$inventory$articles[1, ])
 had 659 matches. The first URL from either selected outlet appears in
 the next archive, at 00:15 UTC.
 
+### How the draw works
+
+The `archive_id` comes from the archive filename. For example,
+`20260826001500.gkg.csv.zip` identifies the 00:15 UTC archive on 26
+August 2026. Each URL keeps its first matching archive ID. The timestamp
+records archive inclusion, not publication time.
+
+**We sample distinct URLs across the entire day.** We combine the
+location matches from all 96 archives, remove duplicate URLs and apply
+each reader’s diet. We never draw archives or impose a quota per
+archive. By default, each eligible URL has the same chance on each draw
+while it remains in the pool. Each reader starts with a fresh pool.
+
 ### Individual results
 
 Each row of `individual` represents one draw. The package records the
@@ -102,7 +115,7 @@ Here is the first row with all five fields.
 as.list(news_example$individual[1, ])
 ```
 
-    ## $slot
+    ## $archive_id
     ## [1] "20260826010000"
     ##
     ## $publisher
@@ -139,10 +152,10 @@ unique(assigned$url)
     ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
 
 ``` r
-knitr::kable(assigned[c("reader", "draw", "slot", "publisher")], row.names = FALSE)
+knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
 ```
 
-| reader | draw | slot           | publisher   |
+| reader | draw | archive_id     | publisher   |
 |:-------|-----:|:---------------|:------------|
 | A      |    1 | 20260826233000 | foxnews.com |
 | B      |    3 | 20260826233000 | foxnews.com |
@@ -185,10 +198,10 @@ For a different day or diet, omit `inventory` and supply the new inputs.
 ``` r
 inventory <- news_example$inventory
 stopifnot(nrow(inventory$coverage) == 96L)
-c(slots = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
+c(archives = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
 ```
 
-    ##    slots eligible
+    ## archives eligible
     ##       96      207
 
 ``` r
@@ -203,7 +216,7 @@ stopifnot(length(unique(result$url)) == 5L)
 names(result)
 ```
 
-    ## [1] "slot"      "publisher" "url"
+    ## [1] "archive_id" "publisher"  "url"
 
 ``` r
 table(result$publisher)
@@ -232,11 +245,11 @@ position <- match(result$url, recorded$url)
 stopifnot(!anyNA(position))
 characters <- recorded$characters[position]
 errors <- recorded$error[position]
-knitr::kable(data.frame(result[c("slot", "publisher")], characters, error = errors),
+knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error = errors),
              row.names = FALSE, format.args = list(big.mark = ","))
 ```
 
-| slot           | publisher   | characters | error |
+| archive_id     | publisher   | characters | error |
 |:---------------|:------------|-----------:|:------|
 | 20260826010000 | foxnews.com |      5,864 | NA    |
 | 20260826101500 | foxnews.com |      5,711 | NA    |

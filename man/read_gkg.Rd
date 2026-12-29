@@ -14,7 +14,8 @@ read_gkg(path, country = "US")
 between hash marks in V2Locations. Use NULL for all locations.}
 }
 \value{
-A data frame with character columns slot (UTC timestamp),
+A data frame with character columns archive_id (14-digit UTC
+timestamp from the archive filename),
 publisher (lowercase SourceCommonName) and url (DocumentIdentifier).
 Keeps repeated URLs. Skips malformed rows and non-web identifiers.
 }

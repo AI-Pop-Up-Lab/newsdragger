@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.2) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.1) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.1},
+  note    = {R package version 0.1.2},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.1](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.1) includes all four rendered guides and a full-day offline example.
+[Release 0.1.2](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.2) includes all four rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -81,6 +81,23 @@ flowchart TD
 returned paragraphs in the live test. The sample contained four Fox News
 URLs and one CNN URL. Those proportions can change with the seed.
 
+### What gets sampled?
+
+**The sampling unit is a distinct URL.** NewsDragger reads all 96 archives
+for the UTC day, filters by location, combines the rows and keeps the first
+occurrence of each exact URL. It then applies each reader's diet. There is
+no random choice of archive, time interval or publisher.
+
+For a reader following both outlets, the default draw gives each of the
+207 eligible URLs a 1/207 chance on the first draw and a 5/207 chance
+of appearing among five draws without replacement. An archive with more
+eligible URLs contributes more chances. Optional weights change the URL
+probabilities. Each reader starts with a fresh pool.
+
+The `archive_id` is the 14-digit UTC prefix of the first matching archive
+filename. For example, `20260826001500.gkg.csv.zip` gives `20260826001500`
+(26 August 2026, 00:15 UTC). The article may have been published earlier.
+
 ## Try the full day offline
 
 After `library(newsdragger)`, the built-in `news_example` dataset loads
@@ -106,7 +123,7 @@ snapshot <- news_example$inventory
 diet <- c("foxnews.com", "cnn.com")
 set.seed(26)
 reader <- collect_news(day, diet, k = 5, inventory = snapshot)
-reader[c("slot", "publisher", "url")]
+reader[c("archive_id", "publisher", "url")]
 
 # Each reader has a separate pool. Match daily counts to diets by ID.
 diets <- list(A = diet, B = "foxnews.com", C = "cnn.com")
@@ -123,7 +140,7 @@ This uses the first recorded draw and makes one publisher request.
 No GDELT downloads or API keys are needed.
 
 ```r
-one <- fetch_articles(news_example$individual[1, c("slot", "publisher", "url")])
+one <- fetch_articles(news_example$individual[1, c("archive_id", "publisher", "url")])
 one$error
 substr(one$text, 1, 200)
 ```
@@ -227,7 +244,7 @@ Save the returned object to preserve fetched text.
 
 | Choice | Rule | Consequence |
 |---|---|---|
-| Day | Standard GKG slots from 00:00 through 23:45 UTC | Slot time measures archive inclusion. Publication and reading time may differ. |
+| Day | Standard GKG archives from 00:00 through 23:45 UTC | The timestamp identifies the archive. Publication and reading time may differ. |
 | Geography | Match literal `#US#` in V2Locations by default | A story can mention several countries. Use `country = NULL` to skip this filter. Group readers by country. |
 | Source | Use GDELT's lowercase SourceCommonName | Search ignores spaces and punctuation. Sampling requires exact domains. Aliases and subdomains need explicit entries. |
 | Identity | Keep the first occurrence of an exact URL | Alternate URLs and syndicated copies may survive. |
@@ -262,7 +279,7 @@ than `k` positive candidates cause an error.
 
 | Column | Meaning |
 |---|---|
-| `slot` | First matching UTC archive timestamp, YYYYMMDDhhmmss |
+| `archive_id` | First matching UTC archive timestamp, YYYYMMDDhhmmss |
 | `publisher`, `url` | Reported source and original page address |
 | `reader`, `draw` | Reader ID and position in that reader's sample |
 | `text`, `error` | Extracted paragraphs or a failure message, with the other field missing |

@@ -23,16 +23,17 @@ archive_urls <- function(day) {
 #'   14-digit UTC timestamp, as returned by basename(archive_urls(day)).
 #' @param country Two uppercase GDELT country letters to match literally
 #'   between hash marks in V2Locations. Use NULL for all locations.
-#' @return A data frame with character columns slot (UTC timestamp),
+#' @return A data frame with character columns archive_id (14-digit UTC
+#'   timestamp from the archive filename),
 #'   publisher (lowercase SourceCommonName) and url (DocumentIdentifier).
 #'   Keeps repeated URLs. Skips malformed rows and non-web identifiers.
 #' @export
 read_gkg <- function(path, country = "US") {
   stopifnot(is.null(country) || (is.character(country) && length(country) == 1L &&
                                   grepl("^[A-Z]{2}$", country)))
-  slot <- substr(basename(path), 1, 14)
+  archive_id <- substr(basename(path), 1, 14)
   member <- utils::unzip(path, list = TRUE)
-  stopifnot(grepl("^[0-9]{14}$", slot), nrow(member) == 1L, member$Length > 0)
+  stopifnot(grepl("^[0-9]{14}$", archive_id), nrow(member) == 1L, member$Length > 0)
   con <- unz(path, member$Name, open = "rb")
   on.exit(close(con))
   # ZIP connections cannot rewind. Read once and check for truncated data.
@@ -54,7 +55,7 @@ read_gkg <- function(path, country = "US") {
     locations <- vapply(rows, `[[`, "", 11L)
     keep <- keep & grepl(paste0("#", country, "#"), locations, fixed = TRUE)
   }
-  data.frame(slot = rep(slot, sum(keep)), publisher = sources[keep], url = urls[keep])
+  data.frame(archive_id = rep(archive_id, sum(keep)), publisher = sources[keep], url = urls[keep])
 }
 
 #' Build a complete daily inventory
@@ -63,7 +64,7 @@ read_gkg <- function(path, country = "US") {
 #'   Delete a corrupt file to download it again.
 #' @inheritParams archive_urls
 #' @inheritParams read_gkg
-#' @return A list with day (Date), country, coverage (slot and matching
+#' @return A list with day (Date), country, coverage (archive_id and matching
 #'   row count before deduplication) and articles (the first row per exact
 #'   URL in archive order, with the columns described by [read_gkg()]).
 #'   Missing downloads or unreadable archives stop the run.
@@ -84,8 +85,8 @@ build_inventory <- function(day, country = "US", cache = tempdir()) {
     chunks[[i]] <- read_gkg(path, country)
   }
   articles <- do.call(rbind, chunks)
-  # Count before deduplication so even a slot with no new URLs is visible.
-  coverage <- data.frame(slot = substr(basename(urls), 1, 14),
+  # Count before deduplication so even an archive with no new URLs is visible.
+  coverage <- data.frame(archive_id = substr(basename(urls), 1, 14),
                          matches = vapply(chunks, nrow, integer(1)))
   # The first occurrence supplies the timestamp and publisher for each URL.
   list(day = as.Date(day), country = country, coverage = coverage,

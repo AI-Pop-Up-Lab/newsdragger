@@ -12,7 +12,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-To regenerate this page from the repository root with newsdragger 0.1.1 or later,
+To regenerate this page from the repository root with newsdragger 0.1.2 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/one-call.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the
@@ -80,11 +80,11 @@ news_example$inventory[c("day", "country")]
 #> $day      "2026-08-26"
 #> $country  "US"
 head(news_example$inventory$coverage, 1)
-#> slot            matches
+#> archive_id            matches
 #> 20260826000000      659
 # Print the first article as a list so the full URL fits on its own line.
 as.list(news_example$inventory$articles[1, ])
-#> $slot       "20260826001500"
+#> $archive_id       "20260826001500"
 #> $publisher  "foxnews.com"
 #> $url        "https://www.foxnews.com/entertainment/dolly-parton-all-american-heart-country-icon-forged-special-bond-us-military"
 ```
@@ -92,6 +92,19 @@ as.list(news_example$inventory$articles[1, ])
 `coverage` counts all US matches in each archive. The first quarter-hour
 had 659 matches. The first URL from either selected outlet appears in
 the next archive, at 00:15 UTC.
+
+### How the draw works
+
+The `archive_id` comes from the archive filename. For example,
+`20260826001500.gkg.csv.zip` identifies the 00:15 UTC archive on
+26 August 2026. Each URL keeps its first matching archive ID.
+The timestamp records archive inclusion, not publication time.
+
+**We sample distinct URLs across the entire day.** We combine the
+location matches from all 96 archives, remove duplicate URLs and apply
+each reader's diet. We never draw archives or impose a quota per archive.
+By default, each eligible URL has the same chance on each draw while it
+remains in the pool. Each reader starts with a fresh pool.
 
 ### Individual results
 
@@ -101,7 +114,7 @@ Here is the first row with all five fields.
 
 ```{r example-individual}
 as.list(news_example$individual[1, ])
-#> $slot        "20260826010000"
+#> $archive_id        "20260826010000"
 #> $publisher   "foxnews.com"
 #> $url         "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
 #> $error       NA
@@ -122,8 +135,8 @@ assigned <- group$assignments[group$assignments$url == page$url, ]
 # Print the shared URL once so the other columns fit side by side.
 unique(assigned$url)
 #> "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-knitr::kable(assigned[c("reader", "draw", "slot", "publisher")], row.names = FALSE)
-#> reader  draw  slot            publisher
+knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
+#> reader  draw  archive_id            publisher
 #> A          1  20260826233000  foxnews.com
 #> B          3  20260826233000  foxnews.com
 ```
@@ -158,8 +171,8 @@ For a different day or diet, omit `inventory` and supply the new inputs.
 ```{r inventory}
 inventory <- news_example$inventory
 stopifnot(nrow(inventory$coverage) == 96L)
-c(slots = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
-#> slots 96   eligible 207
+c(archives = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
+#> archives 96   eligible 207
 ```
 
 ```{r draw}
@@ -173,7 +186,7 @@ stopifnot(length(unique(result$url)) == 5L)
 # Inspect the actual return columns and publisher mix before fetching more data.
 names(result)
 table(result$publisher)
-#> "slot" "publisher" "url"
+#> "archive_id" "publisher" "url"
 #> cnn.com 1   foxnews.com 4
 ```
 
@@ -196,9 +209,9 @@ position <- match(result$url, recorded$url)
 stopifnot(!anyNA(position))
 characters <- recorded$characters[position]
 errors <- recorded$error[position]
-knitr::kable(data.frame(result[c("slot", "publisher")], characters, error = errors),
+knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error = errors),
              row.names = FALSE, format.args = list(big.mark = ","))
-#> slot            publisher    characters  error
+#> archive_id            publisher    characters  error
 #> 20260826010000  foxnews.com       5,864  NA
 #> 20260826101500  foxnews.com       5,711  NA
 #> 20260826210000  foxnews.com       5,005  NA

@@ -16,7 +16,7 @@ between hash marks in V2Locations. Use NULL for all locations.}
 Delete a corrupt file to download it again.}
 }
 \value{
-A list with day (Date), country, coverage (slot and matching
+A list with day (Date), country, coverage (archive_id and matching
 row count before deduplication) and articles (the first row per exact
 URL in archive order, with the columns described by \code{\link[=read_gkg]{read_gkg()}}).
 Missing downloads or unreadable archives stop the run.
