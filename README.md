@@ -1,8 +1,10 @@
-# newsdragger
+# NewsDragger <img src="man/figures/logo.png" align="right" width="180" alt="NewsDragger logo, a robot pulling a trolley full of newspapers">
 
 Model a day of possible news exposure in R. Give each reader a list of
 publishers and a daily article count. The package samples URLs from
 GDELT metadata **before** it requests any article text.
+
+<br clear="right">
 
 ## Install from GitHub
 
