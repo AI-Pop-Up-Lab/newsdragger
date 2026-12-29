@@ -4,3 +4,5 @@
 ^\.aws$
 ^\.codex$
 ^manual\.pdf$
+^vignettes/.*[.]md$
+^vignettes/.*_files$

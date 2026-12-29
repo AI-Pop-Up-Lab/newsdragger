@@ -8,7 +8,7 @@ GDELT metadata **before** it requests any article text.
 
 ## Install from GitHub
 
-[Release 0.2.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.2.0) includes all four rendered guides and a migration table for the renamed sample functions.
+[Release 0.1.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.0) includes all four rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -32,8 +32,8 @@ browseVignettes("newsdragger")
 
 | Who are you modelling? | Walk through the decisions | Run the workflow |
 |---|---|---|
-| One persona | [Step by step](vignettes/steps.Rmd) | [One call](vignettes/one-call.Rmd) |
-| A sample of readers | [Step by step](vignettes/sample-steps.Rmd) | [One call](vignettes/sample-one-call.Rmd) |
+| One persona | [Step by step](vignettes/steps.md) | [One call](vignettes/one-call.md) |
+| A sample of readers | [Step by step](vignettes/sample-steps.md) | [One call](vignettes/sample-one-call.md) |
 
 [PDF reference manual](manual.pdf) · [R source](R) · [Offline tests](tests/workflow.R)
 
@@ -268,4 +268,20 @@ With roxygen2 and LaTeX installed, rebuild `NAMESPACE`, the help pages in
 ```sh
 Rscript -e 'roxygen2::roxygenise()'
 R_RD4PDF=times,hyper R CMD Rd2pdf --internals --no-preview --force -o manual.pdf .
+```
+
+### GitHub guides
+
+After installing the current package, run this from the checkout root
+with Pandoc, knitr and rmarkdown available. Each guide uses the offline
+example. Optional live requests remain visible as code blocks.
+
+```r
+# Render the same R Markdown sources used for the installed HTML guides.
+for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
+  path <- rmarkdown::render(guide, output_format = rmarkdown::github_document(html_preview = FALSE),
+                    envir = new.env())
+  # Remove trailing spaces printed by R tables.
+  writeLines(trimws(readLines(path), which = "right"), path)
+}
 ```
