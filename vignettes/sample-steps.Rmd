@@ -1,8 +1,8 @@
 ---
-title: "A population, step by step"
+title: "A sample of readers, step by step"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{A population, step by step}
+  %\VignetteIndexEntry{A sample of readers, step by step}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -46,7 +46,7 @@ data.frame(available, requested = k)
 ```{r}
 # Set one seed for the entire group. Keep the reader order stable.
 set.seed(7)
-assigned <- sample_population(inventory, diets, k)
+assigned <- assign_articles(inventory, diets, k)
 table(assigned$reader, assigned$publisher)
 # Count repeated URLs across readers without dropping any assignments.
 uses <- table(assigned$url)
@@ -77,7 +77,7 @@ share work, so adding reader times would overstate elapsed time.
 
 ```{r retrieve, eval=FALSE}
 # Run only after reviewing the queue. One worker handles each publisher.
-out <- fetch_population(assigned, workers = 2L)
+out <- fetch_sample(assigned, workers = 2L)
 # Match by URL to keep B's original draw order, including failed pages.
 b <- subset(out$assignments, reader == "B")
 positions <- match(b$url, out$pages$url)

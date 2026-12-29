@@ -52,9 +52,9 @@ stopifnot(article_text(page) == "A\n\nB", is.na(article_text(xml2::read_html("<d
 diets <- list(A = diet, B = "foxnews.com", C = "cnn.com")
 k <- c(C = 3, A = 5, B = 4)
 set.seed(7)
-group <- sample_population(x, diets, k)
+group <- assign_articles(x, diets, k)
 set.seed(7)
-batch <- collect_population(day, diets, k, inventory = x)
+batch <- collect_sample(day, diets, k, inventory = x)
 stopifnot(identical(group, batch$assignments), is.null(batch$pages),
           nrow(group) == 12L, length(unique(group$url)) == 11L,
           all(group$publisher[group$reader == "B"] == "foxnews.com"),
@@ -66,8 +66,8 @@ urls <- unique(group$url)
 paths <- file.path(cache, paste0(seq_along(urls), ".html"))
 for (i in seq_along(paths)) writeLines(sprintf("<p>Page %d</p>", i), paths[i])
 group$url <- paths[match(group$url, urls)]
-serial <- fetch_population(group)
-concurrent <- fetch_population(group, workers = 2L)
+serial <- fetch_sample(group)
+concurrent <- fetch_sample(group, workers = 2L)
 stopifnot(identical(serial, concurrent), identical(serial$assignments, group),
           identical(serial$pages$text, paste("Page", seq_along(paths))))
 
@@ -79,9 +79,9 @@ stopifnot(estimate_fetch(a, 2)$ready_seconds == 10,
 
 # The entire group can reuse the same 96 cached ZIPs. Once an inventory
 # is supplied, even a nonexistent cache is unnecessary.
-reuse <- collect_population(day, list(A = "example.org", B = "example.org"),
+reuse <- collect_sample(day, list(A = "example.org", B = "example.org"),
                             c(A = 1, B = 1), cache = cache)
 unused <- tempfile()
-again <- collect_population(day, list(A = "example.org", B = "example.org"),
+again <- collect_sample(day, list(A = "example.org", B = "example.org"),
                             c(A = 1, B = 1), cache = unused, inventory = daily)
 stopifnot(identical(reuse, again), !dir.exists(unused))

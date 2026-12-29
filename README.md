@@ -31,7 +31,7 @@ browseVignettes("newsdragger")
 | Who are you modelling? | Walk through the decisions | Run the workflow |
 |---|---|---|
 | One persona | [Step by step](vignettes/steps.Rmd) | [One call](vignettes/one-call.Rmd) |
-| A population | [Step by step](vignettes/population-steps.Rmd) | [One call](vignettes/population-one-call.Rmd) |
+| A sample of readers | [Step by step](vignettes/sample-steps.Rmd) | [One call](vignettes/sample-one-call.Rmd) |
 
 [PDF reference manual](manual.pdf) · [R source](R) · [Offline tests](tests/workflow.R)
 
@@ -80,7 +80,7 @@ reader[c("slot", "publisher", "url")]
 diets <- list(A = diet, B = "foxnews.com", C = "cnn.com")
 counts <- c(A = 5, B = 4, C = 3)
 set.seed(7)
-group <- collect_population(day, diets, counts, inventory = snapshot)
+group <- collect_sample(day, diets, counts, inventory = snapshot)
 table(group$assignments$reader, group$assignments$publisher)
 length(unique(group$assignments$url))  # 11 pages for 12 assignments
 ```
@@ -93,9 +93,9 @@ length(unique(group$assignments$url))  # 11 pages for 12 assignments
 | Find a domain | `publishers(inv, "Fox News")` | None |
 | Inspect eligible rows | `candidates(inv, diet)` | None |
 | Retrieve one approved draw | `fetch_articles(reader)` | One request per row |
-| Retrieve a group preview | `fetch_population(group$assignments, workers = 2)` | One request per distinct URL |
+| Retrieve a group preview | `fetch_sample(group$assignments, workers = 2)` | One request per distinct URL |
 | Run one persona end to end | `collect_news(day, diet, 5, fetch = TRUE)` | Metadata and five selected pages |
-| Run a population end to end | `collect_population(day, diets, counts, fetch = TRUE, workers = 2)` | Shared metadata and distinct selected pages |
+| Run a sample end to end | `collect_sample(day, diets, counts, fetch = TRUE, workers = 2)` | Shared metadata and distinct selected pages |
 
 The example day used about 501 MiB of compressed metadata. By default
 ZIPs live in the R session's temporary directory. Set `cache` to a
@@ -141,10 +141,14 @@ saveRDS(inv, "us-2026-08-26.rds")
 # Reuse it for both entry points, even across R sessions.
 inv <- readRDS("us-2026-08-26.rds")
 collect_news(day, diet, 5, inventory = inv)
-collect_population(day, diets, counts, inventory = inv)
+collect_sample(day, diets, counts, inventory = inv)
 ```
 
-## Why a separate population function?
+## Why a separate sample function?
+
+You supply the sample of readers through `diets` and `counts`.
+The package draws articles for those readers. It does not select the readers.
+
 
 ```mermaid
 flowchart LR
@@ -164,7 +168,7 @@ flowchart LR
 **Figure 2.** A and B share one article in the offline example. Both
 assignments survive. A URL links each assignment to its text or error.
 
-| Decision | One persona | Population |
+| Decision | One persona | Sample of readers |
 |---|---|---|
 | Sampling | One pool | Index sources once, then draw from a fresh pool per reader |
 | Retrieval | Serial | Serial by default, optionally parallel across publishers |
@@ -217,11 +221,11 @@ than `k` positive candidates cause an error.
 |---|---|
 | `slot` | First matching UTC archive timestamp, YYYYMMDDhhmmss |
 | `publisher`, `url` | Reported source and original page address |
-| `reader`, `draw` | Population ID and position in that reader's sample |
+| `reader`, `draw` | Reader ID and position in that reader's sample |
 | `text`, `error` | Extracted paragraphs or a failure message, with the other field missing |
 
 When `fetch = FALSE`, individual results omit text and error, and the
-population's `pages` is NULL. Failed pages are never replaced with new
+sample's `pages` is NULL. Failed pages are never replaced with new
 draws. Review the selected URLs and respect publisher access and reuse terms.
 
 The [GKG field guide](https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf)

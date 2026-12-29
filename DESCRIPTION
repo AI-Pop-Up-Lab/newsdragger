@@ -1,7 +1,7 @@
 Package: newsdragger
 Type: Package
 Title: Sample a Day of News from GDELT
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: person("AI Pop-Up Lab", role = c("aut", "cre"),
     email = "51832016+robertocerinaprojects@users.noreply.github.com")
 Description: Build a daily inventory from the Global Database of Events,

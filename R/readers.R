@@ -10,7 +10,7 @@
 #' @details Set the seed once before sampling. The random stream advances
 #'   across readers. Weight vectors, if supplied, are shared across readers.
 #' @export
-sample_population <- function(inventory, diets, k, popularity_weights = NULL,
+assign_articles <- function(inventory, diets, k, popularity_weights = NULL,
                               publisher_weights = NULL) {
   ids <- names(diets)
   # Match counts by ID so sorting a survey table cannot swap readers' diets.
@@ -39,9 +39,9 @@ sample_population <- function(inventory, diets, k, popularity_weights = NULL,
   do.call(rbind, assignments)
 }
 
-#' Retrieve shared pages once across a population
+#' Retrieve shared pages once across a sample of readers
 #'
-#' @param assignments Data frame returned by [sample_population()].
+#' @param assignments Data frame returned by [assign_articles()].
 #' @param workers Positive whole number of parallel R processes requested.
 #'   Defaults to serial retrieval. At most one process per selected publisher
 #'   is used. Each publisher's pages are requested sequentially.
@@ -49,7 +49,7 @@ sample_population <- function(inventory, diets, k, popularity_weights = NULL,
 #'   row per URL in first-draw order with url, text and error). Match on
 #'   url to attach results to a reader. No persistent page cache is created.
 #' @export
-fetch_population <- function(assignments, workers = 1L) {
+fetch_sample <- function(assignments, workers = 1L) {
   plan <- page_queue(assignments, workers)
   queue <- plan$queue
   jobs <- plan$jobs
@@ -70,31 +70,31 @@ fetch_population <- function(assignments, workers = 1L) {
   list(assignments = assignments, pages = pages)
 }
 
-#' Sample a population for one UTC day and optionally retrieve shared pages
+#' Collect news for a sample of readers on one UTC day and optionally retrieve shared pages
 #'
 #' @inheritParams collect_news
-#' @inheritParams sample_population
-#' @inheritParams fetch_population
+#' @inheritParams assign_articles
+#' @inheritParams fetch_sample
 #' @param k Named numeric vector of daily counts, one per reader ID.
-#' @return A list with assignments from [sample_population()] and pages
-#'   from [fetch_population()]. With fetch disabled, pages is NULL.
+#' @return A list with assignments from [assign_articles()] and pages
+#'   from [fetch_sample()]. With fetch disabled, pages is NULL.
 #' @export
-collect_population <- function(day, diets, k, country = "US", fetch = FALSE,
+collect_sample <- function(day, diets, k, country = "US", fetch = FALSE,
                                workers = 1L, cache = tempdir(), popularity_weights = NULL,
                                publisher_weights = NULL, inventory = NULL) {
   stopifnot(is.logical(fetch), length(fetch) == 1L, !is.na(fetch))
   # Parse the day's archives once for everyone with this location filter.
   inventory <- resolve_day(day, country, cache, inventory)
-  assignments <- sample_population(inventory, diets, k, popularity_weights,
+  assignments <- assign_articles(inventory, diets, k, popularity_weights,
                                    publisher_weights)
   # Finish every draw before starting workers. Parallelism affects only I/O.
-  if (fetch) return(fetch_population(assignments, workers))
+  if (fetch) return(fetch_sample(assignments, workers))
   list(assignments = assignments, pages = NULL)
 }
 
 #' Prepare the shared publisher queues
 #'
-#' @inheritParams fetch_population
+#' @inheritParams fetch_sample
 #' @return A list containing the distinct queue, jobs grouped by publisher
 #'   and the number of workers that can be used.
 #' @keywords internal
@@ -111,11 +111,11 @@ page_queue <- function(assignments, workers) {
 #' Estimate when each reader's selected pages will finish
 #'
 #' @param assignments A single draw from [sample_articles()] or a group
-#'   from [sample_population()]. A single draw uses serial retrieval.
+#'   from [assign_articles()]. A single draw uses serial retrieval.
 #' @param seconds_per_page Assumed positive seconds per page including
 #'   transfer and extraction. Use elapsed serial fetch time divided by
 #'   pages attempted on a comparable run.
-#' @inheritParams fetch_population
+#' @inheritParams fetch_sample
 #' @return A data frame with reader ID, number of pages, solo_seconds
 #'   (serial time in isolation) and ready_seconds (time from the start of
 #'   retrieval to the reader's last completed page). The largest ready time
