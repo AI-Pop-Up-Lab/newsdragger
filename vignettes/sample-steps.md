@@ -1,4 +1,4 @@
-A sample of readers, step by step
+Multi-persona example, step by step
 ================
 
 To regenerate this page from the repository root with newsdragger 0.1.1

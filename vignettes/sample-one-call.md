@@ -1,4 +1,4 @@
-A sample of readers in one call
+Multi-persona example
 ================
 
 To regenerate this page from the repository root with newsdragger 0.1.1

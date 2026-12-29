@@ -1,4 +1,4 @@
-One persona, one UTC day, step by step
+Single persona example, step by step
 ================
 
 To regenerate this page from the repository root with newsdragger 0.1.1

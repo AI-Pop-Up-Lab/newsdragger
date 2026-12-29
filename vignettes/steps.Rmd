@@ -1,5 +1,5 @@
 ---
-title: "One persona, one UTC day, step by step"
+title: "Single persona example, step by step"
 output:
   rmarkdown::html_vignette: default
   github_document:
@@ -7,7 +7,7 @@ output:
 params:
   live: false
 vignette: >
-  %\VignetteIndexEntry{One persona, one UTC day, step by step}
+  %\VignetteIndexEntry{Single persona example, step by step}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

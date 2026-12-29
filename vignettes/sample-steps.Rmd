@@ -1,5 +1,5 @@
 ---
-title: "A sample of readers, step by step"
+title: "Multi-persona example, step by step"
 output:
   rmarkdown::html_vignette: default
   github_document:
@@ -7,7 +7,7 @@ output:
 params:
   live: false
 vignette: >
-  %\VignetteIndexEntry{A sample of readers, step by step}
+  %\VignetteIndexEntry{Multi-persona example, step by step}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

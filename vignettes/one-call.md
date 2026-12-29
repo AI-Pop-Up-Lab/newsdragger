@@ -1,4 +1,4 @@
-One persona, one UTC day, one call
+Single persona example
 ================
 
 To regenerate this page from the repository root with newsdragger 0.1.1
