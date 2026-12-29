@@ -3,9 +3,9 @@ Single persona example
 
 To regenerate this page from the repository root with newsdragger 0.1.2
 or later, knitr, rmarkdown and Pandoc installed, run
-`rmarkdown::render("vignettes/one-call.Rmd", "github_document")`. The
-default run is offline. Add `params = list(live = TRUE)` to the render
-call to request just the first selected page. No archives are
+`rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
+The default run is offline. Add `params = list(live = TRUE)` to the
+render call to request just the first selected page. No archives are
 downloaded.
 
 Our example reader follows Fox News and CNN. We draw five distinct URLs
@@ -42,12 +42,12 @@ uses `build_inventory()` to read all 96 quarter-hour GDELT archives for
 26 August 2026 UTC. It counts URLs mentioning the US, then keeps the
 URLs from Fox News and CNN for these examples.
 
-| Component    | What the package stores                                                  |
-|--------------|--------------------------------------------------------------------------|
-| `inventory`  | Date, country, 96 archive match counts and 207 URLs from the two outlets |
-| `totals`     | 56,370 distinct URLs across 5,033 sources before restricting the outlets |
-| `individual` | Five selected URLs with measured character counts and extraction errors  |
-| `sample`     | Twelve reader assignments and retrieval results for eleven distinct URLs |
+| Component    | What the package stores                                                                                                                                                                               |
+|--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `inventory`  | Date, country, 96 archive match counts and 207 URLs from the two outlets                                                                                                                              |
+| `totals`     | 56,370 distinct URLs across 5,033 sources before restricting the outlets                                                                                                                              |
+| `individual` | Five selected URLs with measured character counts and extraction errors                                                                                                                               |
+| `sample`     | Used only in the [multi-persona example](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/vignettes/sample-one-call.md#sample-assignments-and-pages) to link twelve assignments to eleven pages |
 
 ### Inventory for the day
 
@@ -129,55 +129,6 @@ as.list(news_example$individual[1, ])
     ##
     ## $characters
     ## [1] 5864
-
-### Sample assignments and pages
-
-The sample stores two tables linked by `url`. Select the first page and
-find every reader who drew it.
-
-``` r
-group <- news_example$sample
-names(group)
-```
-
-    ## [1] "assignments" "pages"
-
-``` r
-page <- group$pages[1, ]
-assigned <- group$assignments[group$assignments$url == page$url, ]
-# Print the shared URL once so the other columns fit side by side.
-unique(assigned$url)
-```
-
-    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-
-``` r
-knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
-```
-
-| reader | draw | archive_id     | publisher   |
-|:-------|-----:|:---------------|:------------|
-| A      |    1 | 20260826233000 | foxnews.com |
-| B      |    3 | 20260826233000 | foxnews.com |
-
-The two assignments point to one row in `pages`.
-
-``` r
-as.list(page)
-```
-
-    ## $url
-    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 7088
-
-Reader A drew this page first and reader B drew it third. Both share the
-same retrieval result of 7,088 characters. An `NA` in `error` means the
-extraction returned paragraphs.
 
 ## Run the workflow
 

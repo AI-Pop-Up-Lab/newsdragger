@@ -52,7 +52,7 @@ browseVignettes("newsdragger")
 
 | Who are you modelling? | Walk through the decisions | Run the workflow |
 |---|---|---|
-| One persona | [Step by step](vignettes/steps.md) | [One call](vignettes/one-call.md) |
+| One persona | [Step by step](vignettes/steps.md) | [One call](vignettes/individual-one-call.md) |
 | A sample of readers | [Step by step](vignettes/sample-steps.md) | [One call](vignettes/sample-one-call.md) |
 
 [PDF reference manual](manual.pdf) · [R source](R) · [Offline tests](tests/workflow.R)
@@ -332,7 +332,7 @@ for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
 ```
 
 For just one guide, run
-`rmarkdown::render("vignettes/one-call.Rmd", "github_document")`.
+`rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 To repeat the live collection, add `params = list(live = TRUE)` to that
 call. This downloads missing metadata and requests selected publisher
 pages. Live results can change. Render again offline before committing
