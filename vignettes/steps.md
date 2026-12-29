@@ -11,12 +11,15 @@ How might a US reader who follows Fox News and CNN encounter five
 stories on 26 August 2026? We model five opportunities to read. A draw
 says nothing about actual readership.
 
-## Where does `news_example` come from?
+## Data for this exercise
 
-`news_example` is a dataset included with newsdragger since version
-0.1.1. Loading the package makes it available in R. The first time you
-use it, R reads it from the installed package without contacting GDELT
-or publishers. Run `?news_example` for the dataset documentation.
+We start with 207 URLs from Fox News and CNN that GDELT flagged as
+mentioning the US. We’ll draw five and compare them with the recorded
+results for the same reader.
+
+The package includes the day’s inventory and recorded results in
+`news_example`. After `library(newsdragger)`, you can inspect the data
+offline. Run `?news_example` for the dataset documentation.
 
 ``` r
 library(newsdragger)

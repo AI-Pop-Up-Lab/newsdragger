@@ -8,12 +8,15 @@ The default run is offline. Add `params = list(live = TRUE)` to the
 render call to request the 11 selected pages using the packaged
 inventory.
 
-## Where does `news_example` come from?
+## Data for this exercise
 
-`news_example` is a dataset included with newsdragger since version
-0.1.1. Loading the package makes it available in R. The first time you
-use it, R reads it from the installed package without contacting GDELT
-or publishers. Run `?news_example` for the dataset documentation.
+Three readers follow different combinations of Fox News and CNN. We use
+the same day of news, 26 August 2026 UTC, to draw five articles for
+reader A, four for B and three for C.
+
+The package includes the day’s inventory and recorded results in
+`news_example`. After `library(newsdragger)`, you can inspect the data
+offline. Run `?news_example` for the dataset documentation.
 
 ``` r
 library(newsdragger)
