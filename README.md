@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.3) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.4) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.3) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.3},
+  note    = {R package version 0.1.4},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.3](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.3) includes all five rendered guides and a full-day offline example.
+[Release 0.1.4](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.4) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -145,7 +145,44 @@ No GDELT downloads or API keys are needed.
 ```r
 one <- fetch_articles(news_example$individual[1, c("archive_id", "publisher", "url")])
 one$error
-substr(one$text, 1, 200)
+cat(one$text, "\n")
+```
+
+## Read the complete extracted text
+
+The public example stores the URLs, extraction errors and measured
+character counts. To read full articles locally, run the following from
+the repository root. This fetches the five individual pages and eleven
+distinct shared pages once, using the original selections. No GDELT
+download is needed. Skip this block if you already have the recording.
+
+```r
+library(newsdragger)
+recording <- news_example
+# Keep the original URL and draw order. Refresh both lengths and errors.
+recording$individual <- fetch_articles(
+  recording$individual[c("archive_id", "publisher", "url")]
+)
+recording$individual$characters <- nchar(recording$individual$text)
+recording$sample <- fetch_sample(recording$sample$assignments)
+recording$sample$pages$characters <- nchar(recording$sample$pages$text)
+dir.create("local-results", showWarnings = FALSE)
+saveRDS(recording, "local-results/recorded.rds")
+```
+
+All five guides can use this file. The following prints the first full
+article in R and renders every guide to a separate local HTML document.
+The saved recording preserves publisher responses even if pages later change.
+
+```r
+path <- normalizePath("local-results/recorded.rds", mustWork = TRUE)
+recorded <- readRDS(path)$individual
+names(recorded)
+cat(recorded$text[1], "\n")
+for (guide in list.files("vignettes", pattern = "[.]Rmd$", full.names = TRUE)) {
+  rmarkdown::render(guide, output_dir = dirname(path),
+                    params = list(recording = path), envir = new.env())
+}
 ```
 
 ## Choose how much to download

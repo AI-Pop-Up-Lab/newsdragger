@@ -7,8 +7,8 @@ daily target of five articles across both sources. We use
 `collect_news()` once, inspect all five draws, then match them to the
 recorded retrieval results.
 
-In live mode we request just the first selected page so you can examine
-the text returned today.
+Live mode retrieves all five selected URLs and prints their full
+extracted paragraphs.
 
 This guide uses the bundled day of news and runs offline by default. See
 [Package example
@@ -31,6 +31,9 @@ URL.
 
 ``` r
 library(newsdragger)
+# An optional local RDS holds the original responses, including text.
+stopifnot(!(params$live && nzchar(params$recording)))
+saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 day <- "2026-08-26"
 diet <- c("foxnews.com", "cnn.com")
 cache <- file.path(path.expand("~"), "gdelt-cache")
@@ -59,7 +62,7 @@ The seed fixes the draw for this inventory. With `fetch = FALSE` the
 result contains only metadata, so this call makes no publisher requests.
 
 ``` r
-# Set the seed immediately before the draw. Keep the draw separate from the optional single request.
+# Set the seed immediately before the draw. Fetch only after checking the draw.
 set.seed(26)
 result <- collect_news(
   day = day, country = "US", diet = diet, k = 5L,
@@ -126,16 +129,21 @@ The first two counts below come from the inventory.
 
 #### Which pages returned text?
 
-The offline example uses the recorded lengths and errors from the five
-requests. We match by URL so a different draw cannot silently inherit
-another page’s result. The snapshot contains no publisher text.
+Use a saved run to inspect earlier responses, or request the five pages
+again. We match by URL to keep the reader’s draw order.
 
 ``` r
-recorded <- news_example$individual
-position <- match(result$url, recorded$url)
-stopifnot(!anyNA(position))
-characters <- recorded$characters[position]
-errors <- recorded$error[position]
+if (params$live) {
+  recorded <- fetch_articles(result)
+  recorded$characters <- nchar(recorded$text)
+} else {
+  recorded <- saved_run$individual
+  position <- match(result$url, recorded$url)
+  stopifnot(!anyNA(position))
+  recorded <- recorded[position, ]
+}
+characters <- recorded$characters
+errors <- recorded$error
 knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error = errors),
              row.names = FALSE, format.args = list(big.mark = ","))
 ```
@@ -148,24 +156,61 @@ knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error 
 | 20260826200000 | cnn.com     |      3,956 | NA    |
 | 20260826101500 | foxnews.com |      5,412 | NA    |
 
-An `NA` error means no error was recorded. Paragraphs can include
-boilerplate. Inspect the first URL and, when available, its opening
-text.
+#### Read every field from the retrieval
+
+Each block prints the actual field names and values for one URL.
+`characters` counts the complete extraction. The bundled measurements
+omit `text`. A full local recording or live run prints every paragraph
+in `text`, including any boilerplate. An unsuccessful request retains
+its error and missing text.
+
+<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>
 
 ``` r
-result$url[1]
-```
-
-    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
-
-``` r
-# Live mode makes just one publisher request. It leaves the saved results intact.
-if (params$live) {
-  one <- fetch_articles(result[1, ])
-  str(one, vec.len = 1, nchar.max = 65)
-  print(data.frame(error = one$error, opening = substr(one$text, 1, 200)))
+# Print values directly to avoid console truncation of long strings.
+for (i in seq_len(nrow(recorded))) {
+  cat("\nRecord ", i, "\n", sep = "")
+  for (field in names(recorded)) {
+    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
+  }
 }
 ```
+
+    ##
+    ## Record 1
+    ## archive_id = 20260826010000
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
+    ## error = NA
+    ## characters = 5864
+    ##
+    ## Record 2
+    ## archive_id = 20260826101500
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
+    ## error = NA
+    ## characters = 5711
+    ##
+    ## Record 3
+    ## archive_id = 20260826210000
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
+    ## error = NA
+    ## characters = 5005
+    ##
+    ## Record 4
+    ## archive_id = 20260826200000
+    ## publisher = cnn.com
+    ## url = https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
+    ## error = NA
+    ## characters = 3956
+    ##
+    ## Record 5
+    ## archive_id = 20260826101500
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
+    ## error = NA
+    ## characters = 5412
 
 #### How many URLs passed each stage?
 
@@ -218,9 +263,14 @@ Five sequential page attempts at this rate take about 10 seconds.
 
 ## Reproduce this guide
 
+For all extracted paragraphs, follow the [local recording
+instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
+Pass the absolute file path as `params = list(recording = path)` to
+render the same responses without new publisher requests.
+
 To regenerate this page from the repository root with newsdragger 0.1.2
 or later, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the
-render call to request just the first selected page. No archives are
+render call to request the five selected pages. No archives are
 downloaded.

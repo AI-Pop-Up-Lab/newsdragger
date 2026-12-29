@@ -32,6 +32,9 @@ filenames.
 
 ``` r
 library(newsdragger)
+# An optional local RDS holds the original responses, including text.
+stopifnot(!(params$live && nzchar(params$recording)))
+saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 day <- "2026-08-26"
 # The diet lists allowed domains. It sets no quota for either outlet.
 reader <- list(country = "US", diet = c("foxnews.com", "cnn.com"), k = 5L)
@@ -246,17 +249,17 @@ seed-26 draw. A live run measures the current pages instead.
 
 ``` r
 if (params$live) {
-  result <- fetch_articles(draw)
-  characters <- nchar(result$text)
-  errors <- result$error
+  recorded <- fetch_articles(draw)
+  recorded$characters <- nchar(recorded$text)
 } else {
   # Match by address so a changed draw cannot inherit another page's outcome.
-  recorded <- news_example$individual
+  recorded <- saved_run$individual
   position <- match(draw$url, recorded$url)
   stopifnot(!anyNA(position))
-  characters <- recorded$characters[position]
-  errors <- recorded$error[position]
+  recorded <- recorded[position, ]
 }
+characters <- recorded$characters
+errors <- recorded$error
 knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
                         characters, error = errors))
 ```
@@ -269,25 +272,68 @@ knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
 |    4 | cnn.com     |       3956 | NA    |
 |    5 | foxnews.com |       5412 | NA    |
 
-A successful parse can include a paywall or unrelated paragraphs. Here
-is how the same helper handles a small page offline.
+### Read every field from the retrieval
+
+Each block prints the actual field names and values for one URL.
+`characters` counts the complete extraction. The bundled measurements
+omit `text`. A full local recording or live run prints every paragraph
+in `text`, including any boilerplate. An unsuccessful request retains
+its error and missing text.
+
+<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>
 
 ``` r
-# The article element takes precedence over the navigation paragraph.
-page <- xml2::read_html("<p>Menu</p><article><p>First paragraph.</p></article>")
-article_text(page)
+# Print values directly to avoid console truncation of long strings.
+for (i in seq_len(nrow(recorded))) {
+  cat("\nRecord ", i, "\n", sep = "")
+  for (field in names(recorded)) {
+    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
+  }
+}
 ```
 
-    ## [1] "First paragraph."
-
-``` r
-# A document with no paragraphs returns missing text.
-article_text(xml2::read_html("<div>Menu only</div>"))
-```
-
-    ## [1] NA
+    ##
+    ## Record 1
+    ## archive_id = 20260826010000
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
+    ## error = NA
+    ## characters = 5864
+    ##
+    ## Record 2
+    ## archive_id = 20260826101500
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
+    ## error = NA
+    ## characters = 5711
+    ##
+    ## Record 3
+    ## archive_id = 20260826210000
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
+    ## error = NA
+    ## characters = 5005
+    ##
+    ## Record 4
+    ## archive_id = 20260826200000
+    ## publisher = cnn.com
+    ## url = https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
+    ## error = NA
+    ## characters = 3956
+    ##
+    ## Record 5
+    ## archive_id = 20260826101500
+    ## publisher = foxnews.com
+    ## url = https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
+    ## error = NA
+    ## characters = 5412
 
 ## Reproduce this guide
+
+For all extracted paragraphs, follow the [local recording
+instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
+Pass the absolute file path as `params = list(recording = path)` to
+render the same responses without new publisher requests.
 
 To regenerate this page from the repository root with newsdragger 0.1.2
 or later, knitr, rmarkdown and Pandoc installed, run

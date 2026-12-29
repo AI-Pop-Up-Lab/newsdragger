@@ -6,6 +6,7 @@ output:
     html_preview: false
 params:
   live: false
+  recording: ""
 vignette: >
   %\VignetteIndexEntry{Single persona example}
   %\VignetteEngine{knitr::rmarkdown}
@@ -17,12 +18,11 @@ What might one reader who follows Fox News and CNN encounter on 26 August
 of five articles across both sources. We use `collect_news()` once, inspect
 all five draws, then match them to the recorded retrieval results.
 
-In live mode we request just the first
-selected page so you can examine the text returned today.
+Live mode retrieves all five selected URLs and prints their full extracted paragraphs.
 
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
-if (!exists("params")) params <- list(live = FALSE)
+if (!exists("params")) params <- list(live = FALSE, recording = "")
 # Lines starting with #> show offline results in the plain Rmd source.
 # The rendered guide prints the actual results in their place.
 show_code <- knitr::knit_hooks$get("source")
@@ -58,6 +58,9 @@ The `archive_id` records the first matching archive for each URL.
 
 ```{r inputs}
 library(newsdragger)
+# An optional local RDS holds the original responses, including text.
+stopifnot(!(params$live && nzchar(params$recording)))
+saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 day <- "2026-08-26"
 diet <- c("foxnews.com", "cnn.com")
 cache <- file.path(path.expand("~"), "gdelt-cache")
@@ -82,7 +85,7 @@ The seed fixes the draw for this inventory. With `fetch = FALSE` the
 result contains only metadata, so this call makes no publisher requests.
 
 ```{r draw}
-# Set the seed immediately before the draw. Keep the draw separate from the optional single request.
+# Set the seed immediately before the draw. Fetch only after checking the draw.
 set.seed(26)
 result <- collect_news(
   day = day, country = "US", diet = diet, k = 5L,
@@ -131,16 +134,21 @@ The first two counts below come from the inventory.
 
 #### Which pages returned text?
 
-The offline example uses the recorded lengths and errors from the five
-requests. We match by URL so a different draw cannot silently inherit
-another page's result. The snapshot contains no publisher text.
+Use a saved run to inspect earlier responses, or request the five pages
+again. We match by URL to keep the reader’s draw order.
 
 ```{r measurements}
-recorded <- news_example$individual
-position <- match(result$url, recorded$url)
-stopifnot(!anyNA(position))
-characters <- recorded$characters[position]
-errors <- recorded$error[position]
+if (params$live) {
+  recorded <- fetch_articles(result)
+  recorded$characters <- nchar(recorded$text)
+} else {
+  recorded <- saved_run$individual
+  position <- match(result$url, recorded$url)
+  stopifnot(!anyNA(position))
+  recorded <- recorded[position, ]
+}
+characters <- recorded$characters
+errors <- recorded$error
 knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error = errors),
              row.names = FALSE, format.args = list(big.mark = ","))
 #> archive_id            publisher    characters  error
@@ -151,17 +159,26 @@ knitr::kable(data.frame(result[c("archive_id", "publisher")], characters, error 
 #> 20260826101500  foxnews.com       5,412  NA
 ```
 
-An `NA` error means no error was recorded. Paragraphs can include
-boilerplate. Inspect the first URL and, when available, its opening text.
+#### Read every field from the retrieval
 
-```{r inspect}
-result$url[1]
-#> https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
-# Live mode makes just one publisher request. It leaves the saved results intact.
-if (params$live) {
-  one <- fetch_articles(result[1, ])
-  str(one, vec.len = 1, nchar.max = 65)
-  print(data.frame(error = one$error, opening = substr(one$text, 1, 200)))
+Each block prints the actual field names and values for one URL.
+`characters` counts the complete extraction. The bundled measurements
+omit `text`. A full local recording or live run prints every paragraph
+in `text`, including any boilerplate. An unsuccessful request retains
+its error and missing text.
+
+```{r wrap-results, echo=FALSE, results="asis"}
+# Long publisher paragraphs should wrap inside the local HTML guide.
+if (knitr::is_html_output()) cat("<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>\n")
+```
+
+```{r complete-records}
+# Print values directly to avoid console truncation of long strings.
+for (i in seq_len(nrow(recorded))) {
+  cat("\nRecord ", i, "\n", sep = "")
+  for (field in names(recorded)) {
+    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
+  }
 }
 ```
 
@@ -212,8 +229,12 @@ Five sequential page attempts at this rate take about 10 seconds.
 
 ## Reproduce this guide
 
+For all extracted paragraphs, follow the [local recording instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
+Pass the absolute file path as `params = list(recording = path)` to
+render the same responses without new publisher requests.
+
 To regenerate this page from the repository root with newsdragger 0.1.2 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the
-render call to request just the first selected page. No archives are downloaded.
+render call to request the five selected pages. No archives are downloaded.

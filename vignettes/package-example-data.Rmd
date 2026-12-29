@@ -4,6 +4,9 @@ output:
   rmarkdown::html_vignette: default
   github_document:
     html_preview: false
+params:
+  live: false
+  recording: ""
 vignette: >
   %\VignetteIndexEntry{Package example data}
   %\VignetteEngine{knitr::rmarkdown}
@@ -16,6 +19,7 @@ of eligible articles, and how two readers can share a page. You can run
 the entire guide offline.
 
 ```{r setup, include=FALSE}
+if (!exists("params")) params <- list(live = FALSE, recording = "")
 # Lines starting with #> show offline results in the plain Rmd source.
 # The rendered guide prints the actual results in their place.
 show_code <- knitr::knit_hooks$get("source")
@@ -44,6 +48,9 @@ offline. Run `?news_example` for the dataset documentation.
 
 ```{r example-data}
 library(newsdragger)
+# An optional local RDS holds the original responses, including text.
+stopifnot(!(params$live && nzchar(params$recording)))
+saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 # Inspect the four parts of the bundled list before choosing one.
 names(news_example)
 #> "inventory" "totals" "individual" "sample"
@@ -102,7 +109,7 @@ remains in the pool. Each reader starts with a fresh pool.
 
 Each row of `individual` represents one draw. The package records the
 number of characters extracted and any error. It omits article bodies.
-Here is the first row with all five fields.
+Here is the first row of the bundled metadata. The complete records follow below.
 
 ```{r example-individual}
 as.list(news_example$individual[1, ])
@@ -146,7 +153,59 @@ Reader A drew this page first and reader B drew it third. Both share
 the same retrieval result of 7,088 characters. An `NA` in `error` means
 the extraction returned paragraphs.
 
+## Inspect the retrieval records
+
+The two runs used different seeds and selected 16 distinct pages.
+The default display uses the saved measurements. To read full paragraphs,
+use a local recording or set `live = TRUE` to request those pages.
+
+```{r records}
+recorded <- saved_run$individual
+shared_pages <- saved_run$sample$pages
+if (params$live) {
+  # Only request URLs that were actually selected in the example.
+  recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")])
+  recorded$characters <- nchar(recorded$text)
+  shared_pages <- fetch_sample(group$assignments)$pages
+  shared_pages$characters <- nchar(shared_pages$text)
+}
+```
+
+## Read every field from the retrieval
+
+Each block prints the actual field names and values for one URL.
+`characters` counts the complete extraction. The bundled measurements
+omit `text`. A full local recording or live run prints every paragraph
+in `text`, including any boilerplate. An unsuccessful request retains
+its error and missing text.
+
+```{r wrap-results, echo=FALSE, results="asis"}
+# Long publisher paragraphs should wrap inside the local HTML guide.
+if (knitr::is_html_output()) cat("<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>\n")
+```
+
+```{r complete-records}
+# Print values directly to avoid console truncation of long strings.
+for (i in seq_len(nrow(recorded))) {
+  cat("\nRecord ", i, "\n", sep = "")
+  for (field in names(recorded)) {
+    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
+  }
+}
+# The sample has its own page table. Keep its original field names.
+for (i in seq_len(nrow(shared_pages))) {
+  cat("\nShared page ", i, "\n", sep = "")
+  for (field in names(shared_pages)) {
+    cat(field, " = ", shared_pages[[field]][i], "\n", sep = "")
+  }
+}
+```
+
 ## Reproduce this guide
+
+For all extracted paragraphs, follow the [local recording instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
+Pass the absolute file path as `params = list(recording = path)` to
+render the same responses without new publisher requests.
 
 With newsdragger 0.1.2 or later, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`

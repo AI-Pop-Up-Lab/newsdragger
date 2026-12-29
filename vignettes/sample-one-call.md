@@ -34,6 +34,9 @@ empty.
 
 ``` r
 library(newsdragger)
+# An optional local RDS holds the original responses, including text.
+stopifnot(!(params$live && nzchar(params$recording)))
+saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 # Use the same ID in the list of diets and the vector of daily counts.
 diets <- list(A = c("foxnews.com", "cnn.com"), B = "foxnews.com", C = "cnn.com")
 k <- c(A = 5, B = 4, C = 3)
@@ -183,7 +186,7 @@ if (params$live) {
                         fetch = TRUE, workers = 2L)
   out$pages$characters <- nchar(out$pages$text)
 } else {
-  out <- news_example$sample
+  out <- saved_run$sample
   stopifnot(identical(preview$assignments$url, out$assignments$url))
 }
 c(assignments = nrow(out$assignments), pages = nrow(out$pages),
@@ -197,25 +200,24 @@ c(assignments = nrow(out$assignments), pages = nrow(out$pages),
 
 `out$assignments` preserves draw order. `out$pages` has one row per
 distinct URL. The offline data stores measured lengths and errors. A
-live fetch also returns `text`, from which we calculated `characters`.
-The structure below shows every field and its type without printing
-entire article bodies.
+live fetch or full recording also includes `text`. The structure below
+shows field types. The complete page records follow the table.
 
 ``` r
-str(out, vec.len = 1, nchar.max = 65)
+str(out, vec.len = 0, nchar.max = 65)
 ```
 
     ## List of 2
     ##  $ assignments:'data.frame': 12 obs. of  5 variables:
-    ##   ..$ reader    : chr [1:12] "A" ...
-    ##   ..$ draw      : int [1:12] 1 2 ...
-    ##   ..$ archive_id: chr [1:12] "20260826233000" ...
-    ##   ..$ publisher : chr [1:12] "foxnews.com" ...
-    ##   ..$ url       : chr [1:12] "https://www.foxnews.com/opinion/why-dolly-parton"| __truncated__ ...
+    ##   ..$ reader    : chr [1:12]  ...
+    ##   ..$ draw      : int [1:12] NULL ...
+    ##   ..$ archive_id: chr [1:12]  ...
+    ##   ..$ publisher : chr [1:12]  ...
+    ##   ..$ url       : chr [1:12]  ...
     ##  $ pages      :'data.frame': 11 obs. of  3 variables:
-    ##   ..$ url       : chr [1:11] "https://www.foxnews.com/opinion/why-dolly-parton"| __truncated__ ...
-    ##   ..$ error     : chr [1:11] NA ...
-    ##   ..$ characters: int [1:11] 7088 1275 ...
+    ##   ..$ url       : chr [1:11]  ...
+    ##   ..$ error     : chr [1:11]  ...
+    ##   ..$ characters: int [1:11] NULL ...
 
 ``` r
 # Check that we can resolve every draw and that no URL was fetched twice.
@@ -241,6 +243,84 @@ knitr::kable(pages, row.names = FALSE, escape = FALSE)
 | [Page 9](https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e)                                                                           |       7911 | NA    |           1 |
 | [Page 10](https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast)                                                         |       5519 | NA    |           1 |
 | [Page 11](https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways)                                                       |       7666 | NA    |           1 |
+
+### Read every field from the retrieval
+
+Each block prints the actual field names and values for one URL.
+`characters` counts the complete extraction. The bundled measurements
+omit `text`. A full local recording or live run prints every paragraph
+in `text`, including any boilerplate. An unsuccessful request retains
+its error and missing text.
+
+<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>
+
+``` r
+# Each shared URL occurs once. The assignment table above identifies its readers.
+recorded <- out$pages
+# Print values directly to avoid console truncation of long strings.
+for (i in seq_len(nrow(recorded))) {
+  cat("\nRecord ", i, "\n", sep = "")
+  for (field in names(recorded)) {
+    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
+  }
+}
+```
+
+    ##
+    ## Record 1
+    ## url = https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
+    ## error = NA
+    ## characters = 7088
+    ##
+    ## Record 2
+    ## url = https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/
+    ## error = NA
+    ## characters = 1275
+    ##
+    ## Record 3
+    ## url = https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana
+    ## error = NA
+    ## characters = 5325
+    ##
+    ## Record 4
+    ## url = https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected
+    ## error = NA
+    ## characters = 4076
+    ##
+    ## Record 5
+    ## url = https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl
+    ## error = NA
+    ## characters = 5811
+    ##
+    ## Record 6
+    ## url = https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense
+    ## error = NA
+    ## characters = 4937
+    ##
+    ## Record 7
+    ## url = https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality
+    ## error = NA
+    ## characters = 12202
+    ##
+    ## Record 8
+    ## url = https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work
+    ## error = NA
+    ## characters = 9286
+    ##
+    ## Record 9
+    ## url = https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e
+    ## error = NA
+    ## characters = 7911
+    ##
+    ## Record 10
+    ## url = https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast
+    ## error = NA
+    ## characters = 5519
+    ##
+    ## Record 11
+    ## url = https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways
+    ## error = NA
+    ## characters = 7666
 
 The recorded result for page 1 contains 7,088 characters and serves two
 assignments. An `NA` error means no extraction error was recorded. A
@@ -285,6 +365,11 @@ Two workers can help here because two publishers are represented. Higher
 settings cannot add parallelism for this diet.
 
 ## Reproduce this guide
+
+For all extracted paragraphs, follow the [local recording
+instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
+Pass the absolute file path as `params = list(recording = path)` to
+render the same responses without new publisher requests.
 
 To regenerate this page from the repository root with newsdragger 0.1.2
 or later, knitr, rmarkdown and Pandoc installed, run
