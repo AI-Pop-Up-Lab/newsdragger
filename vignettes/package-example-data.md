@@ -198,125 +198,132 @@ if (params$live) {
 
 ## Read every field from the retrieval
 
-Each block prints the actual field names and values for one URL.
-`characters` counts the complete extraction. The bundled measurements
-omit `text`. A full local recording or live run prints every paragraph
-in `text`, including any boilerplate. An unsuccessful request retains
-its error and missing text.
+The GitHub page shows the recorded metadata and extraction errors. For
+the full paragraphs, [render with a local
+recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+or use live mode. Each page’s text appears directly beneath its fields.
 
-<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>
+#### Individual page 1
 
-``` r
-# Print values directly to avoid console truncation of long strings.
-for (i in seq_len(nrow(recorded))) {
-  cat("\nRecord ", i, "\n", sep = "")
-  for (field in names(recorded)) {
-    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
-  }
-}
-```
+- **archive_id** 20260826010000
+- **publisher** foxnews.com
+- **url**
+  <https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb>
+- **error** NA
+- **characters** 5864
 
-    ##
-    ## Record 1
-    ## archive_id = 20260826010000
-    ## publisher = foxnews.com
-    ## url = https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
-    ## error = NA
-    ## characters = 5864
-    ##
-    ## Record 2
-    ## archive_id = 20260826101500
-    ## publisher = foxnews.com
-    ## url = https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation
-    ## error = NA
-    ## characters = 5711
-    ##
-    ## Record 3
-    ## archive_id = 20260826210000
-    ## publisher = foxnews.com
-    ## url = https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary
-    ## error = NA
-    ## characters = 5005
-    ##
-    ## Record 4
-    ## archive_id = 20260826200000
-    ## publisher = cnn.com
-    ## url = https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le
-    ## error = NA
-    ## characters = 3956
-    ##
-    ## Record 5
-    ## archive_id = 20260826101500
-    ## publisher = foxnews.com
-    ## url = https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches
-    ## error = NA
-    ## characters = 5412
+#### Individual page 2
 
-``` r
-# The sample has its own page table. Keep its original field names.
-for (i in seq_len(nrow(shared_pages))) {
-  cat("\nShared page ", i, "\n", sep = "")
-  for (field in names(shared_pages)) {
-    cat(field, " = ", shared_pages[[field]][i], "\n", sep = "")
-  }
-}
-```
+- **archive_id** 20260826101500
+- **publisher** foxnews.com
+- **url**
+  <https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation>
+- **error** NA
+- **characters** 5711
 
-    ##
-    ## Shared page 1
-    ## url = https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
-    ## error = NA
-    ## characters = 7088
-    ##
-    ## Shared page 2
-    ## url = https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/
-    ## error = NA
-    ## characters = 1275
-    ##
-    ## Shared page 3
-    ## url = https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana
-    ## error = NA
-    ## characters = 5325
-    ##
-    ## Shared page 4
-    ## url = https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected
-    ## error = NA
-    ## characters = 4076
-    ##
-    ## Shared page 5
-    ## url = https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl
-    ## error = NA
-    ## characters = 5811
-    ##
-    ## Shared page 6
-    ## url = https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense
-    ## error = NA
-    ## characters = 4937
-    ##
-    ## Shared page 7
-    ## url = https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality
-    ## error = NA
-    ## characters = 12202
-    ##
-    ## Shared page 8
-    ## url = https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work
-    ## error = NA
-    ## characters = 9286
-    ##
-    ## Shared page 9
-    ## url = https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e
-    ## error = NA
-    ## characters = 7911
-    ##
-    ## Shared page 10
-    ## url = https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast
-    ## error = NA
-    ## characters = 5519
-    ##
-    ## Shared page 11
-    ## url = https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways
-    ## error = NA
-    ## characters = 7666
+#### Individual page 3
+
+- **archive_id** 20260826210000
+- **publisher** foxnews.com
+- **url**
+  <https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary>
+- **error** NA
+- **characters** 5005
+
+#### Individual page 4
+
+- **archive_id** 20260826200000
+- **publisher** cnn.com
+- **url**
+  <https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le>
+- **error** NA
+- **characters** 3956
+
+#### Individual page 5
+
+- **archive_id** 20260826101500
+- **publisher** foxnews.com
+- **url**
+  <https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches>
+- **error** NA
+- **characters** 5412
+
+#### Shared page 1
+
+- **url**
+  <https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing>
+- **error** NA
+- **characters** 7088
+
+#### Shared page 2
+
+- **url**
+  <https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/>
+- **error** NA
+- **characters** 1275
+
+#### Shared page 3
+
+- **url**
+  <https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana>
+- **error** NA
+- **characters** 5325
+
+#### Shared page 4
+
+- **url**
+  <https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected>
+- **error** NA
+- **characters** 4076
+
+#### Shared page 5
+
+- **url**
+  <https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl>
+- **error** NA
+- **characters** 5811
+
+#### Shared page 6
+
+- **url**
+  <https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense>
+- **error** NA
+- **characters** 4937
+
+#### Shared page 7
+
+- **url**
+  <https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality>
+- **error** NA
+- **characters** 12202
+
+#### Shared page 8
+
+- **url**
+  <https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work>
+- **error** NA
+- **characters** 9286
+
+#### Shared page 9
+
+- **url**
+  <https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e>
+- **error** NA
+- **characters** 7911
+
+#### Shared page 10
+
+- **url**
+  <https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast>
+- **error** NA
+- **characters** 5519
+
+#### Shared page 11
+
+- **url**
+  <https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways>
+- **error** NA
+- **characters** 7666
 
 ## Reproduce this guide
 

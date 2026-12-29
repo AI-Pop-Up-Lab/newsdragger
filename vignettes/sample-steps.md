@@ -267,81 +267,87 @@ knitr::kable(pages, row.names = FALSE, escape = FALSE)
 
 #### Read every field from the retrieval
 
-Each block prints the actual field names and values for one URL.
-`characters` counts the complete extraction. The bundled measurements
-omit `text`. A full local recording or live run prints every paragraph
-in `text`, including any boilerplate. An unsuccessful request retains
-its error and missing text.
+The GitHub page shows the recorded metadata and extraction errors. For
+the full paragraphs, [render with a local
+recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+or use live mode. Each page’s text appears directly beneath its fields.
 
-<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>
+#### Shared page 1
 
-``` r
-# Each shared URL occurs once. The assignment table above identifies its readers.
-recorded <- out$pages
-# Print values directly to avoid console truncation of long strings.
-for (i in seq_len(nrow(recorded))) {
-  cat("\nRecord ", i, "\n", sep = "")
-  for (field in names(recorded)) {
-    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
-  }
-}
-```
+- **url**
+  <https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing>
+- **error** NA
+- **characters** 7088
 
-    ##
-    ## Record 1
-    ## url = https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing
-    ## error = NA
-    ## characters = 7088
-    ##
-    ## Record 2
-    ## url = https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/
-    ## error = NA
-    ## characters = 1275
-    ##
-    ## Record 3
-    ## url = https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana
-    ## error = NA
-    ## characters = 5325
-    ##
-    ## Record 4
-    ## url = https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected
-    ## error = NA
-    ## characters = 4076
-    ##
-    ## Record 5
-    ## url = https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl
-    ## error = NA
-    ## characters = 5811
-    ##
-    ## Record 6
-    ## url = https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense
-    ## error = NA
-    ## characters = 4937
-    ##
-    ## Record 7
-    ## url = https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality
-    ## error = NA
-    ## characters = 12202
-    ##
-    ## Record 8
-    ## url = https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work
-    ## error = NA
-    ## characters = 9286
-    ##
-    ## Record 9
-    ## url = https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e
-    ## error = NA
-    ## characters = 7911
-    ##
-    ## Record 10
-    ## url = https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast
-    ## error = NA
-    ## characters = 5519
-    ##
-    ## Record 11
-    ## url = https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways
-    ## error = NA
-    ## characters = 7666
+#### Shared page 2
+
+- **url**
+  <https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/>
+- **error** NA
+- **characters** 1275
+
+#### Shared page 3
+
+- **url**
+  <https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana>
+- **error** NA
+- **characters** 5325
+
+#### Shared page 4
+
+- **url**
+  <https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected>
+- **error** NA
+- **characters** 4076
+
+#### Shared page 5
+
+- **url**
+  <https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl>
+- **error** NA
+- **characters** 5811
+
+#### Shared page 6
+
+- **url**
+  <https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense>
+- **error** NA
+- **characters** 4937
+
+#### Shared page 7
+
+- **url**
+  <https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality>
+- **error** NA
+- **characters** 12202
+
+#### Shared page 8
+
+- **url**
+  <https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work>
+- **error** NA
+- **characters** 9286
+
+#### Shared page 9
+
+- **url**
+  <https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e>
+- **error** NA
+- **characters** 7911
+
+#### Shared page 10
+
+- **url**
+  <https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast>
+- **error** NA
+- **characters** 5519
+
+#### Shared page 11
+
+- **url**
+  <https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways>
+- **error** NA
+- **characters** 7666
 
 The recorded result for page 1 contains 7,088 characters and serves two
 assignments. An `NA` error means no extraction error was recorded. A

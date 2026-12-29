@@ -221,25 +221,28 @@ knitr::kable(pages, row.names = FALSE, escape = FALSE)
 
 ### Read every field from the retrieval
 
-Each block prints the actual field names and values for one URL.
-`characters` counts the complete extraction. The bundled measurements
-omit `text`. A full local recording or live run prints every paragraph
-in `text`, including any boilerplate. An unsuccessful request retains
-its error and missing text.
+The GitHub page shows the recorded metadata and extraction errors.
+For the full paragraphs, [render with a local recording](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
+or use live mode. Each page’s text appears directly beneath its fields.
 
-```{r wrap-results, echo=FALSE, results="asis"}
-# Long publisher paragraphs should wrap inside the local HTML guide.
-if (knitr::is_html_output()) cat("<style>pre, pre code {white-space: pre-wrap; overflow-wrap: anywhere;}</style>\n")
-```
-
-```{r complete-records}
-# Each shared URL occurs once. The assignment table above identifies its readers.
-recorded <- out$pages
-# Print values directly to avoid console truncation of long strings.
-for (i in seq_len(nrow(recorded))) {
-  cat("\nRecord ", i, "\n", sep = "")
-  for (field in names(recorded)) {
-    cat(field, " = ", recorded[[field]][i], "\n", sep = "")
+```{r complete-records, echo=FALSE, results="asis"}
+# Render the actual data values as text, never as publisher HTML.
+tables <- list("Shared page" = out$pages)
+for (label in names(tables)) {
+  rows <- tables[[label]]
+  for (i in seq_len(nrow(rows))) {
+    cat("\n\n#### ", label, " ", i, "\n\n", sep = "")
+    for (field in setdiff(names(rows), "text")) {
+      value <- htmltools::htmlEscape(as.character(rows[[field]][i]))
+      cat("- **", field, "** ", value, "\n", sep = "")
+    }
+    # Keep paragraph breaks and let the reader wrap each paragraph.
+    if ("text" %in% names(rows) && !is.na(rows$text[i])) {
+      paragraphs <- strsplit(rows$text[i], "\n\n", fixed = TRUE)[[1]]
+      for (paragraph in paragraphs) {
+        cat("\n```{=html}\n<p>", htmltools::htmlEscape(paragraph), "</p>\n```\n", sep = "")
+      }
+    }
   }
 }
 ```
