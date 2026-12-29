@@ -125,7 +125,7 @@ knitr::kable(view, row.names = FALSE, escape = FALSE)
 Draws 2 and 5 both came from the 10:15 UTC archive. Their URLs differ,
 so both count toward this reader's five distinct articles.
 
-### Observed collection results
+### What did we retrieve from the five selected URLs?
 
 The original run used `collect_news(..., fetch = FALSE)` followed by
 `fetch_articles(result)` on the five selected rows. With `fetch = TRUE`,
