@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.2) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.3) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.2) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.2},
+  note    = {R package version 0.1.3},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.2](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.2) includes all four rendered guides and a full-day offline example.
+[Release 0.1.3](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.3) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -49,6 +49,9 @@ remotes::install_github("AI-Pop-Up-Lab/newsdragger", build_vignettes = TRUE,
                         force = TRUE, upgrade = "never")
 browseVignettes("newsdragger")
 ```
+
+Start with [Package example data](vignettes/package-example-data.md) to
+inspect the bundled inventory, reader assignments and retrieval results.
 
 | Who are you modelling? | Walk through the decisions | Run the workflow |
 |---|---|---|
@@ -321,7 +324,7 @@ R_RD4PDF=times,hyper R CMD Rd2pdf --internals --no-preview --force -o manual.pdf
 
 Download or clone this repository and open R at its root. With newsdragger,
 knitr, rmarkdown and Pandoc installed, run the following to rebuild all
-four Markdown files and the chart. The default uses the bundled snapshot
+five Markdown files and the chart. The default uses the bundled snapshot
 and recorded fetch measurements. No network access is needed to render.
 
 ```r

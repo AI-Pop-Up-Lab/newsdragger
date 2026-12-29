@@ -1,186 +1,38 @@
 Multi-persona example, step by step
 ================
 
-To regenerate this page from the repository root with newsdragger 0.1.2
-or later, knitr, rmarkdown and Pandoc installed, run
-`rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
-The default run is offline. Add `params = list(live = TRUE)` to the
-render call to download missing archives and request selected pages.
+Build a day of news for three readers who follow different combinations
+of Fox News and CNN. **Multi-persona** means each reader draws from a
+fresh pool. **Step by step** means we separate building the inventory,
+assigning articles and retrieving shared pages so you can inspect each
+decision.
 
-## Data for this exercise
+We’ll follow one article from two readers’ assignments to a single
+retrieval result, then reconstruct reader B’s four draws in order.
 
-Three readers follow different combinations of Fox News and CNN. We use
-the same day of news, 26 August 2026 UTC, to draw five articles for
-reader A, four for B and three for C.
+This guide uses the bundled day of news and runs offline by default. See
+[Package example
+data](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/vignettes/package-example-data.md)
+for a tour of `news_example` and the recorded measurements.
 
-The package includes the day’s inventory and recorded results in
-`news_example`. After `library(newsdragger)`, you can inspect the data
-offline. Run `?news_example` for the dataset documentation.
+## Run the workflow
 
-``` r
-library(newsdragger)
-# Inspect the four parts of the bundled list before choosing one.
-names(news_example)
-```
+We’ll check the shared inventory, assign URLs independently to each
+reader and count the distinct pages to retrieve. Then we’ll use the page
+table to look up all four of reader B’s results.
 
-    ## [1] "inventory"  "totals"     "individual" "sample"
+We pool distinct URLs across all 96 archives for the UTC day. Each
+reader draws uniformly without replacement from their eligible URLs by
+default. The `archive_id` records the first matching archive for each
+URL.
 
-``` r
-news_example$totals
-```
-
-    ##       urls publishers
-    ##      56370       5033
-
-The [data preparation
-script](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/data-raw/news_example.R)
-uses `build_inventory()` to read all 96 quarter-hour GDELT archives for
-26 August 2026 UTC. It counts URLs mentioning the US, then keeps the
-URLs from Fox News and CNN for these examples.
-
-| Component    | What the package stores                                                  |
-|--------------|--------------------------------------------------------------------------|
-| `inventory`  | Date, country, 96 archive match counts and 207 URLs from the two outlets |
-| `totals`     | 56,370 distinct URLs across 5,033 sources before restricting the outlets |
-| `individual` | Five selected URLs with measured character counts and extraction errors  |
-| `sample`     | Twelve reader assignments and retrieval results for eleven distinct URLs |
-
-### Inventory for the day
-
-``` r
-names(news_example$inventory)
-```
-
-    ## [1] "day"      "country"  "coverage" "articles"
-
-``` r
-news_example$inventory[c("day", "country")]
-```
-
-    ## $day
-    ## [1] "2026-08-26"
-    ##
-    ## $country
-    ## [1] "US"
-
-``` r
-head(news_example$inventory$coverage, 1)
-```
-
-    ##       archive_id matches
-    ## 1 20260826000000     659
-
-``` r
-# Print the first article as a list so the full URL fits on its own line.
-as.list(news_example$inventory$articles[1, ])
-```
-
-    ## $archive_id
-    ## [1] "20260826001500"
-    ##
-    ## $publisher
-    ## [1] "foxnews.com"
-    ##
-    ## $url
-    ## [1] "https://www.foxnews.com/entertainment/dolly-parton-all-american-heart-country-icon-forged-special-bond-us-military"
-
-`coverage` counts all US matches in each archive. The first quarter-hour
-had 659 matches. The first URL from either selected outlet appears in
-the next archive, at 00:15 UTC.
-
-### How the draw works
-
-The `archive_id` comes from the archive filename. For example,
-`20260826001500.gkg.csv.zip` identifies the 00:15 UTC archive on 26
-August 2026. Each URL keeps its first matching archive ID. The timestamp
-records archive inclusion, not publication time.
-
-**We sample distinct URLs across the entire day.** We combine the
-location matches from all 96 archives, remove duplicate URLs and apply
-each reader’s diet. We never draw archives or impose a quota per
-archive. By default, each eligible URL has the same chance on each draw
-while it remains in the pool. Each reader starts with a fresh pool.
-
-### Individual results
-
-Each row of `individual` represents one draw. The package records the
-number of characters extracted and any error. It omits article bodies.
-Here is the first row with all five fields.
-
-``` r
-as.list(news_example$individual[1, ])
-```
-
-    ## $archive_id
-    ## [1] "20260826010000"
-    ##
-    ## $publisher
-    ## [1] "foxnews.com"
-    ##
-    ## $url
-    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 5864
-
-### Sample assignments and pages
-
-The sample stores two tables linked by `url`. Select the first page and
-find every reader who drew it.
-
-``` r
-group <- news_example$sample
-names(group)
-```
-
-    ## [1] "assignments" "pages"
-
-``` r
-page <- group$pages[1, ]
-assigned <- group$assignments[group$assignments$url == page$url, ]
-# Print the shared URL once so the other columns fit side by side.
-unique(assigned$url)
-```
-
-    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-
-``` r
-knitr::kable(assigned[c("reader", "draw", "archive_id", "publisher")], row.names = FALSE)
-```
-
-| reader | draw | archive_id     | publisher   |
-|:-------|-----:|:---------------|:------------|
-| A      |    1 | 20260826233000 | foxnews.com |
-| B      |    3 | 20260826233000 | foxnews.com |
-
-The two assignments point to one row in `pages`.
-
-``` r
-as.list(page)
-```
-
-    ## $url
-    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
-    ##
-    ## $error
-    ## [1] NA
-    ##
-    ## $characters
-    ## [1] 7088
-
-Reader A drew this page first and reader B drew it third. Both share the
-same retrieval result of 7,088 characters. An `NA` in `error` means the
-extraction returned paragraphs.
-
-## 1. Share one day of metadata
+### 1. Share one day of metadata
 
 Three readers share the US location filter on 26 August 2026 UTC. The
 bundled inventory covers all 96 archives and both sources they follow.
 
 ``` r
+library(newsdragger)
 day <- "2026-08-26"
 inventory <- news_example$inventory
 # Check that the timestamps match this exact day in archive order.
@@ -208,7 +60,10 @@ c(archives = nrow(inventory$coverage), matching_rows = sum(inventory$coverage$ma
     ##      archives matching_rows
     ##            96         56370
 
-## 2. Supply diets and counts by reader ID
+### 2. Supply diets and counts by reader ID
+
+Check the requested count against the number of eligible URLs for each
+reader. Sampling without replacement requires at least that many URLs.
 
 ``` r
 # A follows both sources. B and C each follow one.
@@ -224,7 +79,11 @@ data.frame(available, requested = k)
     ## B       105         4
     ## C       102         3
 
-## 3. Draw independently and measure overlap
+### 3. Draw independently and measure overlap
+
+Use `assign_articles()` to generate one row per draw. Count assignments
+by reader and publisher, then find URLs selected by more than one
+reader.
 
 ``` r
 # Set one seed for the entire group. Keep the reader order stable.
@@ -266,7 +125,54 @@ shared
 Seed 7 illustrates overlap. A’s first draw and B’s third draw have the
 same URL. We retain all 12 assignments and queue 11 pages.
 
-### Estimate page retrieval time
+#### Inspect all 12 assignments
+
+Each row records one reader’s draw. The `draw` counter restarts for each
+reader. We number distinct URLs in order of first appearance for this
+display. The links use the full addresses stored in `url`.
+
+``` r
+view <- assigned
+dim(view)
+```
+
+    ## [1] 12  5
+
+``` r
+vapply(view, typeof, character(1))
+```
+
+    ##      reader        draw  archive_id   publisher         url
+    ## "character"   "integer" "character" "character" "character"
+
+``` r
+# Use the same page number wherever the same address appears.
+addresses <- unique(view$url)
+page_number <- match(view$url, addresses)
+view$url <- sprintf("[Page %d](%s)", page_number, view$url)
+knitr::kable(view, row.names = FALSE, escape = FALSE)
+```
+
+| reader | draw | archive_id     | publisher   | url                                                                                                                                                |
+|:-------|-----:|:---------------|:------------|:---------------------------------------------------------------------------------------------------------------------------------------------------|
+| A      |    1 | 20260826233000 | foxnews.com | [Page 1](https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing)                                     |
+| A      |    2 | 20260826120000 | foxnews.com | [Page 2](https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/)                                                            |
+| A      |    3 | 20260826024500 | cnn.com     | [Page 3](https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana)                                                                  |
+| A      |    4 | 20260826014500 | foxnews.com | [Page 4](https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected)                             |
+| A      |    5 | 20260826100000 | cnn.com     | [Page 5](https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl)                                      |
+| B      |    1 | 20260826201500 | foxnews.com | [Page 6](https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense)                               |
+| B      |    2 | 20260826114500 | foxnews.com | [Page 7](https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality)                      |
+| B      |    3 | 20260826233000 | foxnews.com | [Page 1](https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing)                                     |
+| B      |    4 | 20260826043000 | foxnews.com | [Page 8](https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work) |
+| C      |    1 | 20260826120000 | cnn.com     | [Page 9](https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e)                                                                           |
+| C      |    2 | 20260826054500 | cnn.com     | [Page 10](https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast)                                                         |
+| C      |    3 | 20260826054500 | cnn.com     | [Page 11](https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways)                                                       |
+
+Page 1 appears twice, once for A and once for B. Even when two rows
+share an archive ID and publisher, only an exact URL match identifies a
+shared page.
+
+#### Estimate page retrieval time
 
 Two seconds per page is an illustrative assumption. Replace it with
 elapsed seconds divided by pages attempted in a comparable serial run.
@@ -286,7 +192,7 @@ The last page for A finishes at an estimated 6 seconds, B at 12 and C at
 10. The batch returns together at roughly 12 seconds. The queues share
 work, so adding reader times would overstate elapsed time.
 
-## 4. Inspect the shared pages
+### 4. Inspect the shared pages
 
 The package includes the measured outcome of each of the 11 requests.
 The offline example checks that the new draw matches the saved
@@ -308,7 +214,64 @@ c(assignments = nrow(out$assignments), pages = nrow(out$pages),
     ## assignments       pages   extracted    failures
     ##          12          11          11           0
 
-## 5. Match shared results back to reader B
+#### Inspect the returned list and all 11 page results
+
+`out$assignments` preserves draw order. `out$pages` has one row per
+distinct URL. The offline data stores measured lengths and errors. A
+live fetch also returns `text`, from which we calculated `characters`.
+The structure below shows every field and its type without printing
+entire article bodies.
+
+``` r
+str(out, vec.len = 1, nchar.max = 65)
+```
+
+    ## List of 2
+    ##  $ assignments:'data.frame': 12 obs. of  5 variables:
+    ##   ..$ reader    : chr [1:12] "A" ...
+    ##   ..$ draw      : int [1:12] 1 2 ...
+    ##   ..$ archive_id: chr [1:12] "20260826233000" ...
+    ##   ..$ publisher : chr [1:12] "foxnews.com" ...
+    ##   ..$ url       : chr [1:12] "https://www.foxnews.com/opinion/why-dolly-parton"| __truncated__ ...
+    ##  $ pages      :'data.frame': 11 obs. of  3 variables:
+    ##   ..$ url       : chr [1:11] "https://www.foxnews.com/opinion/why-dolly-parton"| __truncated__ ...
+    ##   ..$ error     : chr [1:11] NA ...
+    ##   ..$ characters: int [1:11] 7088 1275 ...
+
+``` r
+# Check that we can resolve every draw and that no URL was fetched twice.
+positions <- match(out$assignments$url, out$pages$url)
+stopifnot(!anyNA(positions), !anyDuplicated(out$pages$url))
+# Add usage counts for display without changing the saved results.
+pages <- out$pages[c("url", "characters", "error")]
+pages$assignments <- tabulate(positions, nbins = nrow(pages))
+pages$url <- sprintf("[Page %d](%s)", match(pages$url, addresses), pages$url)
+knitr::kable(pages, row.names = FALSE, escape = FALSE)
+```
+
+| url                                                                                                                                                | characters | error | assignments |
+|:---------------------------------------------------------------------------------------------------------------------------------------------------|-----------:|:------|------------:|
+| [Page 1](https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing)                                     |       7088 | NA    |           2 |
+| [Page 2](https://radio.foxnews.com/2026/08/26/is-foreign-cash-influencing-influencers/)                                                            |       1275 | NA    |           1 |
+| [Page 3](https://edition.cnn.com/2026/08/25/science/spacex-launch-site-louisiana)                                                                  |       5325 | NA    |           1 |
+| [Page 4](https://www.foxnews.com/politics/democratic-newcomer-scores-runoff-upset-oklahoma-vows-impeach-trump-elected)                             |       4076 | NA    |           1 |
+| [Page 5](https://www.cnn.com/2026/08/26/middleeast/former-israeli-hostage-evyatar-david-hamas-captivity-intl)                                      |       5811 | NA    |           1 |
+| [Page 6](https://www.foxnews.com/us/illegal-immigrant-charged-abusing-kids-setting-fire-house-mental-health-defense)                               |       4937 | NA    |           1 |
+| [Page 7](https://www.foxnews.com/entertainment/dolly-parton-life-own-words-smoky-mountains-poverty-country-music-immortality)                      |      12202 | NA    |           1 |
+| [Page 8](https://www.foxnews.com/outkick-analysis/newly-released-texts-confirm-anthony-fauci-other-experts-always-knew-mask-mandates-wouldnt-work) |       9286 | NA    |           1 |
+| [Page 9](https://edition.cnn.com/science/ganges-shark-indonesia-spc-c2e)                                                                           |       7911 | NA    |           1 |
+| [Page 10](https://us.cnn.com/2026/08/26/business/iran-sanctions-treasury-economic-outcast)                                                         |       5519 | NA    |           1 |
+| [Page 11](https://www.cnn.com/2026/08/25/politics/south-carolina-georgia-oklahoma-takeaways)                                                       |       7666 | NA    |           1 |
+
+The recorded result for page 1 contains 7,088 characters and serves two
+assignments. An `NA` error means no extraction error was recorded. A
+failed page keeps its URL and error message with a missing character
+count.
+
+### 5. Match shared results back to reader B
+
+Select B’s assignments and use each URL to find its page. The resulting
+four rows should follow B’s original draw order.
 
 ``` r
 # Matching by URL preserves draw order even if some pages fail.
@@ -329,3 +292,11 @@ knitr::kable(data.frame(draw = b$draw, page = positions,
 B’s third draw reuses A’s first page. All 11 URLs returned paragraphs in
 the recorded run. A failed request would keep its assignment and record
 an error instead of a character count.
+
+## Reproduce this guide
+
+To regenerate this page from the repository root with newsdragger 0.1.2
+or later, knitr, rmarkdown and Pandoc installed, run
+`rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
+The default run is offline. Add `params = list(live = TRUE)` to the
+render call to download missing archives and request selected pages.
