@@ -129,7 +129,8 @@ so both count toward this reader's five distinct articles.
 
 The original run used `collect_news(..., fetch = FALSE)` followed by
 `fetch_articles(result)` on the five selected rows. With `fetch = TRUE`,
-the call above performs both steps. It returns one row per selected URL.
+`collect_news()` samples the requested number of articles and extracts
+their text in a single call. It returns one row per selected URL.
 
 #### Which pages returned text?
 
