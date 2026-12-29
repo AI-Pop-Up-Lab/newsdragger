@@ -12,7 +12,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-To regenerate this page from the repository root with newsdragger,
+To regenerate this page from the repository root with newsdragger 0.1.1 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the
@@ -45,7 +45,7 @@ The bundled inventory covers all 96 slots and both sources they follow.
 ```{r}
 library(newsdragger)
 day <- "2026-08-26"
-inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+inventory <- news_example$inventory
 # Check that the timestamps match this exact day in archive order.
 expected <- substr(basename(archive_urls(day)), 1, 14)
 stopifnot(identical(inventory$coverage$slot, expected))
@@ -126,51 +126,41 @@ The last page for A finishes at an estimated 6 seconds, B at 12 and
 C at 10. The batch returns together at roughly 12 seconds. The queues
 share work, so adding reader times would overstate elapsed time.
 
-## 4. Retrieve shared text
+## 4. Inspect the shared pages
 
-The offline example uses **synthetic HTML** so you can run the actual
-retrieval function without visiting publishers. Page 8 deliberately has
-no paragraphs. The live branch uses the selected URLs directly.
+The package includes the measured outcome of each of the 11 requests.
+The offline example checks that the new draw matches the saved assignments.
+Live mode measures the pages again and also returns their text.
 
 ```{r retrieve}
 if (params$live) {
   out <- fetch_sample(assigned, workers = 2L)
+  out$pages$characters <- nchar(out$pages$text)
 } else {
-  # Give each distinct URL a local file. A shared URL keeps one file.
-  local_draws <- assigned
-  urls <- unique(assigned$url)
-  folder <- tempfile()
-  dir.create(folder)
-  paths <- file.path(folder, paste0(seq_along(urls), ".html"))
-  for (i in seq_along(paths)) {
-    html <- if (i == 8L) "<div>Empty</div>" else sprintf("<p>Example page %d</p>", i)
-    writeLines(html, paths[i])
-  }
-  local_draws$url <- paths[match(assigned$url, urls)]
-  out <- fetch_sample(local_draws)
+  out <- news_example$sample
+  stopifnot(identical(assigned$url, out$assignments$url))
 }
-# Count the page outcomes separately from reader assignments.
 c(assignments = nrow(out$assignments), pages = nrow(out$pages),
-  extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
-#> assignments 12   pages 11   extracted 10   failures 1
+  extracted = sum(!is.na(out$pages$characters)), failures = sum(!is.na(out$pages$error)))
+#> assignments 12   pages 11   extracted 11   failures 0
 ```
 
-## 5. Match shared text back to reader B
+## 5. Match shared results back to reader B
 
 ```{r reader-results}
-# Matching by URL preserves the draw order and the failed assignment.
+# Matching by URL preserves draw order even if some pages fail.
 b <- subset(out$assignments, reader == "B")
 positions <- match(b$url, out$pages$url)
-b$text <- out$pages$text[positions]
-b$error <- out$pages$error[positions]
 knitr::kable(data.frame(draw = b$draw, page = positions,
-                        opening = substr(b$text, 1, 40), error = b$error))
-#> draw  page  opening         error
-#>    1     6  Example page 6  NA
-#>    2     7  Example page 7  NA
-#>    3     1  Example page 1  NA
-#>    4     8  NA              No paragraphs found
+                        characters = out$pages$characters[positions],
+                        error = out$pages$error[positions]))
+#> draw  page  characters  error
+#>    1     6        4937  NA
+#>    2     7       12202  NA
+#>    3     1        7088  NA
+#>    4     8        9286  NA
 ```
 
-B's third draw reuses A's first page. The offline example keeps B's
-fourth draw even though extraction failed. Live outcomes will vary.
+B's third draw reuses A's first page. All 11 URLs returned paragraphs
+in the recorded run. A failed request would keep its assignment and
+record an error instead of a character count.

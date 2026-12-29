@@ -6,3 +6,4 @@
 ^manual\.pdf$
 ^vignettes/.*[.]md$
 ^vignettes/.*_files$
+^data-raw$

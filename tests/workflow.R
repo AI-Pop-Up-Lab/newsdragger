@@ -23,7 +23,7 @@ stopifnot(all(daily$coverage$matches == 1), nrow(daily$articles) == 1L,
           daily$articles$slot == "20260826000000")
 
 # The offline example retains every candidate for these two domains.
-x <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+x <- news_example$inventory
 diet <- c("foxnews.com", "cnn.com")
 stopifnot(identical(x$coverage$slot, substr(files, 1, 14)),
           sum(x$coverage$matches) == 56370,
@@ -85,3 +85,11 @@ unused <- tempfile()
 again <- collect_sample(day, list(A = "example.org", B = "example.org"),
                             c(A = 1, B = 1), cache = unused, inventory = daily)
 stopifnot(identical(reuse, again), !dir.exists(unused))
+
+# Recreate both bundled draws and ensure every stored page belongs to
+# the selected addresses. Publisher bodies must stay out of the dataset.
+stopifnot(identical(a$url, news_example$individual$url),
+          identical(batch$assignments$url, news_example$sample$assignments$url),
+          identical(unique(batch$assignments$url), news_example$sample$pages$url),
+          !("text" %in% names(news_example$individual)),
+          !("text" %in% names(news_example$sample$pages)))

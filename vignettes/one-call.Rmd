@@ -12,11 +12,11 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-To regenerate this page from the repository root with newsdragger,
+To regenerate this page from the repository root with newsdragger 0.1.1 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/one-call.Rmd", "github_document")`.
 The default run is offline. Add `params = list(live = TRUE)` to the
-render call to download missing archives and request selected pages.
+render call to request just the first selected page. No archives are downloaded.
 
 ```{r setup, include=FALSE}
 # Running chunks directly outside render() also defaults to offline mode.
@@ -52,30 +52,22 @@ data.frame(day, publisher = diet)
 #> 2026-08-26  cnn.com
 ```
 
-The live workflow is one call to `collect_news()`. For this walkthrough
-we keep the inventory separately so we can count all eligible URLs.
-Passing it to `collect_news()` skips a second download and parse.
-For a standalone live call, omit `inventory` and set `fetch = TRUE`.
+Use the packaged day to run the whole draw without a metadata download.
+For a different day or diet, omit `inventory` and supply the new inputs.
 
 ```{r inventory}
-if (params$live) {
-  # Read about 501 MiB of GDELT metadata, reusing cached archives.
-  inventory <- build_inventory(day, country = "US", cache = cache)
-} else {
-  # All 96 match counts and all 207 URLs for the two sources are bundled.
-  inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
-}
+inventory <- news_example$inventory
 stopifnot(nrow(inventory$coverage) == 96L)
 c(slots = nrow(inventory$coverage), eligible = nrow(candidates(inventory, diet)))
 #> slots 96   eligible 207
 ```
 
 ```{r draw}
-# Set the seed immediately before the draw. Only the live run visits publishers.
+# Set the seed immediately before the draw. Keep the draw separate from the optional single request.
 set.seed(26)
 result <- collect_news(
   day = day, country = "US", diet = diet, k = 5L,
-  inventory = inventory, cache = cache, fetch = params$live
+  inventory = inventory, cache = cache, fetch = FALSE
 )
 stopifnot(length(unique(result$url)) == 5L)
 # Inspect the actual return columns and publisher mix before fetching more data.
@@ -99,24 +91,11 @@ requests. We match by URL so a different draw cannot silently inherit
 another page's result. The snapshot contains no publisher text.
 
 ```{r measurements}
-if (params$live) {
-  # Failed pages remain in the result and have missing text.
-  characters <- nchar(result$text)
-  errors <- result$error
-} else {
-  # Historical observations, in the order of the original requests.
-  recorded_urls <- c(
-    "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb",
-    "https://www.foxnews.com/opinion/aoc-says-woke-1-crazy-democrats-owe-voters-explanation",
-    "https://www.foxnews.com/media/wounded-marines-relive-harrowing-kabul-airport-attack-explosive-fox-nation-documentary",
-    "https://us.cnn.com/2026/08/26/politics/guillotine-near-us-capitol-philan-tam-duy-le",
-    "https://www.foxnews.com/food-drink/dog-treat-founder-eats-her-own-products-even-packs-them-her-kids-lunches"
-  )
-  position <- match(result$url, recorded_urls)
-  stopifnot(!anyNA(position))
-  characters <- c(5864L, 5711L, 5005L, 3956L, 5412L)[position]
-  errors <- rep(NA_character_, 5L)
-}
+recorded <- news_example$individual
+position <- match(result$url, recorded$url)
+stopifnot(!anyNA(position))
+characters <- recorded$characters[position]
+errors <- recorded$error[position]
 knitr::kable(data.frame(result[c("slot", "publisher")], characters, error = errors),
              row.names = FALSE, format.args = list(big.mark = ","))
 #> slot            publisher    characters  error
@@ -133,7 +112,11 @@ boilerplate. Inspect the first URL and, when available, its opening text.
 ```{r inspect}
 result$url[1]
 #> https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb
-if (params$live) print(substr(result$text[1], 1, 200))
+# Live mode makes just one publisher request. It leaves the saved results intact.
+if (params$live) {
+  one <- fetch_articles(result[1, ])
+  print(data.frame(error = one$error, opening = substr(one$text, 1, 200)))
+}
 ```
 
 ### How many URLs passed each stage?
@@ -141,7 +124,7 @@ if (params$live) print(substr(result$text[1], 1, 200))
 ```{r stages}
 # The offline snapshot omits unrelated sources. Use the distinct URL
 # count recorded before filtering it, not the sum of quarter-hour counts.
-us_urls <- if (params$live) nrow(inventory$articles) else 56370L
+us_urls <- unname(news_example$totals["urls"])
 pool <- candidates(inventory, diet)
 
 # Keep the publisher order explicit so Fox News always appears first.

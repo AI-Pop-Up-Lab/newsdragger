@@ -8,7 +8,7 @@ GDELT metadata **before** it requests any article text.
 
 ## Install from GitHub
 
-[Release 0.1.0](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.0) includes all four rendered guides and a full-day offline example.
+[Release 0.1.1](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.1) includes all four rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -63,14 +63,24 @@ URLs and one CNN URL. Those proportions can change with the seed.
 
 ## Try the full day offline
 
-The bundled snapshot contains the 96 US match counts and all 207 eligible
-URLs for these two domains. It omits article bodies and other publishers.
-For a different diet or date, build a fresh inventory.
+After `library(newsdragger)`, the built-in `news_example` dataset loads
+on first use. It contains all 96 match counts, 207 eligible URLs for the
+two outlets, the individual draw, the three-reader assignments and real
+retrieval measurements. Publisher text stays out of the download.
+
+```r
+library(newsdragger)
+news_example$totals
+news_example$individual[c("publisher", "characters", "error")]
+news_example$sample$pages[c("characters", "error")]
+```
+
+Recreate both draws without a network connection.
 
 ```r
 library(newsdragger)
 day <- "2026-08-26"
-snapshot <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+snapshot <- news_example$inventory
 
 # One persona draws five URLs across the two sources combined.
 diet <- c("foxnews.com", "cnn.com")
@@ -85,6 +95,17 @@ set.seed(7)
 group <- collect_sample(day, diets, counts, inventory = snapshot)
 table(group$assignments$reader, group$assignments$publisher)
 length(unique(group$assignments$url))  # 11 pages for 12 assignments
+```
+
+## Try one live page
+
+This uses the first recorded draw and makes one publisher request.
+No GDELT downloads or API keys are needed.
+
+```r
+one <- fetch_articles(news_example$individual[1, c("slot", "publisher", "url")])
+one$error
+substr(one$text, 1, 200)
 ```
 
 ## Choose how much to download
@@ -234,6 +255,26 @@ The [GKG field guide](https://data.gdeltproject.org/documentation/GDELT-Global_K
 describes the source fields. The [archive reader](R/day.R) documents
 which fields are retained and how to reproduce the daily inventory.
 
+## Suggested citation
+
+**APA**
+
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+
+**BibTeX**
+
+```bibtex
+@Manual{cerina_jonaitis_2026_newsdragger,
+  title   = {{NewsDragger}},
+  author  = {Roberto Cerina and Danielius Jonaitis},
+  year    = {2026},
+  note    = {R package version 0.1.1},
+  url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
+}
+```
+
+In R, use `citation("newsdragger")` to cite the installed version.
+
 ## Regenerate the package artifacts
 
 Run from the checkout root. The [MIT license](LICENSE.md) accompanies
@@ -242,23 +283,12 @@ documentation for every function.
 
 ### Offline vignette data
 
-This is the complete recipe for `inst/extdata/us-day.rds`. It reads the
-96 original ZIPs from the cache or downloads missing ones from GDELT.
-It makes no publisher requests. Set `GDELT_CACHE` to reuse another cache.
-
-```r
-# Use the checkout's functions even if an older package is installed.
-source("R/day.R")
-source("R/sample.R")
-cache <- Sys.getenv("GDELT_CACHE", unset = "~/gdelt-cache")
-snapshot <- build_inventory("2026-08-26", country = "US", cache = cache)
-
-# Preserve full-day coverage counts but store only the example diet's URLs.
-snapshot$articles <- candidates(snapshot, c("foxnews.com", "cnn.com"))
-rownames(snapshot$articles) <- NULL
-stopifnot(nrow(snapshot$coverage) == 96L, nrow(snapshot$articles) == 207L)
-saveRDS(snapshot, "inst/extdata/us-day.rds", version = 2)
-```
+The [refresh script](data-raw/news_example.R) builds
+`data/news_example.rda` from the 96 GDELT archives and measures the
+five individual and eleven distinct sample pages. To refresh deliberately,
+run `Rscript data-raw/news_example.R` after installation. Set
+`GDELT_CACHE` to reuse existing ZIPs. Publisher responses can change.
+Rendering the offline guides never runs this script.
 
 ### R help and PDF
 

@@ -1,8 +1,8 @@
 One persona, one UTC day, step by step
 ================
 
-To regenerate this page from the repository root with newsdragger,
-knitr, rmarkdown and Pandoc installed, run
+To regenerate this page from the repository root with newsdragger 0.1.1
+or later, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`. The
 default run is offline. Add `params = list(live = TRUE)` to the render
 call to download missing archives and request selected pages.
@@ -61,7 +61,7 @@ untouched.
 ``` r
 if (!params$live) {
   # This snapshot contains no publisher text.
-  inventory <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+  inventory <- news_example$inventory
 }
 ```
 
@@ -201,9 +201,12 @@ if (params$live) {
   characters <- nchar(result$text)
   errors <- result$error
 } else {
-  # Recorded for the five URLs in the order shown above.
-  characters <- c(5864L, 5711L, 5005L, 3956L, 5412L)
-  errors <- rep(NA_character_, 5L)
+  # Match by address so a changed draw cannot inherit another page's outcome.
+  recorded <- news_example$individual
+  position <- match(draw$url, recorded$url)
+  stopifnot(!anyNA(position))
+  characters <- recorded$characters[position]
+  errors <- recorded$error[position]
 }
 knitr::kable(data.frame(draw = seq_len(nrow(draw)), source = draw$publisher,
                         characters, error = errors))
