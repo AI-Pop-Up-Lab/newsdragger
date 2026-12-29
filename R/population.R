@@ -1,0 +1,156 @@
+#' Assign articles to multiple readers sharing a day and country
+#'
+#' @inheritParams sample_articles
+#' @param diets Named list of character vectors of exact publisher domains.
+#'   Each unique name is a reader ID. List order determines draw order.
+#' @param k Named numeric vector of positive whole numbers, one per reader
+#'   ID. The order of this vector does not matter.
+#' @return A data frame of reader, draw (within-reader position), slot,
+#'   publisher and url. The same URL may occur for multiple readers.
+#' @details Set the seed once before sampling. The random stream advances
+#'   across readers. Weight vectors, if supplied, are shared across readers.
+#' @export
+sample_population <- function(inventory, diets, k, popularity_weights = NULL,
+                              publisher_weights = NULL) {
+  ids <- names(diets)
+  # Match counts by ID so sorting a survey table cannot swap readers' diets.
+  if (!is.list(diets) || !length(diets) || is.null(ids) || anyNA(ids) ||
+      any(!nzchar(ids)) || anyDuplicated(ids) || !is.numeric(k) ||
+      anyDuplicated(names(k)) || !setequal(ids, names(k)))
+    stop("Give each diet and k value a matching, unique reader ID.")
+
+  # Index the full inventory once. For each reader we only need the row
+  # numbers for their sources, sorted back into the original archive order.
+  articles <- inventory$articles
+  index <- split(seq_len(nrow(articles)), articles$publisher)
+  assignments <- vector("list", length(ids))
+  for (i in seq_along(ids)) {
+    diet <- diets[[i]]
+    stopifnot(is.character(diet))
+    positions <- sort(unlist(index[unique(tolower(diet))], use.names = FALSE))
+    subset <- list(articles = articles[positions, , drop = FALSE])
+    # Each reader starts with a fresh pool. Never remove a previous
+    # reader's selections, and never reset the seed inside this loop.
+    selected <- sample_articles(subset, diet, k[[ids[i]]],
+                                popularity_weights, publisher_weights)
+    assignments[[i]] <- data.frame(reader = ids[i], draw = seq_len(nrow(selected)),
+                                   selected, row.names = NULL)
+  }
+  do.call(rbind, assignments)
+}
+
+#' Retrieve shared pages once across a population
+#'
+#' @param assignments Data frame returned by [sample_population()].
+#' @param workers Positive whole number of parallel R processes requested.
+#'   Defaults to serial retrieval. At most one process per selected publisher
+#'   is used. Each publisher's pages are requested sequentially.
+#' @return A list with assignments (all draws, unchanged) and pages (one
+#'   row per URL in first-draw order with url, text and error). Match on
+#'   url to attach results to a reader. No persistent page cache is created.
+#' @export
+fetch_population <- function(assignments, workers = 1L) {
+  plan <- page_queue(assignments, workers)
+  queue <- plan$queue
+  jobs <- plan$jobs
+  workers <- plan$workers
+  if (workers == 1L) {
+    pages <- fetch_articles(queue["url"])
+  } else {
+    # Socket workers also work on Windows. Hand out one publisher at a
+    # time so a busy source never receives simultaneous requests from us.
+    cluster <- parallel::makeCluster(workers)
+    on.exit(parallel::stopCluster(cluster))
+    parts <- parallel::parLapplyLB(cluster, jobs, fetch_articles, chunk.size = 1L)
+    pages <- do.call(rbind, parts)
+    # Completion order must not affect the table returned to the caller.
+    pages <- pages[match(queue$url, pages$url), , drop = FALSE]
+  }
+  rownames(pages) <- NULL
+  list(assignments = assignments, pages = pages)
+}
+
+#' Sample a population for one UTC day and optionally retrieve shared pages
+#'
+#' @inheritParams collect_news
+#' @inheritParams sample_population
+#' @inheritParams fetch_population
+#' @param k Named numeric vector of daily counts, one per reader ID.
+#' @return A list with assignments from [sample_population()] and pages
+#'   from [fetch_population()]. With fetch disabled, pages is NULL.
+#' @export
+collect_population <- function(day, diets, k, country = "US", fetch = FALSE,
+                               workers = 1L, cache = tempdir(), popularity_weights = NULL,
+                               publisher_weights = NULL, inventory = NULL) {
+  stopifnot(is.logical(fetch), length(fetch) == 1L, !is.na(fetch))
+  # Parse the day's archives once for everyone with this location filter.
+  inventory <- resolve_day(day, country, cache, inventory)
+  assignments <- sample_population(inventory, diets, k, popularity_weights,
+                                   publisher_weights)
+  # Finish every draw before starting workers. Parallelism affects only I/O.
+  if (fetch) return(fetch_population(assignments, workers))
+  list(assignments = assignments, pages = NULL)
+}
+
+#' Prepare the shared publisher queues
+#'
+#' @inheritParams fetch_population
+#' @return A list containing the distinct queue, jobs grouped by publisher
+#'   and the number of workers that can be used.
+#' @keywords internal
+page_queue <- function(assignments, workers) {
+  stopifnot(is.numeric(workers), length(workers) == 1L, is.finite(workers),
+            workers >= 1, workers == floor(workers), nrow(assignments) > 0L)
+  # Remove repeats only from the download queue, never from assignments.
+  queue <- assignments[!duplicated(assignments$url), c("publisher", "url")]
+  jobs <- split(queue["url"], queue$publisher)
+  workers <- min(workers, length(jobs))
+  list(queue = queue, jobs = jobs, workers = workers)
+}
+
+#' Estimate when each reader's selected pages will finish
+#'
+#' @param assignments A single draw from [sample_articles()] or a group
+#'   from [sample_population()]. A single draw uses serial retrieval.
+#' @param seconds_per_page Assumed positive seconds per page including
+#'   transfer and extraction. Use elapsed serial fetch time divided by
+#'   pages attempted on a comparable run.
+#' @inheritParams fetch_population
+#' @return A data frame with reader ID, number of pages, solo_seconds
+#'   (serial time in isolation) and ready_seconds (time from the start of
+#'   retrieval to the reader's last completed page). The largest ready time
+#'   estimates batch duration. Excludes metadata, worker startup and saving.
+#' @details No network requests are made. All pages are assumed to take
+#'   equally long. Shared pages finish at the same time for every reader.
+#'   The batch function returns only after all readers finish.
+#' @export
+estimate_fetch <- function(assignments, seconds_per_page, workers = 1L) {
+  stopifnot(is.numeric(seconds_per_page), length(seconds_per_page) == 1L,
+            is.finite(seconds_per_page), seconds_per_page > 0)
+  if (is.null(assignments$reader)) {
+    # fetch_articles() always processes one person's pages in draw order.
+    assignments$reader <- "individual"
+    workers <- 1L
+  }
+  plan <- page_queue(assignments, workers)
+  urls <- plan$queue$url
+  finish <- seq_along(urls) * seconds_per_page
+  if (plan$workers > 1L) {
+    # Give each publisher to the next free worker. Track when each page
+    # finishes, since a reader may need only the first page in a long job.
+    free <- numeric(plan$workers)
+    positions <- split(seq_along(urls), plan$queue$publisher)
+    for (job in positions) {
+      worker <- which.min(free)
+      finish[job] <- free[worker] + seq_along(job) * seconds_per_page
+      free[worker] <- max(finish[job])
+    }
+  }
+  # Look up shared pages once, then take the latest finish for each reader.
+  ids <- unique(assignments$reader)
+  times <- finish[match(assignments$url, urls)]
+  by_reader <- split(times, factor(assignments$reader, levels = ids))
+  pages <- lengths(by_reader)
+  data.frame(reader = ids, pages = pages, solo_seconds = pages * seconds_per_page,
+             ready_seconds = vapply(by_reader, max, numeric(1)), row.names = NULL)
+}

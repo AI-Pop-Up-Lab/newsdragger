@@ -1,4 +1,6 @@
-__pycache__/
-*.egg-info/
-.venv/
-build/
+.Rhistory
+.Rproj.user/
+.RData
+*.Rcheck/
+*.tar.gz
+inst/doc/

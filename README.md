@@ -1,163 +1,263 @@
-# NewsDragger <img src="man/figures/logo.png" align="right" width="180" alt="NewsDragger logo, a robot pulling a trolley full of newspapers">
+# newsdragger
 
-NewsDragger collects a day or a week of news for language model personas. It finds article URLs in GDELT’s Global Knowledge Graph (GKG), downloads publisher pages and saves the extracted text alongside the original metadata.
+Model a day of possible news exposure in R. Give each reader a list of
+publishers and a daily article count. The package samples URLs from
+GDELT metadata **before** it requests any article text.
 
-Part of the AI Pop-Up Lab project family with [SynthFrame](https://github.com/AI-Pop-Up-Lab/synthframe).
+## Install from GitHub
 
-<br clear="right">
+Run these commands in R 4.1 or later. No local checkout is needed.
 
-## Where does the article sit in the graph?
-
-The [GDELT Global Knowledge Graph](https://gdeltproject.org/data.html) connects documents through the people, organizations, places and themes they mention. **Each web article has a record that points back to the publisher’s page.** The record describes the story. NewsDragger follows the URL to retrieve the article text.
-
-```mermaid
-flowchart LR
-    A["Article A · example.nl<br/>Berlin opens a rail link"]
-    B["Article B · example.org<br/>Berlin hosts a climate summit"]
-    A -->|mentions| P(["Berlin · Germany · GM"])
-    B -->|mentions| P
-    A -->|covers| T(["Rail transport"])
-    B -->|covers| U(["Climate policy"])
-    A -->|names| O(["Deutsche Bahn"])
-    classDef story fill:#edf4ff,stroke:#38649b,color:#142e51
-    classDef entity fill:#e6f6f1,stroke:#237966,color:#103e36
-    classDef shared fill:#fff1df,stroke:#b76020,color:#713309,stroke-width:2px
-    class A,B story
-    class T,U,O entity
-    class P shared
+```r
+# Install remotes once. It will install missing package dependencies.
+install.packages("remotes")
+remotes::install_github("AI-Pop-Up-Lab/newsdragger", upgrade = "never")
+library(newsdragger)
 ```
 
-*Figure 1. Two fictional articles share a place. A search for `--country GM` selects both because Berlin is in Germany. Adding `--domain example.nl` selects only article A. The arrows represent mentions in the articles.*
+[Try the full day offline](#try-the-full-day-offline) or open a guide below.
+To browse the guides inside R, install Pandoc and run this optional
+installation with vignette building enabled.
 
-### From a publisher’s page to a GKG record
-
-| Stage | What happens |
-| --- | --- |
-| 1. Find the story | GDELT monitors news outlets worldwide. Its [web crawlers](https://blog.gdeltproject.org/how-gdelt-3-0s-crawler-architecture-uses-realtime-global-network-monitoring-to-learn-and-adapt-its-global-url-routing/) request article URLs from publishers. Coverage depends on which pages GDELT discovers and can access. |
-| 2. Describe the story | GDELT analyzes the page for names, places, themes and tone. It identifies geographic mentions such as Berlin and assigns a country code to each resolved location. |
-| 3. Publish the record | GDELT releases [GKG updates every 15 minutes](https://gdeltproject.org/data.html). The graph arrives as zipped tables. Each row describes a document, and shared field values connect stories as in Figure 1. |
-| 4. Retrieve the text | NewsDragger filters the rows, then requests each selected URL from the publisher. A page may have changed, moved or become inaccessible since GDELT analyzed it. |
-
-**Inside article A’s row** · Selected [GKG fields][source-fields], simplified for readability
-
-| GKG field | Illustrative value | How NewsDragger uses it |
-| --- | --- | --- |
-| `SourceCommonName` | `example.nl` | Matches `--domain` and supplies `source` |
-| `DocumentIdentifier` | `https://example.nl/berlin-rail` | Supplies the URL for deduplication and download |
-| `V2Locations` | `…#Berlin, Germany#GM#…` | Matches `--country GM` against the location code |
-| `V2Organizations` | Deutsche Bahn | Preserves organization mentions in `organizations` |
-
-## Quick start
-
-From the repository root, use Python 3.10 or later. These commands set up a virtual environment on Linux or macOS and try five articles from yesterday’s archives.
-
-```bash
-# Create and activate an isolated Python environment.
-python -m venv .venv
-source .venv/bin/activate
-
-# Install the local checkout and its dependencies.
-python -m pip install -e .
-
-# Try up to five URLs from nos.nl and its subdomains.
-newsdragger --domain nos.nl --limit 5
+```r
+install.packages(c("knitr", "rmarkdown"))
+remotes::install_github("AI-Pop-Up-Lab/newsdragger", build_vignettes = TRUE,
+                        force = TRUE, upgrade = "never")
+browseVignettes("newsdragger")
 ```
 
-Look in **`data/output/`** for the articles. Each line in the JSON Lines file contains one article, with its body in `text`.
+| Who are you modelling? | Walk through the decisions | Run the workflow |
+|---|---|---|
+| One persona | [Step by step](vignettes/steps.Rmd) | [One call](vignettes/one-call.Rmd) |
+| A population | [Step by step](vignettes/population-steps.Rmd) | [One call](vignettes/population-one-call.Rmd) |
 
-## Case study
+[PDF reference manual](manual.pdf) · [R source](R) · [Offline tests](tests/workflow.R)
 
-[US news, August 26–September 1, 2026](vignettes/vignette_us_2026.md) · [Runnable Python source](vignettes/vignette_us_2026.py)
+## What happens to a day of news?
 
-[Inspect the first 12 records before filtering](vignettes/vignette_us_2026.md#inspect-the-unfiltered-records) and see why 659 of the first archive’s 1,271 records pass the US location filter.
-
-## Pipeline arguments
-
-**Supply at least one of `--domain` and `--country`.** When you supply both, each record must match both. The installed command `newsdragger` and `python scripts/run.py` accept the same arguments.
-
-| Argument | Accepted values | Default | Effect |
-| --- | --- | --- | --- |
-| `--domain` | Publisher hostname or suffix, e.g. `nos.nl`, `nl`, `.nl` | All publishers | Matches the [source domain][source-fields] and its subdomains. Ignores case and leading dots. Omit the protocol and path. |
-| `--country` | One [FIPS 10-4 country code][codes], e.g. `US`, `NL` or `GM` | All locations | Looks for the uppercased code between `#` delimiters in [GDELT’s location field][locations]. The publisher can be based anywhere. |
-| `--days` | Exactly `1` or `7` | `1` | Number of UTC calendar days, including the end date. |
-| `--end` | ISO calendar date, e.g. `2025-05-04` (`YYYY-MM-DD`) | Yesterday in UTC | Last day of the archive window. Article publication dates can differ. |
-| `--limit` | Integer ≥ 1 | Unlimited | Stops after this many unique article URL attempts. Failed attempts count. |
-| `--data-dir` | Writable directory path, relative or absolute | `data/` in the working directory | Creates `input/`, `processed/` and `output/` beneath this path. |
-| `-h`, `--help` | No value | Off | Prints usage and exits without downloading anything. |
-
-Use the [GDELT country lookup][codes] for geography. For example, Germany uses `GM` in the GKG and `.de` in web addresses. The remaining options control NewsDragger locally. Country codes and domains are matched as strings. A typo can produce zero matches. **Start with a small limit** because an unrestricted run can request many publisher pages.
-
-### Example runs
-
-| Goal | Command |
-| --- | --- |
-| Try ten articles mentioning the US from yesterday | `newsdragger --country US --limit 10` |
-| Try twenty articles from .nl domains over the last seven complete UTC days | `newsdragger --domain nl --days 7 --limit 20` |
-| Collect US mentions on nos.nl from 28 April through 4 May 2025 | `newsdragger --domain nos.nl --country US --days 7 --end 2025-05-04` |
-| Save a single day’s collection under a custom directory | `newsdragger --domain nos.nl --end 2025-05-04 --data-dir ./archive` |
-
-## How a run works
+The numbers below come from **26 August 2026 UTC**. The example reader
+follows Fox News and CNN and has five opportunities to read.
 
 ```mermaid
 flowchart TD
-    A["Select 1 or 7 UTC days"] --> B["List GKG archives in date order"]
-    B -.-> M[("Input · archive URLs")]
-    B --> C["Read archives and apply publisher and location filters"]
-    C --> D["Keep the first match for each URL"]
-    D -.-> P[("Processed · article metadata")]
-    D --> E["Download the publisher page and extract text with Trafilatura"]
-    E -->|Text found| O[("Output · metadata and text")]
-    E -->|Request failed or no text| F[("Processed · error log")]
-    C -->|Download or ZIP failure| F
-    classDef step fill:#edf4ff,stroke:#38649b,color:#142e51
-    classDef file fill:#e6f6f1,stroke:#237966,color:#103e36
-    classDef error fill:#fff1df,stroke:#b76020,color:#713309
-    class A,B,C,D,E step
-    class M,P,O file
-    class F error
+  A["96 GDELT metadata ZIPs"] --> B["Filter for US mentions and keep distinct URLs"]
+  B --> C["56,370 URLs across 5,033 sources"]
+  C --> D["Reader's diet"]
+  D --> E["foxnews.com · 105"]
+  D --> F["cnn.com · 102"]
+  E --> G["207 eligible URLs"]
+  F --> G
+  G --> H["Sample 5 without replacement"]
+  H --> I{"Fetch text?"}
+  I -->|No · default| J["Return 5 metadata rows"]
+  I -->|Yes| K["Request 5 pages and retain any errors"]
 ```
 
-*Figure 2. From GDELT archives to article text. Dotted arrows show files written along the way. Each unique matching URL counts toward the limit, whether extraction succeeds or fails. The collector continues after logged failures until it reaches the limit or runs out of archives.*
+**Figure 1.** Only the last branch contacts publishers. All five pages
+returned paragraphs in the live test. The sample contained four Fox News
+URLs and one CNN URL. Those proportions can change with the seed.
 
-### Article text extraction
+## Try the full day offline
 
-We selected Trafilatura to preserve the article body while excluding unrelated page content across a diverse set of publishers. Precision is the proportion of extracted text that belongs to the article. Recall is the proportion of the article’s text that the extractor recovers. In a news-specific evaluation, [Dallabetta et al. (2024)](https://alanakbik.github.io/research/fundus) reported mean recall of 96.85% and a mean F1 score of 93.62% for Trafilatura 1.12.0. In a separate [benchmark of 990 web documents maintained by the Trafilatura project](https://trafilatura.readthedocs.io/en/latest/evaluation.html), Trafilatura 2.3.0 in standard mode achieved higher recall than Newspaper4k 0.9.6 (94.6% versus 73.9%) and higher precision (90.6% versus 87.8%). High recall is particularly important for this corpus because omitted passages may contain qualifications or opposing views. These estimates apply to the benchmark datasets, and extraction quality on the NewsDragger corpus remains unmeasured.
+The bundled snapshot contains the 96 US match counts and all 207 eligible
+URLs for these two domains. It omits article bodies and other publishers.
+For a different diet or date, build a fresh inventory.
 
-## Files and exit codes
+```r
+library(newsdragger)
+day <- "2026-08-26"
+snapshot <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
 
-The four files share a name built from the start date, end date and UTC run timestamp. Paths below are relative to `--data-dir`.
+# One persona draws five URLs across the two sources combined.
+diet <- c("foxnews.com", "cnn.com")
+set.seed(26)
+reader <- collect_news(day, diet, k = 5, inventory = snapshot)
+reader[c("slot", "publisher", "url")]
 
-| Path | Contents |
-| --- | --- |
-| `input/<run>.txt` | All selected archive URLs, including any left unread when the limit is reached |
-| `processed/<run>.jsonl` | One record per attempted URL with GDELT identifiers, date, source, URL, themes, locations, people, organizations, tone, image and quotations |
-| `output/<run>.jsonl` | Successful records with an additional `text` field extracted by Trafilatura |
-| `processed/<run>.errors.jsonl` | Failed archive or article URL and error message |
+# Each reader has a separate pool. Match daily counts to diets by ID.
+diets <- list(A = diet, B = "foxnews.com", C = "cnn.com")
+counts <- c(A = 5, B = 4, C = 3)
+set.seed(7)
+group <- collect_population(day, diets, counts, inventory = snapshot)
+table(group$assignments$reader, group$assignments$publisher)
+length(unique(group$assignments$url))  # 11 pages for 12 assignments
+```
 
-| Exit code | Meaning | What to check |
-| --- | --- | --- |
-| `0` | Completed without logged failures, possibly with zero matches | Check the output count and review text for incomplete pages. |
-| `1` | Collection failed or completed with errors | Check the terminal and error log. A master list failure or empty archive window can stop the run before files exist. |
-| `2` | Invalid arguments | Run `newsdragger --help`. |
+## Choose how much to download
 
-Each invocation runs once. Schedule repeated invocations externally. Exact URL deduplication applies within each run only. Git ignores generated files under the default data directories.
+| Goal | Call | Network activity |
+|---|---|---|
+| Explore a new day | `inv <- build_inventory(day, "US", cache = "~/gdelt-cache")` | Missing GDELT ZIPs only |
+| Find a domain | `publishers(inv, "Fox News")` | None |
+| Inspect eligible rows | `candidates(inv, diet)` | None |
+| Retrieve one approved draw | `fetch_articles(reader)` | One request per row |
+| Retrieve a group preview | `fetch_population(group$assignments, workers = 2)` | One request per distinct URL |
+| Run one persona end to end | `collect_news(day, diet, 5, fetch = TRUE)` | Metadata and five selected pages |
+| Run a population end to end | `collect_population(day, diets, counts, fetch = TRUE, workers = 2)` | Shared metadata and distinct selected pages |
 
-## Code guide
+The example day used about 501 MiB of compressed metadata. By default
+ZIPs live in the R session's temporary directory. Set `cache` to a
+persistent folder to reuse them. A missing download stops the run.
+Rerun with the same cache to resume. Remove a damaged ZIP before retrying.
+To skip parsing as well, save the inventory with `saveRDS()` and supply
+it through `inventory` on a later call.
 
-| File | Responsibility |
-| --- | --- |
-| [scripts/run.py](scripts/run.py) | Launch the installed pipeline from the checkout |
-| [cli.py](scripts/newsdragger/cli.py) | Parse options, compute dates, coordinate downloads and report results |
-| [gdelt.py](scripts/newsdragger/gdelt.py) | Select archives, filter records and parse tone fields |
-| [articles.py](scripts/newsdragger/articles.py) | Fetch publisher HTML and extract article text with Trafilatura, excluding reader comments |
-| [storage.py](scripts/newsdragger/storage.py) | Create run paths and write JSON Lines |
-| [Offline tests](tests/test_pipeline.py) | Run with `python -m unittest discover -s tests` |
-| [Jonaitis prototypes](scripts/prototype-jonaitis/) | Original script and notebook preserved for reference |
+## How long will each reader wait?
 
-## License
+```r
+# Use a measured average from a comparable serial run when available.
+# These examples assume two seconds per page and make no web requests.
+estimate_fetch(reader, seconds_per_page = 2)
+estimate_fetch(group$assignments, seconds_per_page = 2, workers = 2)
+```
 
-[MIT License](LICENSE)
+| Reader | Pages | Alone, serial | Last page ready in the group |
+|---|---:|---:|---:|
+| A | 5 | 10 s | 6 s |
+| B | 4 | 8 s | 12 s |
+| C | 3 | 6 s | 10 s |
 
-[codes]: https://gdeltproject.org/data/lookups/FIPS.country.txt
-[source-fields]: https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf#page=6
-[locations]: https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf#page=8
+With two workers the example batch takes an estimated **12 seconds**
+versus **22 seconds** for the 11 unique pages in sequence. B waits
+behind earlier Fox News requests. The batch returns once everyone is
+ready. These estimates assume equal page times and exclude metadata,
+worker startup and saving. To calibrate, time an approved serial draw
+with `system.time(result <- fetch_articles(reader))[["elapsed"]] / nrow(reader)`.
+
+## How often is metadata collected?
+
+| Scope | Downloads | Parsing |
+|---|---|---|
+| First run with an empty cache | 96 ZIPs for the day | Once for the entire group |
+| Another run using the same cache | Only missing ZIPs | Repeats for the new call |
+| Supply the saved inventory | None | None |
+
+```r
+# Run once for a day and country. Retain the full inventory for new diets.
+inv <- build_inventory(day, "US", cache = "~/gdelt-cache")
+saveRDS(inv, "us-2026-08-26.rds")
+# Reuse it for both entry points, even across R sessions.
+inv <- readRDS("us-2026-08-26.rds")
+collect_news(day, diet, 5, inventory = inv)
+collect_population(day, diets, counts, inventory = inv)
+```
+
+## Why a separate population function?
+
+```mermaid
+flowchart LR
+  I["One daily inventory"] --> A["A · 5 draws"]
+  I --> B["B · 4 draws"]
+  I --> C["C · 3 draws"]
+  A --> T["12 assignments"]
+  B --> T
+  C --> T
+  T --> U["11 unique URLs"]
+  U --> F["Fox News queue"]
+  U --> N["CNN queue"]
+  F --> P["Shared page table"]
+  N --> P
+```
+
+**Figure 2.** A and B share one article in the offline example. Both
+assignments survive. A URL links each assignment to its text or error.
+
+| Decision | One persona | Population |
+|---|---|---|
+| Sampling | One pool | Index sources once, then draw from a fresh pool per reader |
+| Retrieval | Serial | Serial by default, optionally parallel across publishers |
+| Output | One row per draw | `assignments` and `pages` linked by URL |
+| Failure | Keep the row and record the error | Share the same error across affected readers |
+
+Set `workers` to limit parallel R processes. A publisher's queue runs
+sequentially. With two sources, at most two workers are useful. Sampling
+finishes before workers start. Results are shared within a run only.
+Save the returned object to preserve fetched text.
+
+## What the model assumes
+
+| Choice | Rule | Consequence |
+|---|---|---|
+| Day | Standard GKG slots from 00:00 through 23:45 UTC | Slot time measures archive inclusion. Publication and reading time may differ. |
+| Geography | Match literal `#US#` in V2Locations by default | A story can mention several countries. Use `country = NULL` to skip this filter. Group readers by country. |
+| Source | Use GDELT's lowercase SourceCommonName | Search ignores spaces and punctuation. Sampling requires exact domains. Aliases and subdomains need explicit entries. |
+| Identity | Keep the first occurrence of an exact URL | Alternate URLs and syndicated copies may survive. |
+| Reader | Supply a diet and a positive integer `k` | Readers can share a URL. Each reader sees it at most once. |
+| Exposure | Uniform draw over eligible URLs by default | Higher-volume sources get more chances. No audience or click counts are inferred. |
+| Reproducibility | Set the seed once and keep input order fixed | Changing the order of readers can change later draws. |
+| Text | Prefer paragraphs inside article elements, otherwise use page paragraphs | Scripts do not run. Boilerplate, paywalls and non-news pages can appear. Inspect the results. |
+
+### How weights change the first draw
+
+Each URL starts with weight 1. Multiply its URL score by its publisher
+multiplier, then divide by the sum of remaining weights. Repeat after
+removing each selected URL.
+
+| Publisher | Eligible URLs | Equal weights | CNN multiplier of 2 |
+|---|---:|---:|---:|
+| Fox News | 105 | 105 / 207 = 50.7% | 105 / 309 = 34.0% |
+| CNN | 102 | 102 / 207 = 49.3% | 204 / 309 = 66.0% |
+
+```r
+# Every CNN URL gets double weight. Neither outlet has a guaranteed share.
+set.seed(26)
+sample_articles(snapshot, diet, 5, publisher_weights = c(foxnews.com = 1, cnn.com = 2))
+```
+
+Use `popularity_weights` for externally supplied scores named by exact
+URL. Each supplied vector must cover every eligible key. Zero excludes
+a candidate. Missing, negative or nonfinite scores and pools with fewer
+than `k` positive candidates cause an error.
+
+## Reading the results
+
+| Column | Meaning |
+|---|---|
+| `slot` | First matching UTC archive timestamp, YYYYMMDDhhmmss |
+| `publisher`, `url` | Reported source and original page address |
+| `reader`, `draw` | Population ID and position in that reader's sample |
+| `text`, `error` | Extracted paragraphs or a failure message, with the other field missing |
+
+When `fetch = FALSE`, individual results omit text and error, and the
+population's `pages` is NULL. Failed pages are never replaced with new
+draws. Review the selected URLs and respect publisher access and reuse terms.
+
+The [GKG field guide](https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf)
+describes the source fields. The [archive reader](R/day.R) documents
+which fields are retained and how to reproduce the daily inventory.
+
+## Regenerate the package artifacts
+
+Run from the checkout root. The [MIT license](LICENSE.md) accompanies
+the package license metadata in `LICENSE`. The R source contains the
+documentation for every function.
+
+### Offline vignette data
+
+This is the complete recipe for `inst/extdata/us-day.rds`. It reads the
+96 original ZIPs from the cache or downloads missing ones from GDELT.
+It makes no publisher requests. Set `GDELT_CACHE` to reuse another cache.
+
+```r
+# Use the checkout's functions even if an older package is installed.
+source("R/day.R")
+source("R/sample.R")
+cache <- Sys.getenv("GDELT_CACHE", unset = "~/gdelt-cache")
+snapshot <- build_inventory("2026-08-26", country = "US", cache = cache)
+
+# Preserve full-day coverage counts but store only the example diet's URLs.
+snapshot$articles <- candidates(snapshot, c("foxnews.com", "cnn.com"))
+rownames(snapshot$articles) <- NULL
+stopifnot(nrow(snapshot$coverage) == 96L, nrow(snapshot$articles) == 207L)
+saveRDS(snapshot, "inst/extdata/us-day.rds", version = 2)
+```
+
+### R help and PDF
+
+With roxygen2 and LaTeX installed, rebuild `NAMESPACE`, the help pages in
+`man/` and the [manual](manual.pdf), including internal helpers.
+
+```sh
+Rscript -e 'roxygen2::roxygenise()'
+R_RD4PDF=times,hyper R CMD Rd2pdf --internals --no-preview --force -o manual.pdf .
+```

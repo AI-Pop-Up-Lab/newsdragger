@@ -1,0 +1,70 @@
+---
+title: "A population in one call"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A population in one call}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Preview a day for three readers
+
+The snapshot contains every eligible URL for these diets across the full
+UTC day. The example runs offline and leaves the page table empty.
+
+```{r}
+library(newsdragger)
+# Use the same ID in the list of diets and the vector of daily counts.
+diets <- list(A = c("foxnews.com", "cnn.com"), B = "foxnews.com", C = "cnn.com")
+k <- c(A = 5, B = 4, C = 3)
+snapshot <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+set.seed(7)
+preview <- collect_population("2026-08-26", diets, k, inventory = snapshot)
+# Count assignments separately from the number of pages to request.
+table(preview$assignments$reader)
+length(unique(preview$assignments$url))
+```
+
+| Reader | Media diet | Draws |
+|---|---|---:|
+| A | Fox News and CNN | 5 |
+| B | Fox News | 4 |
+| C | CNN | 3 |
+
+The readers receive 12 assignments. Two readers share a URL, so this
+example needs 11 page requests. The amount saved varies with overlap.
+
+### Estimate page retrieval time
+
+Two seconds per page is an illustrative assumption. Replace it with
+elapsed seconds divided by pages attempted in a comparable serial run.
+The estimate excludes archive processing and worker startup.
+
+```{r timing}
+# Estimate from the existing draw without making any new requests.
+estimate_fetch(preview$assignments, seconds_per_page = 2, workers = 2L)
+```
+
+The last page for A finishes at an estimated 6 seconds, B at 12 and
+C at 10. The batch returns together at roughly 12 seconds. The queues
+share work, so adding reader times would overstate elapsed time.
+
+## Run the full workflow online
+
+```{r live, eval=FALSE}
+# Reuse one daily inventory and request each selected URL once.
+set.seed(7)
+out <- collect_population(
+  day = "2026-08-26", diets = diets, k = k, country = "US",
+  cache = "~/gdelt-cache", fetch = TRUE, workers = 2L
+)
+# Store the assignments and shared page table together for later analysis.
+saveRDS(out, "population-2026-08-26.rds")
+table(is.na(out$pages$error))
+```
+
+If you already approved a preview, use
+`fetch_population(preview$assignments, workers = 2L)` to keep those
+exact draws. The default of one worker avoids process startup for small
+jobs. Two workers can help here because two publishers are represented.
+Higher settings cannot add parallelism for this diet.

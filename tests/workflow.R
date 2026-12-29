@@ -1,0 +1,87 @@
+library(newsdragger)
+
+# Give every quarter-hour a real ZIP with a tiny synthetic GKG member.
+# The same URL in every slot makes cross-archive deduplication observable.
+cache <- tempfile()
+dir.create(cache)
+day <- "2026-08-26"
+files <- basename(archive_urls(day))
+stopifnot(length(files) == 96L, startsWith(files[96], "20260826234500"))
+fields <- rep("", 27)
+fields[c(4, 5, 11)] <- c("Example.org", "https://example.org/a", "1#Boston#US#MA")
+fields[27] <- "end"
+row <- paste(fields, collapse = "\t")
+# Include a different country, a malformed row and an invalid URL.
+old <- setwd(cache)
+writeLines(c(row, sub("#US#", "#CA#", row), "short", sub("https", "ftp", row)), "gkg")
+utils::zip(files[1], "gkg", flags = "-q")
+for (file in files[-1]) file.copy(files[1], file)
+setwd(old)
+stopifnot(nrow(read_gkg(file.path(cache, files[1]), NULL)) == 2L)
+daily <- build_inventory(day, cache = cache)
+stopifnot(all(daily$coverage$matches == 1), nrow(daily$articles) == 1L,
+          daily$articles$slot == "20260826000000")
+
+# The offline example retains every candidate for these two domains.
+x <- readRDS(system.file("extdata", "us-day.rds", package = "newsdragger"))
+diet <- c("foxnews.com", "cnn.com")
+stopifnot(identical(x$coverage$slot, substr(files, 1, 14)),
+          sum(x$coverage$matches) == 56370,
+          publishers(x, "Fox News")$count == 105,
+          nrow(candidates(x, diet)) == 207)
+# Both entry points must consume random numbers in the same order.
+set.seed(26)
+a <- sample_articles(x, diet, 5)
+set.seed(26)
+b <- collect_news(day, diet, 5, inventory = x)
+stopifnot(identical(a, b), !anyDuplicated(a$url))
+
+# A zero excludes every URL from a publisher. Missing scores must fail.
+w <- c(foxnews.com = 0, cnn.com = 1)
+stopifnot(all(sample_articles(x, diet, 5, publisher_weights = w)$publisher == "cnn.com"),
+          inherits(try(sample_articles(x, diet, 103, publisher_weights = w),
+                       silent = TRUE), "try-error"),
+          inherits(try(sample_articles(x, diet, 1, popularity_weights = w),
+                       silent = TRUE), "try-error"))
+# Test paragraph extraction without sending requests to publishers.
+page <- xml2::read_html("<p>Menu</p><article><p>A</p><p>B</p></article>")
+stopifnot(article_text(page) == "A\n\nB", is.na(article_text(xml2::read_html("<div/>"))))
+
+# Readers A and B share one selected URL with this seed. Counts are
+# deliberately listed in a different order to check ID-based matching.
+diets <- list(A = diet, B = "foxnews.com", C = "cnn.com")
+k <- c(C = 3, A = 5, B = 4)
+set.seed(7)
+group <- sample_population(x, diets, k)
+set.seed(7)
+batch <- collect_population(day, diets, k, inventory = x)
+stopifnot(identical(group, batch$assignments), is.null(batch$pages),
+          nrow(group) == 12L, length(unique(group$url)) == 11L,
+          all(group$publisher[group$reader == "B"] == "foxnews.com"),
+          all(group$publisher[group$reader == "C"] == "cnn.com"))
+
+# Replace web addresses with local HTML files to exercise actual worker
+# processes offline. A repeated address points to the same file.
+urls <- unique(group$url)
+paths <- file.path(cache, paste0(seq_along(urls), ".html"))
+for (i in seq_along(paths)) writeLines(sprintf("<p>Page %d</p>", i), paths[i])
+group$url <- paths[match(group$url, urls)]
+serial <- fetch_population(group)
+concurrent <- fetch_population(group, workers = 2L)
+stopifnot(identical(serial, concurrent), identical(serial$assignments, group),
+          identical(serial$pages$text, paste("Page", seq_along(paths))))
+
+# Two seconds is an illustrative input. Verify the last completion time
+# under both scheduling policies, including the shared page.
+stopifnot(estimate_fetch(a, 2)$ready_seconds == 10,
+          max(estimate_fetch(group, 2)$ready_seconds) == 22,
+          identical(estimate_fetch(group, 2, 2)$ready_seconds, c(6, 12, 10)))
+
+# The entire group can reuse the same 96 cached ZIPs. Once an inventory
+# is supplied, even a nonexistent cache is unnecessary.
+reuse <- collect_population(day, list(A = "example.org", B = "example.org"),
+                            c(A = 1, B = 1), cache = cache)
+unused <- tempfile()
+again <- collect_population(day, list(A = "example.org", B = "example.org"),
+                            c(A = 1, B = 1), cache = unused, inventory = daily)
+stopifnot(identical(reuse, again), !dir.exists(unused))
