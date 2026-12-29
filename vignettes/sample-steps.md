@@ -45,14 +45,23 @@ URLs from Fox News and CNN for these examples.
 | `individual` | Five selected URLs with measured character counts and extraction errors  |
 | `sample`     | Twelve reader assignments and retrieval results for eleven distinct URLs |
 
-The package omits article bodies. To see the inputs to the draw, inspect
-the inventory’s four fields and the first row of each table.
+### Inventory for the day
 
 ``` r
 names(news_example$inventory)
 ```
 
     ## [1] "day"      "country"  "coverage" "articles"
+
+``` r
+news_example$inventory[c("day", "country")]
+```
+
+    ## $day
+    ## [1] "2026-08-26"
+    ##
+    ## $country
+    ## [1] "US"
 
 ``` r
 head(news_example$inventory$coverage, 1)
@@ -78,6 +87,80 @@ as.list(news_example$inventory$articles[1, ])
 `coverage` counts all US matches in each archive. The first quarter-hour
 had 659 matches. The first URL from either selected outlet appears in
 the next archive, at 00:15 UTC.
+
+### Individual results
+
+Each row of `individual` represents one draw. The package records the
+number of characters extracted and any error. It omits article bodies.
+Here is the first row with all five fields.
+
+``` r
+as.list(news_example$individual[1, ])
+```
+
+    ## $slot
+    ## [1] "20260826010000"
+    ##
+    ## $publisher
+    ## [1] "foxnews.com"
+    ##
+    ## $url
+    ## [1] "https://www.foxnews.com/media/california-school-district-sued-field-trip-mosque-students-allegedly-donned-muslim-garb"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 5864
+
+### Sample assignments and pages
+
+The sample stores two tables linked by `url`. Select the first page and
+find every reader who drew it.
+
+``` r
+group <- news_example$sample
+names(group)
+```
+
+    ## [1] "assignments" "pages"
+
+``` r
+page <- group$pages[1, ]
+assigned <- group$assignments[group$assignments$url == page$url, ]
+# Print the shared URL once so the other columns fit side by side.
+unique(assigned$url)
+```
+
+    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
+
+``` r
+knitr::kable(assigned[c("reader", "draw", "slot", "publisher")], row.names = FALSE)
+```
+
+| reader | draw | slot           | publisher   |
+|:-------|-----:|:---------------|:------------|
+| A      |    1 | 20260826233000 | foxnews.com |
+| B      |    3 | 20260826233000 | foxnews.com |
+
+The two assignments point to one row in `pages`.
+
+``` r
+as.list(page)
+```
+
+    ## $url
+    ## [1] "https://www.foxnews.com/opinion/why-dolly-parton-could-bring-together-americans-agree-almost-nothing"
+    ##
+    ## $error
+    ## [1] NA
+    ##
+    ## $characters
+    ## [1] 7088
+
+Reader A drew this page first and reader B drew it third. Both share the
+same retrieval result of 7,088 characters. An `NA` in `error` means the
+extraction returned paragraphs.
 
 ## 1. Share one day of metadata
 
