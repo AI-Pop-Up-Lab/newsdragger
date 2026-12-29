@@ -96,19 +96,13 @@ again <- collect_sample(day, list(A = "example.org", B = "example.org"),
 stopifnot(identical(reuse, again), !dir.exists(unused))
 
 # Recreate both bundled draws and ensure every stored page belongs to
-# the selected addresses. Publisher bodies must stay out of the dataset.
+# the selected addresses. Compare with the real retrieval schema.
 stopifnot(identical(a$url, news_example$individual$url),
           identical(batch$assignments$url, news_example$sample$assignments$url),
           identical(batch$assignments$archive_id, news_example$sample$assignments$archive_id),
           identical(unique(batch$assignments$url), news_example$sample$pages$url),
-          !("text" %in% names(news_example$individual)),
-          !("text" %in% names(news_example$sample$pages)))
-
-# A saved paragraph should be present for each successful extraction.
+          identical(names(news_example$individual), c(names(a), "error", "text")),
+          identical(names(news_example$sample$pages), names(serial$pages)))
 for (records in list(news_example$individual, news_example$sample$pages)) {
-  successful <- is.na(records$error)
-  stopifnot("first_paragraph" %in% names(records),
-            all(nzchar(records$first_paragraph[successful])),
-            all(nchar(records$first_paragraph[successful]) <= records$characters[successful]),
-            !any(grepl("\n\n", records$first_paragraph, fixed = TRUE)))
+  stopifnot(identical(is.na(records$text), !is.na(records$error)))
 }

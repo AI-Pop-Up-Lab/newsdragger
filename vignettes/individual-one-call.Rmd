@@ -32,7 +32,7 @@ knitr::knit_hooks$set(output = function(x, options) {
 
 This guide uses the bundled day of news and runs offline by default.
 See [Package example data](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/vignettes/package-example-data.md)
-for a tour of `news_example` and the recorded measurements.
+for a tour of `news_example` and the recorded results.
 
 ## Run the workflow
 
@@ -49,7 +49,7 @@ The `archive_id` records the first matching archive for each URL.
 
 ```{r inputs}
 library(newsdragger)
-# An optional local RDS holds the original responses, including text.
+# Use an alternative recording only if a path is supplied.
 stopifnot(!(params$live && nzchar(params$recording)))
 saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 day <- "2026-08-26"
@@ -106,7 +106,6 @@ and its libxml2 parser. Otherwise we match the saved records by URL.
 ```{r measurements}
 if (params$live) {
   recorded <- fetch_articles(result)
-  recorded$characters <- nchar(recorded$text)
 } else {
   recorded <- saved_run$individual
   position <- match(result$url, recorded$url)
@@ -136,12 +135,10 @@ Five sequential page attempts at this rate take about 10 seconds.
 
 ## Reproduce this guide
 
-For all extracted paragraphs, follow the [local recording instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
-Pass the absolute file path as `params = list(recording = path)` to
-render the same responses without new publisher requests.
+The saved responses render without new requests. Set `params = list(live = TRUE)`
+to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.6 or later,
+To regenerate this page from the repository root with newsdragger 0.1.7 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual-one-call.Rmd", "github_document")`.
-The default run is offline. Add `params = list(live = TRUE)` to the
-render call to request the five selected pages. No archives are downloaded.
+Live mode requests the five selected pages without downloading any archives.

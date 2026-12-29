@@ -34,7 +34,7 @@ knitr::knit_hooks$set(output = function(x, options) {
 
 This guide uses the bundled day of news and runs offline by default.
 See [Package example data](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/vignettes/package-example-data.md)
-for a tour of `news_example` and the recorded measurements.
+for a tour of `news_example` and the recorded results.
 
 ## Run the workflow
 
@@ -51,7 +51,7 @@ Start with the two domains and check the first and last archive filenames.
 
 ```{r}
 library(newsdragger)
-# An optional local RDS holds the original responses, including text.
+# Use an alternative recording only if a path is supplied.
 stopifnot(!(params$live && nzchar(params$recording)))
 saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 day <- "2026-08-26"
@@ -98,7 +98,7 @@ For offline use the package ships all 96 match counts and **only the
 
 ```{r offline}
 if (!params$live) {
-  # This snapshot contains no publisher text.
+  # The inventory contains the metadata used for sampling.
   inventory <- news_example$inventory
 }
 ```
@@ -203,13 +203,12 @@ Five sequential page attempts at this rate take about 10 seconds.
 
 ### 6. Retrieve just the original five
 
-The offline table uses the recorded character counts for the original
+The offline table uses the stored responses for the original
 seed-26 draw. A live run measures the current pages instead.
 
 ```{r retrieve}
 if (params$live) {
   recorded <- fetch_articles(draw)
-  recorded$characters <- nchar(recorded$text)
 } else {
   # Match by address so a changed draw cannot inherit another page's outcome.
   recorded <- saved_run$individual
@@ -218,7 +217,6 @@ if (params$live) {
   recorded <- recorded[position, ]
 }
 names(recorded)
-recorded[c("archive_id", "publisher", "characters", "error")]
 ```
 
 ### Read every field from the retrieval
@@ -231,31 +229,16 @@ whitespace, drops empty paragraphs and joins the rest with blank lines.
 JavaScript does not run. Captions and other page content can appear in
 the output.
 
-The bundled `first_paragraph` is the first paragraph returned by the
-extractor for each URL. `characters` counts the complete extraction.
-Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-use `cat(row$text)` to print the full response with its paragraph breaks.
-
 ```{r complete-records}
-for (i in seq_len(nrow(recorded))) {
-  row <- recorded[i, ]
-  if ("text" %in% names(row)) {
-    print(as.list(row[setdiff(names(row), "text")]))
-    cat(row$text, "\n")
-  } else {
-    print(as.list(row))
-  }
-}
+print(recorded)
 ```
 
 ## Reproduce this guide
 
-For all extracted paragraphs, follow the [local recording instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
-Pass the absolute file path as `params = list(recording = path)` to
-render the same responses without new publisher requests.
+The saved responses render without new requests. Set `params = list(live = TRUE)`
+to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.6 or later,
+To regenerate this page from the repository root with newsdragger 0.1.7 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/steps.Rmd", "github_document")`.
-The default run is offline. Add `params = list(live = TRUE)` to the
-render call to download missing archives and request selected pages.
+Live mode will download missing archives and request selected pages.

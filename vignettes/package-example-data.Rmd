@@ -39,7 +39,7 @@ offline. Run `?news_example` for the dataset documentation.
 
 ```{r example-data}
 library(newsdragger)
-# An optional local RDS holds the original responses, including text.
+# Use an alternative recording only if a path is supplied.
 stopifnot(!(params$live && nzchar(params$recording)))
 saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 # Inspect the four parts of the bundled list before choosing one.
@@ -84,12 +84,11 @@ remains in the pool. Each reader starts with a fresh pool.
 
 ## Individual results
 
-Each row of `individual` represents one draw. The package records the
-first paragraph, the complete character count and any error.
-Here is the first row of the bundled metadata. The complete records follow below.
+Each row of `individual` represents one draw. The recorded result preserves the
+full text and error field returned by `fetch_articles()`.
 
 ```{r example-individual}
-as.list(news_example$individual[1, ])
+names(saved_run$individual)
 ```
 
 ## Sample assignments and pages
@@ -98,7 +97,7 @@ The sample stores two tables linked by `url`. Select the first page
 and find every reader who drew it.
 
 ```{r example-assignments}
-group <- news_example$sample
+group <- saved_run$sample
 names(group)
 page <- group$pages[1, ]
 assigned <- group$assignments[group$assignments$url == page$url, ]
@@ -110,7 +109,7 @@ assigned
 The two assignments point to one row in `pages`.
 
 ```{r example-page}
-as.list(page)
+names(page)
 ```
 
 Reader A drew this page first and reader B drew it third. Both share
@@ -120,8 +119,7 @@ the extraction returned paragraphs.
 ## Inspect the retrieval records
 
 The two runs used different seeds and selected 16 distinct pages.
-The default display includes the first paragraph from each page. To read full paragraphs,
-use a local recording or set `live = TRUE` to request those pages.
+Use the saved responses or set `live = TRUE` to request those pages again.
 
 ```{r records}
 recorded <- saved_run$individual
@@ -129,9 +127,7 @@ shared_pages <- saved_run$sample$pages
 if (params$live) {
   # Only request URLs that were actually selected in the example.
   recorded <- fetch_articles(recorded[c("archive_id", "publisher", "url")])
-  recorded$characters <- nchar(recorded$text)
   shared_pages <- fetch_sample(group$assignments)$pages
-  shared_pages$characters <- nchar(shared_pages$text)
 }
 ```
 
@@ -145,43 +141,21 @@ whitespace, drops empty paragraphs and joins the rest with blank lines.
 JavaScript does not run. Captions and other page content can appear in
 the output.
 
-The bundled `first_paragraph` is the first paragraph returned by the
-extractor for each URL. `characters` counts the complete extraction.
-Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-use `cat(row$text)` to print the full response with its paragraph breaks.
-
 ```{r complete-records}
-for (i in seq_len(nrow(recorded))) {
-  row <- recorded[i, ]
-  if ("text" %in% names(row)) {
-    print(as.list(row[setdiff(names(row), "text")]))
-    cat(row$text, "\n")
-  } else {
-    print(as.list(row))
-  }
-}
+print(recorded)
 ```
 
 The same extraction backend handles the distinct URLs shared by readers.
 
 ```{r shared-records}
-for (i in seq_len(nrow(shared_pages))) {
-  row <- shared_pages[i, ]
-  if ("text" %in% names(row)) {
-    print(as.list(row[setdiff(names(row), "text")]))
-    cat(row$text, "\n")
-  } else {
-    print(as.list(row))
-  }
-}
+print(shared_pages)
 ```
 
 ## Reproduce this guide
 
-For all extracted paragraphs, follow the [local recording instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
-Pass the absolute file path as `params = list(recording = path)` to
-render the same responses without new publisher requests.
+The saved responses render without new requests. Set `params = list(live = TRUE)`
+to repeat the extraction.
 
-With newsdragger 0.1.6 or later, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.1.7 or later, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.

@@ -34,7 +34,7 @@ knitr::knit_hooks$set(output = function(x, options) {
 
 This guide uses the bundled day of news and runs offline by default.
 See [Package example data](https://github.com/AI-Pop-Up-Lab/newsdragger/blob/main/vignettes/package-example-data.md)
-for a tour of `news_example` and the recorded measurements.
+for a tour of `news_example` and the recorded results.
 
 ## Run the workflow
 
@@ -53,7 +53,7 @@ The bundled inventory covers all 96 archives and both sources they follow.
 
 ```{r}
 library(newsdragger)
-# An optional local RDS holds the original responses, including text.
+# Use an alternative recording only if a path is supplied.
 stopifnot(!(params$live && nzchar(params$recording)))
 saved_run <- if (nzchar(params$recording)) readRDS(params$recording) else news_example
 day <- "2026-08-26"
@@ -143,27 +143,25 @@ share work, so adding reader times would overstate elapsed time.
 
 ### 4. Inspect the shared pages
 
-The package includes the measured outcome of each of the 11 requests.
+The recording contains the original responses for all 11 requests.
 The offline example checks that the new draw matches the saved assignments.
-Live mode measures the pages again and also returns their text.
+Live mode requests the pages again. Their contents can change.
 
 ```{r retrieve}
 if (params$live) {
   out <- fetch_sample(assigned, workers = 2L)
-  out$pages$characters <- nchar(out$pages$text)
 } else {
   out <- saved_run$sample
   stopifnot(identical(assigned$url, out$assignments$url))
 }
 c(assignments = nrow(out$assignments), pages = nrow(out$pages),
-  extracted = sum(!is.na(out$pages$characters)), failures = sum(!is.na(out$pages$error)))
+  extracted = sum(!is.na(out$pages$text)), failures = sum(!is.na(out$pages$error)))
 ```
 
 #### Inspect the returned list and all 11 page results
 
 `out$assignments` preserves draw order. `out$pages` has one row per
-distinct URL. The bundled data includes lengths, errors and opening paragraphs. A
-live fetch or full recording also includes `text`.
+distinct URL. Each page contains `url`, `error` and `text`.
 Check the column types and count how many assignments use each page.
 
 ```{r page-details}
@@ -186,26 +184,12 @@ whitespace, drops empty paragraphs and joins the rest with blank lines.
 JavaScript does not run. Captions and other page content can appear in
 the output.
 
-The bundled `first_paragraph` is the first paragraph returned by the
-extractor for each URL. `characters` counts the complete extraction.
-Live runs and [local recordings](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text)
-use `cat(row$text)` to print the full response with its paragraph breaks.
-
 ```{r complete-records}
-for (i in seq_len(nrow(out$pages))) {
-  row <- out$pages[i, ]
-  if ("text" %in% names(row)) {
-    print(as.list(row[setdiff(names(row), "text")]))
-    cat(row$text, "\n")
-  } else {
-    print(as.list(row))
-  }
-}
+print(out$pages)
 ```
 
-The recorded result for page 1 contains 7,088 characters and serves two
-assignments. An `NA` error means no extraction error was recorded. A
-failed page keeps its URL and error message with a missing character count.
+Page 1 serves two assignments. A failed request keeps its URL and error
+message and has missing text.
 
 ### 5. Match shared results back to reader B
 
@@ -217,21 +201,19 @@ four rows should follow B’s original draw order.
 b <- subset(out$assignments, reader == "B")
 positions <- match(b$url, out$pages$url)
 b$draw
-out$pages[positions, c("url", "characters", "error")]
+out$pages[positions, ]
 ```
 
 B's third draw reuses A's first page. All 11 URLs returned paragraphs
 in the recorded run. A failed request would keep its assignment and
-record an error instead of a character count.
+record an error and missing text.
 
 ## Reproduce this guide
 
-For all extracted paragraphs, follow the [local recording instructions](https://github.com/AI-Pop-Up-Lab/newsdragger#read-the-complete-extracted-text).
-Pass the absolute file path as `params = list(recording = path)` to
-render the same responses without new publisher requests.
+The saved responses render without new requests. Set `params = list(live = TRUE)`
+to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.1.6 or later,
+To regenerate this page from the repository root with newsdragger 0.1.7 or later,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample-steps.Rmd", "github_document")`.
-The default run is offline. Add `params = list(live = TRUE)` to the
-render call to download missing archives and request selected pages.
+Live mode will download missing archives and request selected pages.

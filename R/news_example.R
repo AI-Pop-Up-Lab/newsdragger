@@ -1,4 +1,4 @@
-#' A day of US news and measured results for two reader workflows
+#' A day of US news and extraction results for two reader workflows
 #'
 #' A compact example from all 96 standard GDELT GKG archives for 26 August
 #' 2026 UTC. Use it directly after loading newsdragger. No download is needed.
@@ -8,18 +8,17 @@
 #'   counts and the 207 eligible URLs for foxnews.com and cnn.com only.}
 #'   \item{totals}{Distinct URL and publisher counts before applying the diet.}
 #'   \item{individual}{Five rows selected with seed 26, with archive_id, publisher,
-#'   URL, extraction error, character count and first_paragraph.}
+#'   URL, error and the full extracted text from [fetch_articles()].}
 #'   \item{sample}{A list of 12 assignments and 11 distinct pages from
 #'   seed 7. A draws five from both sources, B four from Fox News and C
-#'   three from CNN. Pages contain url, error, characters and first_paragraph.}
+#'   three from CNN. Pages contain url, error and text from [fetch_sample()].}
 #' }
-#' @details The first_paragraph field is the first paragraph returned by
-#' [article_text()]. The characters field measures the entire extraction. A missing
-#' error means extraction returned paragraphs. Pages may have changed.
-#' @source GDELT Global Knowledge Graph and measurements from the selected
+#' @details The recorded data frames preserve the fields and values from
+#' the live calls. Pages can change between requests.
+#' @source GDELT Global Knowledge Graph and text extracted from the selected
 #' publisher URLs. The repository includes data-raw/news_example.R to refresh them.
 #' @examples
 #' publishers(news_example$inventory)
-#' news_example$individual[c("publisher", "characters")]
+#' news_example$individual[c("publisher", "error")]
 #' table(news_example$sample$assignments$reader)
 "news_example"

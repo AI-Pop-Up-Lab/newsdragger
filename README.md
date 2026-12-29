@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.6) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.7) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.1.6) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.1.6},
+  note    = {R package version 0.1.7},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.1.6](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.6) includes all five rendered guides and a full-day offline example.
+[Release 0.1.7](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.1.7) includes all five rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -105,15 +105,14 @@ filename. For example, `20260826001500.gkg.csv.zip` gives `20260826001500`
 
 After `library(newsdragger)`, the built-in `news_example` dataset loads
 on first use. It contains all 96 match counts, 207 eligible URLs for the
-two outlets, the individual draw, the three-reader assignments and real
-retrieval measurements. The first paragraph from each real extraction is included as
-`first_paragraph`. Live results contain the complete `text`.
+two outlets, the individual draw, the three-reader assignments and
+unmodified retrieval results, including the complete `text` and `error` fields.
 
 ```r
 library(newsdragger)
 news_example$totals
-news_example$individual[c("publisher", "characters", "error")]
-news_example$sample$pages[c("characters", "error")]
+print(news_example$individual)
+print(news_example$sample$pages)
 ```
 
 Recreate both draws without a network connection.
@@ -159,22 +158,26 @@ execute JavaScript. Captions and other page material can appear in the text.
 
 ## Read the complete extracted text
 
-The public example stores the URLs, extraction errors and measured
-character counts. To read full articles locally, run the following from
-the repository root. This fetches the five individual pages and eleven
-distinct shared pages once, using the original selections. No GDELT
-download is needed. Skip this block if you already have the recording.
+The saved example includes the original extraction results. To see the five
+individual rows as returned by `fetch_articles()`, use the following.
+
+```r
+recorded <- news_example$individual
+print(recorded)
+```
+
+To repeat the requests, run the following from the repository root.
+This fetches five individual and eleven shared pages using the saved
+selections. Skip this step to keep the original responses.
 
 ```r
 library(newsdragger)
 recording <- news_example
-# Keep the original URL and draw order. Refresh both lengths and errors.
+# Keep the original URL and draw order. Preserve every field from the new call.
 recording$individual <- fetch_articles(
   recording$individual[c("archive_id", "publisher", "url")]
 )
-recording$individual$characters <- nchar(recording$individual$text)
 recording$sample <- fetch_sample(recording$sample$assignments)
-recording$sample$pages$characters <- nchar(recording$sample$pages$text)
 dir.create("local-results", showWarnings = FALSE)
 saveRDS(recording, "local-results/recorded.rds")
 ```
@@ -371,7 +374,7 @@ R_RD4PDF=times,hyper R CMD Rd2pdf --internals --no-preview --force -o manual.pdf
 Download or clone this repository and open R at its root. With newsdragger,
 knitr, rmarkdown and Pandoc installed, run the following to rebuild all
 five Markdown files and the chart. The default uses the bundled snapshot
-and recorded fetch measurements. No network access is needed to render.
+and recorded responses. No network access is needed to render.
 
 ```r
 # Each guide runs top to bottom in its own environment.
