@@ -56,6 +56,53 @@ c(archives = nrow(inventory$coverage), eligible = nrow(candidates(inventory, die
     ## archives eligible
     ##       96      207
 
+### Optional example to select the top K by headline
+
+Use `candidates()` to get headlines before downloading any pages. The
+`headline` column contains the first matching GDELT record’s
+`PAGE_TITLE`. Blank or missing titles become `NA`. A page title may
+differ from the headline shown on the publisher’s site.
+
+Score the headlines outside NewsDragger and keep the scores keyed by
+exact URL. For an LLM, save the model version, prompt and returned
+scores so others can reproduce your selection. These scores represent
+predictions.
+
+``` r
+pool <- candidates(news_example$inventory, c("foxnews.com", "cnn.com"))
+k <- 5L
+# Replace these illustrative scores with your named scores.
+scores <- setNames(rep(c(2, 4, 1, 5, 3), length.out = nrow(pool)), pool$url)
+score <- scores[pool$url]
+stopifnot(!anyDuplicated(names(scores)), all(is.finite(score)), k <= nrow(pool))
+
+# Break ties by inventory order. Preserve rank when fetching directly.
+top <- order(-score, seq_along(score))[seq_len(k)]
+ranked <- pool[top, ]
+ranked$headline
+```
+
+    ## [1] "Angelynn Mock, Fox 2 anchor, pleads guilty to murdering her mother"
+    ## [2] "SpaceX plans to build the 'biggest launch site on Earth' for $100 billion in Louisiana"
+    ## [3] "Montana man kills 8 family members, Including 4 kids, at Sunday dinner in Billings"
+    ## [4] "Darline Graham wins SC Senate runoff backed by Trump and MAGA Inc"
+    ## [5] "Montana man kills 8 family members, Including 4 kids, at Sunday dinner in Billings"
+
+``` r
+# result <- fetch_articles(ranked)
+
+# For the sampling interface, give only those k URLs positive weight.
+weights <- setNames(as.numeric(seq_len(nrow(pool)) %in% top), pool$url)
+chosen <- sample_articles(news_example$inventory, unique(pool$publisher),
+                          k, popularity_weights = weights)
+stopifnot(setequal(chosen$url, ranked$url))
+```
+
+Binary weights fix membership while draw order remains random. For a
+sample, construct one such vector per reader using their own diet and
+`k`. Passing continuous nonnegative scores instead produces a weighted
+random draw. Decide how to score missing titles before ranking.
+
 ### Draw five articles
 
 The seed fixes the draw for this inventory. The result has two parts.
@@ -203,7 +250,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.4.1,
+To regenerate this page from the repository root with newsdragger 0.4.2,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual.Rmd", "github_document")`. Live
 mode requests the five selected pages without downloading any archives.

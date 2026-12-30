@@ -12,7 +12,7 @@ In R, use `citation("newsdragger")` to cite the installed version.
 
 **APA**
 
-Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.1) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
+Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.2) [Computer software]. [GitHub](https://github.com/AI-Pop-Up-Lab/newsdragger)
 
 **BibTeX**
 
@@ -21,14 +21,14 @@ Cerina, R., & Jonaitis, D. (2026). *NewsDragger* (Version 0.4.1) [Computer softw
   title   = {{NewsDragger}},
   author  = {Roberto Cerina and Danielius Jonaitis},
   year    = {2026},
-  note    = {R package version 0.4.1},
+  note    = {R package version 0.4.2},
   url     = {https://github.com/AI-Pop-Up-Lab/newsdragger}
 }
 ```
 
 ## Install from GitHub
 
-[Release 0.4.1](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.4.1) includes all three rendered guides and a full-day offline example.
+[Release 0.4.2](https://github.com/AI-Pop-Up-Lab/newsdragger/releases/tag/v0.4.2) includes all three rendered guides and a full-day offline example.
 
 Run these commands in R 4.1 or later. No local checkout is needed.
 
@@ -384,6 +384,43 @@ than `k` eligible positive-weight URLs cause an error.
 A selected URL leaves only that reader's pool. The remaining probabilities
 are recalculated after every draw. Version 0.4.0 accepts article scores
 only. Remove any former publisher argument from older calls.
+
+### Select the top K by headline
+
+Use `candidates()` to get headlines before downloading any pages. The
+`headline` column contains the first matching GDELT record's `PAGE_TITLE`.
+Blank or missing titles become `NA`. A page title may differ from the
+headline shown on the publisher's site.
+
+Score the headlines outside NewsDragger and keep the scores keyed by exact
+URL. For an LLM, save the model version, prompt and returned scores so
+others can reproduce your selection. These scores represent predictions.
+
+```r
+pool <- candidates(news_example$inventory, c("foxnews.com", "cnn.com"))
+k <- 5L
+# Replace these illustrative scores with your named scores.
+scores <- setNames(rep(c(2, 4, 1, 5, 3), length.out = nrow(pool)), pool$url)
+score <- scores[pool$url]
+stopifnot(!anyDuplicated(names(scores)), all(is.finite(score)), k <= nrow(pool))
+
+# Break ties by inventory order. Preserve rank when fetching directly.
+top <- order(-score, seq_along(score))[seq_len(k)]
+ranked <- pool[top, ]
+ranked$headline
+# result <- fetch_articles(ranked)
+
+# For the sampling interface, give only those k URLs positive weight.
+weights <- setNames(as.numeric(seq_len(nrow(pool)) %in% top), pool$url)
+chosen <- sample_articles(news_example$inventory, unique(pool$publisher),
+                          k, popularity_weights = weights)
+stopifnot(setequal(chosen$url, ranked$url))
+```
+
+Binary weights fix membership while draw order remains random. For a
+sample, construct one such vector per reader using their own diet and
+`k`. Passing continuous nonnegative scores instead produces a weighted
+random draw. Decide how to score missing titles before ranking.
 
 ## Reading the results
 

@@ -14,6 +14,8 @@ desired subdomains separately. Repeating a domain has no effect.}
 }
 \value{
 The matching rows of inventory$articles in archive order.
+Use headline to score articles externally and url to match scores.
+Older inventories may lack the headline column.
 }
 \description{
 Select the eligible URLs for one media diet

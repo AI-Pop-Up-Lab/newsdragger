@@ -30,4 +30,7 @@ Each URL's chance on the next draw is its weight divided by the sum of
 all remaining URL weights. A publisher's chance is the sum of those
 probabilities for its remaining URLs. Supply a score for every eligible
 URL. Zero excludes an article. Set the seed before sampling to repeat a draw.
+To select exactly the top k, give those URLs weight one and all others
+zero. Draw order remains random. For ranked retrieval, sort \code{\link[=candidates]{candidates()}}
+by score and pass the first k rows directly to \code{\link[=fetch_articles]{fetch_articles()}}.
 }

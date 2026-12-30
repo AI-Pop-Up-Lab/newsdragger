@@ -9,17 +9,21 @@ files <- basename(archive_urls(day))
 stopifnot(length(files) == 96L, startsWith(files[96], "20260826234500"))
 fields <- rep("", 27)
 fields[c(4, 5, 11)] <- c("Example.org", "https://example.org/a", "1#Boston#US#MA")
-fields[27] <- "end"
+fields[27] <- "<OTHER>x</OTHER><PAGE_TITLE> Test title </PAGE_TITLE><OTHER>y</OTHER>"
 row <- paste(fields, collapse = "\t")
 # Include a different country, a malformed row and an invalid URL.
 old <- setwd(cache)
-writeLines(c(row, sub("#US#", "#CA#", row), "short", sub("https", "ftp", row)), "gkg")
+writeLines(c(row, sub("<PAGE_TITLE>.*</PAGE_TITLE>", "", sub("#US#", "#CA#", row)),
+             sub("Test title", "", sub("#US#", "#GB#", row)), "short", sub("https", "ftp", row)), "gkg")
 utils::zip(files[1], "gkg", flags = "-q")
 for (file in files[-1]) file.copy(files[1], file)
 setwd(old)
-stopifnot(nrow(read_gkg(file.path(cache, files[1]), NULL)) == 2L)
+all_rows <- read_gkg(file.path(cache, files[1]), NULL)
+stopifnot(identical(all_rows$headline, c("Test title", NA_character_, NA_character_)),
+          identical(read_gkg(file.path(cache, files[1]), "FR")$headline, character()))
 daily <- build_inventory(day, cache = cache)
 stopifnot(all(daily$coverage$matches == 1), nrow(daily$articles) == 1L,
+          identical(daily$articles$headline, "Test title"),
           daily$articles$archive_id == "20260826000000")
 
 # The offline example retains every candidate for these two domains.
@@ -29,6 +33,15 @@ stopifnot(identical(x$coverage$archive_id, substr(files, 1, 14)),
           sum(x$coverage$matches) == 56370,
           publishers(x, "Fox News")$count == 105,
           nrow(candidates(x, diet)) == 207)
+pool <- candidates(x, diet)
+stopifnot(all(nzchar(pool$headline, keepNA = TRUE)), !anyNA(pool$headline))
+# A fixed top five is independent of score-vector order and draw seed.
+top <- c(11, 3, 92, 81, 6)
+binary <- setNames(as.numeric(seq_len(nrow(pool)) %in% top), pool$url)
+for (seed in 1:10) {
+  set.seed(seed)
+  stopifnot(setequal(sample_articles(x, diet, 5, rev(binary))$url, pool$url[top]))
+}
 # Both entry points must consume random numbers in the same order.
 set.seed(26)
 a <- sample_articles(x, diet, 5)

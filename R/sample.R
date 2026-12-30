@@ -22,6 +22,8 @@ publishers <- function(inventory, query = "") {
 #' @param diet Character vector of exact publisher domains, including any
 #'   desired subdomains separately. Repeating a domain has no effect.
 #' @return The matching rows of inventory$articles in archive order.
+#'   Use headline to score articles externally and url to match scores.
+#'   Older inventories may lack the headline column.
 #' @export
 candidates <- function(inventory, diet) {
   stopifnot(is.character(diet), length(diet) > 0L, !anyNA(diet), all(nzchar(diet)))
@@ -58,6 +60,9 @@ align_weights <- function(weights, keys) {
 #'   all remaining URL weights. A publisher's chance is the sum of those
 #'   probabilities for its remaining URLs. Supply a score for every eligible
 #'   URL. Zero excludes an article. Set the seed before sampling to repeat a draw.
+#'   To select exactly the top k, give those URLs weight one and all others
+#'   zero. Draw order remains random. For ranked retrieval, sort [candidates()]
+#'   by score and pass the first k rows directly to [fetch_articles()].
 #' @return A data frame of k rows in draw order, with archive_id, publisher and url.
 #' @export
 sample_articles <- function(inventory, diet, k, popularity_weights = NULL) {
@@ -69,5 +74,6 @@ sample_articles <- function(inventory, diet, k, popularity_weights = NULL) {
   # Divide by the maximum to keep large view counts in range. R removes
   # each selected URL and renormalises the remaining scores at every draw.
   index <- sample.int(nrow(pool), k, replace = FALSE, prob = scores / max(scores))
-  pool[index, , drop = FALSE]
+  # Keep headline metadata in the inventory and preserve the draw schema.
+  pool[index, setdiff(names(pool), "headline"), drop = FALSE]
 }

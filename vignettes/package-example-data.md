@@ -81,6 +81,9 @@ as.list(news_example$inventory$articles[1, ])
     ##
     ## $url
     ## [1] "https://www.foxnews.com/entertainment/dolly-parton-all-american-heart-country-icon-forged-special-bond-us-military"
+    ##
+    ## $headline
+    ## [1] "Country music legend Dolly Parton shared special bond with US military, troops"
 
 `coverage` counts all US matches in each archive. The first quarter-hour
 had 659 matches. The first URL from either selected outlet appears in
@@ -91,7 +94,10 @@ the next archive, at 00:15 UTC.
 The `archive_id` comes from the archive filename. For example,
 `20260826001500.gkg.csv.zip` identifies the 00:15 UTC archive on 26
 August 2026. Each URL keeps its first matching archive ID. The timestamp
-records archive inclusion, not publication time.
+records archive inclusion, not publication time. The same record
+supplies the headline from GDELT’s `PAGE_TITLE`. All 207 example URLs
+have a headline. Missing or blank titles in other inventories appear as
+`NA`. Join the inventory to selections by URL.
 
 **We sample distinct URLs across the entire day.** We combine the
 location matches from all 96 archives, remove duplicate URLs and apply
@@ -301,7 +307,7 @@ for (pages in list(individual = person$pages, sample = group$pages)) {
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-With newsdragger 0.4.1, knitr, rmarkdown and Pandoc installed, run
+With newsdragger 0.4.2, knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

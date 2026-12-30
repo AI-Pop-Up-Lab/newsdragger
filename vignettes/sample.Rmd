@@ -268,6 +268,11 @@ selected <- weighted$selections
 table(selected$reader, selected$publisher)
 ```
 
+To select an exact top K for each reader, rank their candidate headlines
+externally and give only their K highest-ranked URLs weight one. Give all
+other eligible URLs zero. This fixes membership and randomises draw order.
+See the [individual guide](individual.md) for a worked example.
+
 The weights set probabilities. They do not guarantee a fixed number of
 articles from either publisher. After a reader draws a URL, it leaves
 only that reader's pool. If a publisher runs out of eligible URLs, the
@@ -278,7 +283,7 @@ reader's remaining draws use the other available publishers.
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.4.1,
+To regenerate this page from the repository root with newsdragger 0.4.2,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample.Rmd", "github_document")`.
 Live mode will request the 11 selected pages using the packaged inventory.

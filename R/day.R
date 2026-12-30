@@ -25,7 +25,8 @@ archive_urls <- function(day) {
 #'   between hash marks in V2Locations. Use NULL for all locations.
 #' @return A data frame with character columns archive_id (14-digit UTC
 #'   timestamp from the archive filename),
-#'   publisher (lowercase SourceCommonName) and url (DocumentIdentifier).
+#'   publisher (lowercase SourceCommonName), url (DocumentIdentifier)
+#'   and headline (trimmed PAGE_TITLE from Extras, NA if missing or blank).
 #'   Keeps repeated URLs. Skips malformed rows and non-web identifiers.
 #' @export
 read_gkg <- function(path, country = "US") {
@@ -55,7 +56,13 @@ read_gkg <- function(path, country = "US") {
     locations <- vapply(rows, `[[`, "", 11L)
     keep <- keep & grepl(paste0("#", country, "#"), locations, fixed = TRUE)
   }
-  data.frame(archive_id = rep(archive_id, sum(keep)), publisher = sources[keep], url = urls[keep])
+  # Extras may contain many unrelated tags. Keep the first complete title.
+  extras <- vapply(rows[keep], `[[`, "", 27L)
+  match <- regexec("<PAGE_TITLE>(.*?)</PAGE_TITLE>", extras, perl = TRUE)
+  headline <- trimws(vapply(regmatches(extras, match), `[`, "", 2L))
+  headline[headline == ""] <- NA_character_
+  data.frame(archive_id = rep(archive_id, sum(keep)), publisher = sources[keep],
+             url = urls[keep], headline = headline)
 }
 
 #' Build a complete daily inventory
@@ -88,7 +95,7 @@ build_inventory <- function(day, country = "US", cache = tempdir()) {
   # Count before deduplication so even an archive with no new URLs is visible.
   coverage <- data.frame(archive_id = substr(basename(urls), 1, 14),
                          matches = vapply(chunks, nrow, integer(1)))
-  # The first occurrence supplies the timestamp and publisher for each URL.
+  # The first occurrence supplies the timestamp, publisher and headline for each URL.
   list(day = as.Date(day), country = country, coverage = coverage,
        articles = articles[!duplicated(articles$url), ])
 }

@@ -16,7 +16,8 @@ between hash marks in V2Locations. Use NULL for all locations.}
 \value{
 A data frame with character columns archive_id (14-digit UTC
 timestamp from the archive filename),
-publisher (lowercase SourceCommonName) and url (DocumentIdentifier).
+publisher (lowercase SourceCommonName), url (DocumentIdentifier)
+and headline (trimmed PAGE_TITLE from Extras, NA if missing or blank).
 Keeps repeated URLs. Skips malformed rows and non-web identifiers.
 }
 \description{

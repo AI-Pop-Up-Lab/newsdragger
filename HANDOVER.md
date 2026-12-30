@@ -1,6 +1,8 @@
-# NewsDragger handover · 29 December 2026
+# NewsDragger handover · 30 December 2026
 
-**Start here.** The user considers the package essentially finished once the article weighting question is settled. The next task is to decide how to estimate a reader’s chance of choosing an eligible article, then implement and validate the agreed approach if needed. No proxy or coefficients have been approved. Keep the scope narrow.
+**Decision for v0.4.2.** Researchers supply their own article scores. Keep uniform sampling as the default. The inventory and `candidates()` expose GDELT headlines. The individual guide covers ranking and top K retrieval. The earlier weighting research below is historical and needs no further implementation.
+
+## Historical notes · 29 December 2026
 
 ## Released baseline
 

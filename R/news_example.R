@@ -5,7 +5,7 @@
 #' @format A list with four elements.
 #' \describe{
 #'   \item{inventory}{A [build_inventory()] result with all US coverage
-#'   counts and the 207 eligible URLs for foxnews.com and cnn.com only.}
+#'   counts and the 207 eligible URLs with headlines for foxnews.com and cnn.com only.}
 #'   \item{totals}{Distinct URL and publisher counts before applying the diet.}
 #'   \item{individual}{Five draws and five distinct pages selected with seed 26.
 #'   The reader ID is "individual". Both workflows link `selections` to `pages` by url.}
