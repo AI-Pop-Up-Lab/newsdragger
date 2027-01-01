@@ -1,0 +1,250 @@
+country,name,language
+AD,Andorra,ca
+AE,United Arab Emirates,ar
+AF,Afghanistan,fa
+AG,Antigua & Barbuda,en
+AI,Anguilla,en
+AL,Albania,sq
+AM,Armenia,hy
+AO,Angola,pt
+AQ,Antarctica,und
+AR,Argentina,es
+AS,American Samoa,sm
+AT,Austria,de
+AU,Australia,en
+AW,Aruba,nl
+AX,Åland Islands,sv
+AZ,Azerbaijan,az
+BA,Bosnia & Herzegovina,bs
+BB,Barbados,en
+BD,Bangladesh,bn
+BE,Belgium,nl
+BF,Burkina Faso,fr
+BG,Bulgaria,bg
+BH,Bahrain,ar
+BI,Burundi,rn
+BJ,Benin,fr
+BL,St. Barthélemy,fr
+BM,Bermuda,en
+BN,Brunei,ms
+BO,Bolivia,es
+BQ,Caribbean Netherlands,nl
+BR,Brazil,pt
+BS,Bahamas,en
+BT,Bhutan,dz
+BV,Bouvet Island,no
+BW,Botswana,en
+BY,Belarus,be
+BZ,Belize,en
+CA,Canada,en
+CC,Cocos (Keeling) Islands,en
+CD,Congo - Kinshasa,fr
+CF,Central African Republic,sg
+CG,Congo - Brazzaville,fr
+CH,Switzerland,de
+CI,Côte d’Ivoire,fr
+CK,Cook Islands,en
+CL,Chile,es
+CM,Cameroon,fr
+CN,China,zh
+CO,Colombia,es
+CR,Costa Rica,es
+CU,Cuba,es
+CV,Cape Verde,pt
+CW,Curaçao,pap
+CX,Christmas Island,en
+CY,Cyprus,el
+CZ,Czechia,cs
+DE,Germany,de
+DJ,Djibouti,fr
+DK,Denmark,da
+DM,Dominica,en
+DO,Dominican Republic,es
+DZ,Algeria,ar
+EC,Ecuador,es
+EE,Estonia,et
+EG,Egypt,ar
+EH,Western Sahara,ar
+ER,Eritrea,ti
+ES,Spain,es
+ET,Ethiopia,am
+FI,Finland,fi
+FJ,Fiji,en
+FK,Falkland Islands,en
+FM,Micronesia,en
+FO,Faroe Islands,fo
+FR,France,fr
+GA,Gabon,fr
+GB,United Kingdom,en
+GD,Grenada,en
+GE,Georgia,ka
+GF,French Guiana,fr
+GG,Guernsey,en
+GH,Ghana,en
+GI,Gibraltar,en
+GL,Greenland,kl
+GM,Gambia,en
+GN,Guinea,fr
+GP,Guadeloupe,fr
+GQ,Equatorial Guinea,es
+GR,Greece,el
+GS,South Georgia & South Sandwich Islands,en
+GT,Guatemala,es
+GU,Guam,en
+GW,Guinea-Bissau,pt
+GY,Guyana,en
+HK,Hong Kong SAR China,zh
+HM,Heard & McDonald Islands,und
+HN,Honduras,es
+HR,Croatia,hr
+HT,Haiti,ht
+HU,Hungary,hu
+ID,Indonesia,id
+IE,Ireland,en
+IL,Israel,he
+IM,Isle of Man,en
+IN,India,hi
+IO,British Indian Ocean Territory,en
+IQ,Iraq,ar
+IR,Iran,fa
+IS,Iceland,is
+IT,Italy,it
+JE,Jersey,en
+JM,Jamaica,en
+JO,Jordan,ar
+JP,Japan,ja
+KE,Kenya,sw
+KG,Kyrgyzstan,ky
+KH,Cambodia,km
+KI,Kiribati,en
+KM,Comoros,ar
+KN,St. Kitts & Nevis,en
+KP,North Korea,ko
+KR,South Korea,ko
+KW,Kuwait,ar
+KY,Cayman Islands,en
+KZ,Kazakhstan,ru
+LA,Laos,lo
+LB,Lebanon,ar
+LC,St. Lucia,en
+LI,Liechtenstein,de
+LK,Sri Lanka,si
+LR,Liberia,en
+LS,Lesotho,st
+LT,Lithuania,lt
+LU,Luxembourg,fr
+LV,Latvia,lv
+LY,Libya,ar
+MA,Morocco,ar
+MC,Monaco,fr
+MD,Moldova,ro
+ME,Montenegro,sr
+MF,St. Martin,fr
+MG,Madagascar,mg
+MH,Marshall Islands,en
+MK,North Macedonia,mk
+ML,Mali,fr
+MM,Myanmar (Burma),my
+MN,Mongolia,mn
+MO,Macao SAR China,zh
+MP,Northern Mariana Islands,en
+MQ,Martinique,fr
+MR,Mauritania,ar
+MS,Montserrat,en
+MT,Malta,mt
+MU,Mauritius,fr
+MV,Maldives,dv
+MW,Malawi,en
+MX,Mexico,es
+MY,Malaysia,ms
+MZ,Mozambique,pt
+NA,Namibia,en
+NC,New Caledonia,fr
+NE,Niger,fr
+NF,Norfolk Island,en
+NG,Nigeria,en
+NI,Nicaragua,es
+NL,Netherlands,nl
+NO,Norway,no
+NP,Nepal,ne
+NR,Nauru,en
+NU,Niue,en
+NZ,New Zealand,en
+OM,Oman,ar
+PA,Panama,es
+PE,Peru,es
+PF,French Polynesia,fr
+PG,Papua New Guinea,tpi
+PH,Philippines,en
+PK,Pakistan,ur
+PL,Poland,pl
+PM,St. Pierre & Miquelon,fr
+PN,Pitcairn Islands,en
+PR,Puerto Rico,es
+PS,Palestinian Territories,ar
+PT,Portugal,pt
+PW,Palau,pau
+PY,Paraguay,gn
+QA,Qatar,ar
+RE,Réunion,fr
+RO,Romania,ro
+RS,Serbia,sr
+RU,Russia,ru
+RW,Rwanda,rw
+SA,Saudi Arabia,ar
+SB,Solomon Islands,en
+SC,Seychelles,fr
+SD,Sudan,ar
+SE,Sweden,sv
+SG,Singapore,en
+SH,St. Helena,en
+SI,Slovenia,sl
+SJ,Svalbard & Jan Mayen,no
+SK,Slovakia,sk
+SL,Sierra Leone,en
+SM,San Marino,it
+SN,Senegal,wo
+SO,Somalia,so
+SR,Suriname,nl
+SS,South Sudan,en
+ST,São Tomé & Príncipe,pt
+SV,El Salvador,es
+SX,Sint Maarten,en
+SY,Syria,ar
+SZ,Eswatini,en
+TC,Turks & Caicos Islands,en
+TD,Chad,ar
+TF,French Southern Territories,fr
+TG,Togo,fr
+TH,Thailand,th
+TJ,Tajikistan,tg
+TK,Tokelau,tkl
+TL,Timor-Leste,pt
+TM,Turkmenistan,tk
+TN,Tunisia,ar
+TO,Tonga,to
+TR,Türkiye,tr
+TT,Trinidad & Tobago,en
+TV,Tuvalu,tvl
+TW,Taiwan,zh
+TZ,Tanzania,sw
+UA,Ukraine,uk
+UG,Uganda,sw
+UM,U.S. Outlying Islands,en
+US,United States,en
+UY,Uruguay,es
+UZ,Uzbekistan,uz
+VA,Vatican City,it
+VC,St. Vincent & Grenadines,en
+VE,Venezuela,es
+VG,British Virgin Islands,en
+VI,U.S. Virgin Islands,en
+VN,Vietnam,vi
+VU,Vanuatu,bi
+WF,Wallis & Futuna,fr
+WS,Samoa,sm
+YE,Yemen,ar
+YT,Mayotte,fr
+ZA,South Africa,en
+ZM,Zambia,en
+ZW,Zimbabwe,sn

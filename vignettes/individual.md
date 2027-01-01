@@ -250,7 +250,7 @@ round(c(setup = clock$setup_seconds, average_per_page = mean(duration),
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.4.2,
+To regenerate this page from the repository root with newsdragger 0.5.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/individual.Rmd", "github_document")`. Live
 mode requests the five selected pages without downloading any archives.

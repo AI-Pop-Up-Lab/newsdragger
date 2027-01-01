@@ -169,7 +169,7 @@ for (pages in list(individual = person$pages, sample = group$pages)) {
 The saved responses render without new requests. Set `params = list(live = TRUE)`
 to repeat the extraction.
 
-With newsdragger 0.4.2, knitr, rmarkdown and Pandoc installed,
+With newsdragger 0.5.0, knitr, rmarkdown and Pandoc installed,
 run `rmarkdown::render("vignettes/package-example-data.Rmd", "github_document")`
 from the repository root.
 

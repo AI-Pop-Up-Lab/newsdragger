@@ -237,3 +237,13 @@ stopifnot(identical(observed$url, stories$url[wanted]),
 set.seed(26)
 uniform <- sample_articles(x, diet, 5, setNames(rep(1, nrow(stories)), stories$url))
 stopifnot(identical(uniform, a))
+
+# Empty inventories retain the same shape. Reject unusable inputs before
+# creating a cache or contacting GDELT.
+empty <- list(articles = daily$articles[FALSE, ])
+stopifnot(identical(names(publishers(empty)), c("publisher", "count")),
+          nrow(publishers(empty)) == 0L,
+          identical(archive_urls(as.Date(day)), archive_urls(day)),
+          inherits(try(archive_urls("2025-02-29"), silent = TRUE), "try-error"),
+          inherits(try(build_inventory(day, "USA", unused), silent = TRUE), "try-error"),
+          !dir.exists(unused))

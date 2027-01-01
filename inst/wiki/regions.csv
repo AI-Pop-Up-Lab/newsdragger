@@ -1,0 +1,5047 @@
+region,name,language
+AD-02,Canillo,ca
+AD-03,Encamp,ca
+AD-04,La Massana,ca
+AD-05,Ordino,ca
+AD-06,Sant Julià de Lòria,ca
+AD-07,Andorra la Vella,ca
+AD-08,Escaldes-Engordany,ca
+AE-AJ,‘Ajmān,ar
+AE-AZ,Abū Z̧aby,ar
+AE-DU,Dubayy,ar
+AE-FU,Al Fujayrah,ar
+AE-RK,Ra’s al Khaymah,ar
+AE-SH,Ash Shāriqah,ar
+AE-UQ,Umm al Qaywayn,ar
+AF-BAL,Balkh,fa
+AF-BAM,Bāmyān,fa
+AF-BDG,Bādghīs,fa
+AF-BDS,Badakhshān,fa
+AF-BGL,Baghlān,fa
+AF-DAY,Dāykundī,fa
+AF-FRA,Farāh,fa
+AF-FYB,Fāryāb,fa
+AF-GHA,Ghaznī,fa
+AF-GHO,Ghōr,fa
+AF-HEL,Helmand,fa
+AF-HER,Herāt,fa
+AF-JOW,Jowzjān,fa
+AF-KAB,Kābul,fa
+AF-KAN,Kandahār,fa
+AF-KAP,Kāpīsā,fa
+AF-KDZ,Kunduz,fa
+AF-KHO,Khōst,fa
+AF-KNR,Kunaṟ,fa
+AF-LAG,Laghmān,fa
+AF-LOG,Lōgar,fa
+AF-NAN,Nangarhār,fa
+AF-NIM,Nīmrōz,fa
+AF-NUR,Nūristān,fa
+AF-PAN,Panjshayr,fa
+AF-PAR,Parwān,fa
+AF-PIA,Paktiyā,fa
+AF-PKA,Paktīkā,fa
+AF-SAM,Samangān,fa
+AF-SAR,Sar-e Pul,fa
+AF-TAK,Takhār,fa
+AF-URU,Uruzgān,fa
+AF-WAR,Wardak,fa
+AF-ZAB,Zābul,fa
+AG-03,Saint George,en
+AG-04,Saint John,en
+AG-05,Saint Mary,en
+AG-06,Saint Paul,en
+AG-07,Saint Peter,en
+AG-08,Saint Philip,en
+AG-10,Barbuda,en
+AG-11,Redonda,en
+AL-01,Berat,sq
+AL-02,Durrës,sq
+AL-03,Elbasan,sq
+AL-04,Fier,sq
+AL-05,Gjirokastër,sq
+AL-06,Korçë,sq
+AL-07,Kukës,sq
+AL-08,Lezhë,sq
+AL-09,Dibër,sq
+AL-10,Shkodër,sq
+AL-11,Tiranë,sq
+AL-12,Vlorë,sq
+AM-AG,Aragac̣otn,hy
+AM-AR,Ararat,hy
+AM-AV,Armavir,hy
+AM-ER,Erevan,hy
+AM-GR,Geġark'unik',hy
+AM-KT,Kotayk',hy
+AM-LO,Loṙi,hy
+AM-SH,Širak,hy
+AM-SU,Syunik',hy
+AM-TV,Tavuš,hy
+AM-VD,Vayoć Jor,hy
+AO-BGO,Bengo,pt
+AO-BGU,Benguela,pt
+AO-BIE,Bié,pt
+AO-CAB,Cabinda,pt
+AO-CCU,Cuando Cubango,pt
+AO-CNN,Cunene,pt
+AO-CNO,Cuanza-Norte,pt
+AO-CUS,Cuanza-Sul,pt
+AO-HUA,Huambo,pt
+AO-HUI,Huíla,pt
+AO-LNO,Lunda-Norte,pt
+AO-LSU,Lunda-Sul,pt
+AO-LUA,Luanda,pt
+AO-MAL,Malange,pt
+AO-MOX,Moxico,pt
+AO-NAM,Namibe,pt
+AO-UIG,Uíge,pt
+AO-ZAI,Zaire,pt
+AR-A,Salta,es
+AR-B,Buenos Aires,es
+AR-C,Ciudad Autónoma de Buenos Aires,es
+AR-D,San Luis,es
+AR-E,Entre Ríos,es
+AR-F,La Rioja,es
+AR-G,Santiago del Estero,es
+AR-H,Chaco,es
+AR-J,San Juan,es
+AR-K,Catamarca,es
+AR-L,La Pampa,es
+AR-M,Mendoza,es
+AR-N,Misiones,es
+AR-P,Formosa,es
+AR-Q,Neuquén,es
+AR-R,Río Negro,es
+AR-S,Santa Fe,es
+AR-T,Tucumán,es
+AR-U,Chubut,es
+AR-V,Tierra del Fuego,es
+AR-W,Corrientes,es
+AR-X,Córdoba,es
+AR-Y,Jujuy,es
+AR-Z,Santa Cruz,es
+AT-1,Burgenland,de
+AT-2,Kärnten,de
+AT-3,Niederösterreich,de
+AT-4,Oberösterreich,de
+AT-5,Salzburg,de
+AT-6,Steiermark,de
+AT-7,Tirol,de
+AT-8,Vorarlberg,de
+AT-9,Wien,de
+AU-ACT,Australian Capital Territory,en
+AU-NSW,New South Wales,en
+AU-NT,Northern Territory,en
+AU-QLD,Queensland,en
+AU-SA,South Australia,en
+AU-TAS,Tasmania,en
+AU-VIC,Victoria,en
+AU-WA,Western Australia,en
+AZ-ABS,Abşeron,az
+AZ-AGA,Ağstafa,az
+AZ-AGC,Ağcabədi,az
+AZ-AGM,Ağdam,az
+AZ-AGS,Ağdaş,az
+AZ-AGU,Ağsu,az
+AZ-AST,Astara,az
+AZ-BA,Bakı,az
+AZ-BAB,Babək,az
+AZ-BAL,Balakən,az
+AZ-BAR,Bərdə,az
+AZ-BEY,Beyləqan,az
+AZ-BIL,Biləsuvar,az
+AZ-CAB,Cəbrayıl,az
+AZ-CAL,Cəlilabad,az
+AZ-CUL,Culfa,az
+AZ-DAS,Daşkəsən,az
+AZ-FUZ,Füzuli,az
+AZ-GA,Gəncə,az
+AZ-GAD,Gədəbəy,az
+AZ-GOR,Goranboy,az
+AZ-GOY,Göyçay,az
+AZ-GYG,Göygöl,az
+AZ-HAC,Hacıqabul,az
+AZ-IMI,İmişli,az
+AZ-ISM,İsmayıllı,az
+AZ-KAL,Kəlbəcər,az
+AZ-KAN,Kǝngǝrli,az
+AZ-KUR,Kürdəmir,az
+AZ-LA,Lənkəran,az
+AZ-LAC,Laçın,az
+AZ-LAN,Lənkəran,az
+AZ-LER,Lerik,az
+AZ-MAS,Masallı,az
+AZ-MI,Mingəçevir,az
+AZ-NA,Naftalan,az
+AZ-NEF,Neftçala,az
+AZ-NV,Naxçıvan,az
+AZ-NX,Naxçıvan,az
+AZ-OGU,Oğuz,az
+AZ-ORD,Ordubad,az
+AZ-QAB,Qəbələ,az
+AZ-QAX,Qax,az
+AZ-QAZ,Qazax,az
+AZ-QBA,Quba,az
+AZ-QBI,Qubadlı,az
+AZ-QOB,Qobustan,az
+AZ-QUS,Qusar,az
+AZ-SA,Şəki,az
+AZ-SAB,Sabirabad,az
+AZ-SAD,Sədərək,az
+AZ-SAH,Şahbuz,az
+AZ-SAK,Şəki,az
+AZ-SAL,Salyan,az
+AZ-SAR,Şərur,az
+AZ-SAT,Saatlı,az
+AZ-SBN,Şabran,az
+AZ-SIY,Siyəzən,az
+AZ-SKR,Şəmkir,az
+AZ-SM,Sumqayıt,az
+AZ-SMI,Şamaxı,az
+AZ-SMX,Samux,az
+AZ-SR,Şirvan,az
+AZ-SUS,Şuşa,az
+AZ-TAR,Tərtər,az
+AZ-TOV,Tovuz,az
+AZ-UCA,Ucar,az
+AZ-XA,Xankəndi,az
+AZ-XAC,Xaçmaz,az
+AZ-XCI,Xocalı,az
+AZ-XIZ,Xızı,az
+AZ-XVD,Xocavənd,az
+AZ-YAR,Yardımlı,az
+AZ-YE,Yevlax,az
+AZ-YEV,Yevlax,az
+AZ-ZAN,Zəngilan,az
+AZ-ZAQ,Zaqatala,az
+AZ-ZAR,Zərdab,az
+BA-BIH,Federacija Bosne i Hercegovine,bs
+BA-BRC,Brčko distrikt,bs
+BA-SRP,Republika Srpska,bs
+BB-01,Christ Church,en
+BB-02,Saint Andrew,en
+BB-03,Saint George,en
+BB-04,Saint James,en
+BB-05,Saint John,en
+BB-06,Saint Joseph,en
+BB-07,Saint Lucy,en
+BB-08,Saint Michael,en
+BB-09,Saint Peter,en
+BB-10,Saint Philip,en
+BB-11,Saint Thomas,en
+BD-01,Bandarban,bn
+BD-02,Barguna,bn
+BD-03,Bogura,bn
+BD-04,Brahmanbaria,bn
+BD-05,Bagerhat,bn
+BD-06,Barishal,bn
+BD-07,Bhola,bn
+BD-08,Cumilla,bn
+BD-09,Chandpur,bn
+BD-10,Chattogram,bn
+BD-11,Cox's Bazar,bn
+BD-12,Chuadanga,bn
+BD-13,Dhaka,bn
+BD-14,Dinajpur,bn
+BD-15,Faridpur,bn
+BD-16,Feni,bn
+BD-17,Gopalganj,bn
+BD-18,Gazipur,bn
+BD-19,Gaibandha,bn
+BD-20,Habiganj,bn
+BD-21,Jamalpur,bn
+BD-22,Jashore,bn
+BD-23,Jhenaidah,bn
+BD-24,Joypurhat,bn
+BD-25,Jhalakathi,bn
+BD-26,Kishoreganj,bn
+BD-27,Khulna,bn
+BD-28,Kurigram,bn
+BD-29,Khagrachhari,bn
+BD-30,Kushtia,bn
+BD-31,Lakshmipur,bn
+BD-32,Lalmonirhat,bn
+BD-33,Manikganj,bn
+BD-34,Mymensingh,bn
+BD-35,Munshiganj,bn
+BD-36,Madaripur,bn
+BD-37,Magura,bn
+BD-38,Moulvibazar,bn
+BD-39,Meherpur,bn
+BD-40,Narayanganj,bn
+BD-41,Netrakona,bn
+BD-42,Narsingdi,bn
+BD-43,Narail,bn
+BD-44,Natore,bn
+BD-45,Chapai Nawabganj,bn
+BD-46,Nilphamari,bn
+BD-47,Noakhali,bn
+BD-48,Naogaon,bn
+BD-49,Pabna,bn
+BD-50,Pirojpur,bn
+BD-51,Patuakhali,bn
+BD-52,Panchagarh,bn
+BD-53,Rajbari,bn
+BD-54,Rajshahi,bn
+BD-55,Rangpur,bn
+BD-56,Rangamati,bn
+BD-57,Sherpur,bn
+BD-58,Satkhira,bn
+BD-59,Sirajganj,bn
+BD-60,Sylhet,bn
+BD-61,Sunamganj,bn
+BD-62,Shariatpur,bn
+BD-63,Tangail,bn
+BD-64,Thakurgaon,bn
+BD-A,Barishal,bn
+BD-B,Chattogram,bn
+BD-C,Dhaka,bn
+BD-D,Khulna,bn
+BD-E,Rajshahi,bn
+BD-F,Rangpur,bn
+BD-G,Sylhet,bn
+BD-H,Mymensingh,bn
+BE-BRU,"Bruxelles-Capitale, Région de",nl
+BE-VAN,Antwerpen,nl
+BE-VBR,Vlaams-Brabant,nl
+BE-VLG,Vlaams Gewest,nl
+BE-VLI,Limburg,nl
+BE-VOV,Oost-Vlaanderen,nl
+BE-VWV,West-Vlaanderen,nl
+BE-WAL,"wallonne, Région",fr
+BE-WBR,Brabant wallon,nl
+BE-WHT,Hainaut,nl
+BE-WLG,Liège,nl
+BE-WLX,Luxembourg,nl
+BE-WNA,Namur,nl
+BF-01,Boucle du Mouhoun,fr
+BF-02,Cascades,fr
+BF-03,Centre,fr
+BF-04,Centre-Est,fr
+BF-05,Centre-Nord,fr
+BF-06,Centre-Ouest,fr
+BF-07,Centre-Sud,fr
+BF-08,Est,fr
+BF-09,Hauts-Bassins,fr
+BF-10,Nord,fr
+BF-11,Plateau-Central,fr
+BF-12,Sahel,fr
+BF-13,Sud-Ouest,fr
+BF-BAL,Balé,fr
+BF-BAM,Bam,fr
+BF-BAN,Banwa,fr
+BF-BAZ,Bazèga,fr
+BF-BGR,Bougouriba,fr
+BF-BLG,Boulgou,fr
+BF-BLK,Boulkiemdé,fr
+BF-COM,Comoé,fr
+BF-GAN,Ganzourgou,fr
+BF-GNA,Gnagna,fr
+BF-GOU,Gourma,fr
+BF-HOU,Houet,fr
+BF-IOB,Ioba,fr
+BF-KAD,Kadiogo,fr
+BF-KEN,Kénédougou,fr
+BF-KMD,Komondjari,fr
+BF-KMP,Kompienga,fr
+BF-KOP,Koulpélogo,fr
+BF-KOS,Kossi,fr
+BF-KOT,Kouritenga,fr
+BF-KOW,Kourwéogo,fr
+BF-LER,Léraba,fr
+BF-LOR,Loroum,fr
+BF-MOU,Mouhoun,fr
+BF-NAM,Namentenga,fr
+BF-NAO,Nahouri,fr
+BF-NAY,Nayala,fr
+BF-NOU,Noumbiel,fr
+BF-OUB,Oubritenga,fr
+BF-OUD,Oudalan,fr
+BF-PAS,Passoré,fr
+BF-PON,Poni,fr
+BF-SEN,Séno,fr
+BF-SIS,Sissili,fr
+BF-SMT,Sanmatenga,fr
+BF-SNG,Sanguié,fr
+BF-SOM,Soum,fr
+BF-SOR,Sourou,fr
+BF-TAP,Tapoa,fr
+BF-TUI,Tuy,fr
+BF-YAG,Yagha,fr
+BF-YAT,Yatenga,fr
+BF-ZIR,Ziro,fr
+BF-ZON,Zondoma,fr
+BF-ZOU,Zoundwéogo,fr
+BG-01,Blagoevgrad,bg
+BG-02,Burgas,bg
+BG-03,Varna,bg
+BG-04,Veliko Tarnovo,bg
+BG-05,Vidin,bg
+BG-06,Vratsa,bg
+BG-07,Gabrovo,bg
+BG-08,Dobrich,bg
+BG-09,Kardzhali,bg
+BG-10,Kyustendil,bg
+BG-11,Lovech,bg
+BG-12,Montana,bg
+BG-13,Pazardzhik,bg
+BG-14,Pernik,bg
+BG-15,Pleven,bg
+BG-16,Plovdiv,bg
+BG-17,Razgrad,bg
+BG-18,Ruse,bg
+BG-19,Silistra,bg
+BG-20,Sliven,bg
+BG-21,Smolyan,bg
+BG-22,Sofia (stolitsa),bg
+BG-23,Sofia,bg
+BG-24,Stara Zagora,bg
+BG-25,Targovishte,bg
+BG-26,Haskovo,bg
+BG-27,Shumen,bg
+BG-28,Yambol,bg
+BH-13,Al ‘Āşimah,ar
+BH-14,Al Janūbīyah,ar
+BH-15,Al Muḩarraq,ar
+BH-17,Ash Shamālīyah,ar
+BI-BB,Bubanza,rn
+BI-BL,Bujumbura Rural,rn
+BI-BM,Bujumbura Mairie,rn
+BI-BR,Bururi,rn
+BI-CA,Cankuzo,rn
+BI-CI,Cibitoke,rn
+BI-GI,Gitega,rn
+BI-KI,Kirundo,rn
+BI-KR,Karuzi,rn
+BI-KY,Kayanza,rn
+BI-MA,Makamba,rn
+BI-MU,Muramvya,rn
+BI-MW,Mwaro,rn
+BI-MY,Muyinga,rn
+BI-NG,Ngozi,rn
+BI-RM,Rumonge,rn
+BI-RT,Rutana,rn
+BI-RY,Ruyigi,rn
+BJ-AK,Atacora,fr
+BJ-AL,Alibori,fr
+BJ-AQ,Atlantique,fr
+BJ-BO,Borgou,fr
+BJ-CO,Collines,fr
+BJ-DO,Donga,fr
+BJ-KO,Couffo,fr
+BJ-LI,Littoral,fr
+BJ-MO,Mono,fr
+BJ-OU,Ouémé,fr
+BJ-PL,Plateau,fr
+BJ-ZO,Zou,fr
+BN-BE,Belait,ms
+BN-BM,Brunei-Muara,ms
+BN-TE,Temburong,ms
+BN-TU,Tutong,ms
+BO-B,El Beni,es
+BO-C,Cochabamba,es
+BO-H,Chuquisaca,es
+BO-L,La Paz,es
+BO-N,Pando,es
+BO-O,Oruro,es
+BO-P,Potosí,es
+BO-S,Santa Cruz,es
+BO-T,Tarija,es
+BQ-BO,Bonaire,nl
+BQ-SA,Saba,nl
+BQ-SE,Sint Eustatius,nl
+BR-AC,Acre,pt
+BR-AL,Alagoas,pt
+BR-AM,Amazonas,pt
+BR-AP,Amapá,pt
+BR-BA,Bahia,pt
+BR-CE,Ceará,pt
+BR-DF,Distrito Federal,pt
+BR-ES,Espírito Santo,pt
+BR-GO,Goiás,pt
+BR-MA,Maranhão,pt
+BR-MG,Minas Gerais,pt
+BR-MS,Mato Grosso do Sul,pt
+BR-MT,Mato Grosso,pt
+BR-PA,Pará,pt
+BR-PB,Paraíba,pt
+BR-PE,Pernambuco,pt
+BR-PI,Piauí,pt
+BR-PR,Paraná,pt
+BR-RJ,Rio de Janeiro,pt
+BR-RN,Rio Grande do Norte,pt
+BR-RO,Rondônia,pt
+BR-RR,Roraima,pt
+BR-RS,Rio Grande do Sul,pt
+BR-SC,Santa Catarina,pt
+BR-SE,Sergipe,pt
+BR-SP,São Paulo,pt
+BR-TO,Tocantins,pt
+BS-AK,Acklins,en
+BS-BI,Bimini,en
+BS-BP,Black Point,en
+BS-BY,Berry Islands,en
+BS-CE,Central Eleuthera,en
+BS-CI,Cat Island,en
+BS-CK,Crooked Island and Long Cay,en
+BS-CO,Central Abaco,en
+BS-CS,Central Andros,en
+BS-EG,East Grand Bahama,en
+BS-EX,Exuma,en
+BS-FP,City of Freeport,en
+BS-GC,Grand Cay,en
+BS-HI,Harbour Island,en
+BS-HT,Hope Town,en
+BS-IN,Inagua,en
+BS-LI,Long Island,en
+BS-MC,Mangrove Cay,en
+BS-MG,Mayaguana,en
+BS-MI,Moore's Island,en
+BS-NE,North Eleuthera,en
+BS-NO,North Abaco,en
+BS-NP,New Providence,en
+BS-NS,North Andros,en
+BS-RC,Rum Cay,en
+BS-RI,Ragged Island,en
+BS-SA,South Andros,en
+BS-SE,South Eleuthera,en
+BS-SO,South Abaco,en
+BS-SS,San Salvador,en
+BS-SW,Spanish Wells,en
+BS-WG,West Grand Bahama,en
+BT-11,Paro,dz
+BT-12,Chhukha,dz
+BT-13,Haa,dz
+BT-14,Samtse,dz
+BT-15,Thimphu,dz
+BT-21,Tsirang,dz
+BT-22,Dagana,dz
+BT-23,Punakha,dz
+BT-24,Wangdue Phodrang,dz
+BT-31,Sarpang,dz
+BT-32,Trongsa,dz
+BT-33,Bumthang,dz
+BT-34,Zhemgang,dz
+BT-41,Trashigang,dz
+BT-42,Monggar,dz
+BT-43,Pema Gatshel,dz
+BT-44,Lhuentse,dz
+BT-45,Samdrup Jongkhar,dz
+BT-GA,Gasa,dz
+BT-TY,Trashi Yangtse,dz
+BW-CE,Central,en
+BW-CH,Chobe,en
+BW-FR,Francistown,en
+BW-GA,Gaborone,en
+BW-GH,Ghanzi,en
+BW-JW,Jwaneng,en
+BW-KG,Kgalagadi,en
+BW-KL,Kgatleng,en
+BW-KW,Kweneng,en
+BW-LO,Lobatse,en
+BW-NE,North East,en
+BW-NW,North West,en
+BW-SE,South East,en
+BW-SO,Southern,en
+BW-SP,Selibe Phikwe,en
+BW-ST,Sowa Town,en
+BY-BR,Bresckaja voblasć,be
+BY-HM,Gorod Minsk,be
+BY-HO,Gomel'skaja oblast',be
+BY-HR,Grodnenskaja oblast',be
+BY-MA,Mahilioŭskaja voblasć,be
+BY-MI,Minskaja oblast',be
+BY-VI,Viciebskaja voblasć,be
+BZ-BZ,Belize,en
+BZ-CY,Cayo,en
+BZ-CZL,Corozal,en
+BZ-OW,Orange Walk,en
+BZ-SC,Stann Creek,en
+BZ-TOL,Toledo,en
+CA-AB,Alberta,en
+CA-BC,British Columbia,en
+CA-MB,Manitoba,en
+CA-NB,New Brunswick,en
+CA-NL,Newfoundland and Labrador,en
+CA-NS,Nova Scotia,en
+CA-NT,Northwest Territories,en
+CA-NU,Nunavut,en
+CA-ON,Ontario,en
+CA-PE,Prince Edward Island,en
+CA-QC,Quebec,fr
+CA-SK,Saskatchewan,en
+CA-YT,Yukon,en
+CD-BC,Kongo Central,fr
+CD-BU,Bas-Uélé,fr
+CD-EQ,Équateur,fr
+CD-HK,Haut-Katanga,fr
+CD-HL,Haut-Lomami,fr
+CD-HU,Haut-Uélé,fr
+CD-IT,Ituri,fr
+CD-KC,Kasaï Central,fr
+CD-KE,Kasaï Oriental,fr
+CD-KG,Kwango,fr
+CD-KL,Kwilu,fr
+CD-KN,Kinshasa,fr
+CD-KS,Kasaï,fr
+CD-LO,Lomami,fr
+CD-LU,Lualaba,fr
+CD-MA,Maniema,fr
+CD-MN,Mai-Ndombe,fr
+CD-MO,Mongala,fr
+CD-NK,Nord-Kivu,fr
+CD-NU,Nord-Ubangi,fr
+CD-SA,Sankuru,fr
+CD-SK,Sud-Kivu,fr
+CD-SU,Sud-Ubangi,fr
+CD-TA,Tanganyika,fr
+CD-TO,Tshopo,fr
+CD-TU,Tshuapa,fr
+CF-AC,Ouham,sg
+CF-BB,Bamingui-Bangoran,sg
+CF-BGF,Bangui,sg
+CF-BK,Basse-Kotto,sg
+CF-HK,Haute-Kotto,sg
+CF-HM,Haut-Mbomou,sg
+CF-HS,Haute-Sangha / Mambéré-Kadéï,sg
+CF-KB,Gribingui,sg
+CF-KG,Kémo-Gribingui,sg
+CF-LB,Lobaye,sg
+CF-MB,Mbomou,sg
+CF-MP,Ombella-Mpoko,sg
+CF-NM,Nana-Mambéré,sg
+CF-OP,Ouham-Pendé,sg
+CF-SE,Sangha,sg
+CF-UK,Ouaka,sg
+CF-VK,Vakaga,sg
+CG-11,Bouenza,fr
+CG-12,Pool,fr
+CG-13,Sangha,fr
+CG-14,Plateaux,fr
+CG-15,Cuvette-Ouest,fr
+CG-16,Pointe-Noire,fr
+CG-2,Lékoumou,fr
+CG-5,Kouilou,fr
+CG-7,Likouala,fr
+CG-8,Cuvette,fr
+CG-9,Niari,fr
+CG-BZV,Brazzaville,fr
+CH-AG,Aargau,de
+CH-AI,Appenzell Innerrhoden,de
+CH-AR,Appenzell Ausserrhoden,de
+CH-BE,Berne,de
+CH-BL,Basel-Landschaft,de
+CH-BS,Basel-Stadt,de
+CH-FR,Fribourg,fr
+CH-GE,Genève,fr
+CH-GL,Glarus,de
+CH-GR,Graubünden,de
+CH-JU,Jura,fr
+CH-LU,Luzern,de
+CH-NE,Neuchâtel,fr
+CH-NW,Nidwalden,de
+CH-OW,Obwalden,de
+CH-SG,Sankt Gallen,de
+CH-SH,Schaffhausen,de
+CH-SO,Solothurn,de
+CH-SZ,Schwyz,de
+CH-TG,Thurgau,de
+CH-TI,Ticino,it
+CH-UR,Uri,de
+CH-VD,Vaud,fr
+CH-VS,Valais,fr
+CH-ZG,Zug,de
+CH-ZH,Zürich,de
+CI-AB,Abidjan,fr
+CI-BS,Bas-Sassandra,fr
+CI-CM,Comoé,fr
+CI-DN,Denguélé,fr
+CI-GD,Gôh-Djiboua,fr
+CI-LC,Lacs,fr
+CI-LG,Lagunes,fr
+CI-MG,Montagnes,fr
+CI-SM,Sassandra-Marahoué,fr
+CI-SV,Savanes,fr
+CI-VB,Vallée du Bandama,fr
+CI-WR,Woroba,fr
+CI-YM,Yamoussoukro,fr
+CI-ZZ,Zanzan,fr
+CL-AI,Aisén del General Carlos Ibañez del Campo,es
+CL-AN,Antofagasta,es
+CL-AP,Arica y Parinacota,es
+CL-AR,La Araucanía,es
+CL-AT,Atacama,es
+CL-BI,Biobío,es
+CL-CO,Coquimbo,es
+CL-LI,Libertador General Bernardo O'Higgins,es
+CL-LL,Los Lagos,es
+CL-LR,Los Ríos,es
+CL-MA,Magallanes,es
+CL-ML,Maule,es
+CL-NB,Ñuble,es
+CL-RM,Región Metropolitana de Santiago,es
+CL-TA,Tarapacá,es
+CL-VS,Valparaíso,es
+CM-AD,Adamaoua,fr
+CM-CE,Centre,fr
+CM-EN,Far North,fr
+CM-ES,East,fr
+CM-LT,Littoral,fr
+CM-NO,North,fr
+CM-NW,North-West,fr
+CM-OU,West,fr
+CM-SU,South,fr
+CM-SW,South-West,fr
+CN-AH,Anhui Sheng,zh
+CN-BJ,Beijing Shi,zh
+CN-CQ,Chongqing Shi,zh
+CN-FJ,Fujian Sheng,zh
+CN-GD,Guangdong Sheng,zh
+CN-GS,Gansu Sheng,zh
+CN-GX,Guangxi Zhuangzu Zizhiqu,zh
+CN-GZ,Guizhou Sheng,zh
+CN-HA,Henan Sheng,zh
+CN-HB,Hubei Sheng,zh
+CN-HE,Hebei Sheng,zh
+CN-HI,Hainan Sheng,zh
+CN-HK,Hong Kong SAR,zh
+CN-HL,Heilongjiang Sheng,zh
+CN-HN,Hunan Sheng,zh
+CN-JL,Jilin Sheng,zh
+CN-JS,Jiangsu Sheng,zh
+CN-JX,Jiangxi Sheng,zh
+CN-LN,Liaoning Sheng,zh
+CN-MO,Macao SAR,zh
+CN-NM,Nei Mongol Zizhiqu,zh
+CN-NX,Ningxia Huizu Zizhiqu,zh
+CN-QH,Qinghai Sheng,zh
+CN-SC,Sichuan Sheng,zh
+CN-SD,Shandong Sheng,zh
+CN-SH,Shanghai Shi,zh
+CN-SN,Shaanxi Sheng,zh
+CN-SX,Shanxi Sheng,zh
+CN-TJ,Tianjin Shi,zh
+CN-TW,Taiwan Sheng,zh
+CN-XJ,Xinjiang Uygur Zizhiqu,zh
+CN-XZ,Xizang Zizhiqu,zh
+CN-YN,Yunnan Sheng,zh
+CN-ZJ,Zhejiang Sheng,zh
+CO-AMA,Amazonas,es
+CO-ANT,Antioquia,es
+CO-ARA,Arauca,es
+CO-ATL,Atlántico,es
+CO-BOL,Bolívar,es
+CO-BOY,Boyacá,es
+CO-CAL,Caldas,es
+CO-CAQ,Caquetá,es
+CO-CAS,Casanare,es
+CO-CAU,Cauca,es
+CO-CES,Cesar,es
+CO-CHO,Chocó,es
+CO-COR,Córdoba,es
+CO-CUN,Cundinamarca,es
+CO-DC,Distrito Capital de Bogotá,es
+CO-GUA,Guainía,es
+CO-GUV,Guaviare,es
+CO-HUI,Huila,es
+CO-LAG,La Guajira,es
+CO-MAG,Magdalena,es
+CO-MET,Meta,es
+CO-NAR,Nariño,es
+CO-NSA,Norte de Santander,es
+CO-PUT,Putumayo,es
+CO-QUI,Quindío,es
+CO-RIS,Risaralda,es
+CO-SAN,Santander,es
+CO-SAP,"San Andrés, Providencia y Santa Catalina",es
+CO-SUC,Sucre,es
+CO-TOL,Tolima,es
+CO-VAC,Valle del Cauca,es
+CO-VAU,Vaupés,es
+CO-VID,Vichada,es
+CR-A,Alajuela,es
+CR-C,Cartago,es
+CR-G,Guanacaste,es
+CR-H,Heredia,es
+CR-L,Limón,es
+CR-P,Puntarenas,es
+CR-SJ,San José,es
+CU-01,Pinar del Río,es
+CU-03,La Habana,es
+CU-04,Matanzas,es
+CU-05,Villa Clara,es
+CU-06,Cienfuegos,es
+CU-07,Sancti Spíritus,es
+CU-08,Ciego de Ávila,es
+CU-09,Camagüey,es
+CU-10,Las Tunas,es
+CU-11,Holguín,es
+CU-12,Granma,es
+CU-13,Santiago de Cuba,es
+CU-14,Guantánamo,es
+CU-15,Artemisa,es
+CU-16,Mayabeque,es
+CU-99,Isla de la Juventud,es
+CV-B,Ilhas de Barlavento,pt
+CV-BR,Brava,pt
+CV-BV,Boa Vista,pt
+CV-CA,Santa Catarina,pt
+CV-CF,Santa Catarina do Fogo,pt
+CV-CR,Santa Cruz,pt
+CV-MA,Maio,pt
+CV-MO,Mosteiros,pt
+CV-PA,Paul,pt
+CV-PN,Porto Novo,pt
+CV-PR,Praia,pt
+CV-RB,Ribeira Brava,pt
+CV-RG,Ribeira Grande,pt
+CV-RS,Ribeira Grande de Santiago,pt
+CV-S,Ilhas de Sotavento,pt
+CV-SD,São Domingos,pt
+CV-SF,São Filipe,pt
+CV-SL,Sal,pt
+CV-SM,São Miguel,pt
+CV-SO,São Lourenço dos Órgãos,pt
+CV-SS,São Salvador do Mundo,pt
+CV-SV,São Vicente,pt
+CV-TA,Tarrafal,pt
+CV-TS,Tarrafal de São Nicolau,pt
+CY-01,Lefkosia,el
+CY-02,Lemesos,el
+CY-03,Larnaka,el
+CY-04,Ammochostos,el
+CY-05,Baf,el
+CY-06,Girne,el
+CZ-10,"Praha, Hlavní město",cs
+CZ-20,Středočeský kraj,cs
+CZ-201,Benešov,cs
+CZ-202,Beroun,cs
+CZ-203,Kladno,cs
+CZ-204,Kolín,cs
+CZ-205,Kutná Hora,cs
+CZ-206,Mělník,cs
+CZ-207,Mladá Boleslav,cs
+CZ-208,Nymburk,cs
+CZ-209,Praha-východ,cs
+CZ-20A,Praha-západ,cs
+CZ-20B,Příbram,cs
+CZ-20C,Rakovník,cs
+CZ-31,Jihočeský kraj,cs
+CZ-311,České Budějovice,cs
+CZ-312,Český Krumlov,cs
+CZ-313,Jindřichův Hradec,cs
+CZ-314,Písek,cs
+CZ-315,Prachatice,cs
+CZ-316,Strakonice,cs
+CZ-317,Tábor,cs
+CZ-32,Plzeňský kraj,cs
+CZ-321,Domažlice,cs
+CZ-322,Klatovy,cs
+CZ-323,Plzeň-město,cs
+CZ-324,Plzeň-jih,cs
+CZ-325,Plzeň-sever,cs
+CZ-326,Rokycany,cs
+CZ-327,Tachov,cs
+CZ-41,Karlovarský kraj,cs
+CZ-411,Cheb,cs
+CZ-412,Karlovy Vary,cs
+CZ-413,Sokolov,cs
+CZ-42,Ústecký kraj,cs
+CZ-421,Děčín,cs
+CZ-422,Chomutov,cs
+CZ-423,Litoměřice,cs
+CZ-424,Louny,cs
+CZ-425,Most,cs
+CZ-426,Teplice,cs
+CZ-427,Ústí nad Labem,cs
+CZ-51,Liberecký kraj,cs
+CZ-511,Česká Lípa,cs
+CZ-512,Jablonec nad Nisou,cs
+CZ-513,Liberec,cs
+CZ-514,Semily,cs
+CZ-52,Královéhradecký kraj,cs
+CZ-521,Hradec Králové,cs
+CZ-522,Jičín,cs
+CZ-523,Náchod,cs
+CZ-524,Rychnov nad Kněžnou,cs
+CZ-525,Trutnov,cs
+CZ-53,Pardubický kraj,cs
+CZ-531,Chrudim,cs
+CZ-532,Pardubice,cs
+CZ-533,Svitavy,cs
+CZ-534,Ústí nad Orlicí,cs
+CZ-63,Kraj Vysočina,cs
+CZ-631,Havlíčkův Brod,cs
+CZ-632,Jihlava,cs
+CZ-633,Pelhřimov,cs
+CZ-634,Třebíč,cs
+CZ-635,Žďár nad Sázavou,cs
+CZ-64,Jihomoravský kraj,cs
+CZ-641,Blansko,cs
+CZ-642,Brno-město,cs
+CZ-643,Brno-venkov,cs
+CZ-644,Břeclav,cs
+CZ-645,Hodonín,cs
+CZ-646,Vyškov,cs
+CZ-647,Znojmo,cs
+CZ-71,Olomoucký kraj,cs
+CZ-711,Jeseník,cs
+CZ-712,Olomouc,cs
+CZ-713,Prostějov,cs
+CZ-714,Přerov,cs
+CZ-715,Šumperk,cs
+CZ-72,Zlínský kraj,cs
+CZ-721,Kroměříž,cs
+CZ-722,Uherské Hradiště,cs
+CZ-723,Vsetín,cs
+CZ-724,Zlín,cs
+CZ-80,Moravskoslezský kraj,cs
+CZ-801,Bruntál,cs
+CZ-802,Frýdek-Místek,cs
+CZ-803,Karviná,cs
+CZ-804,Nový Jičín,cs
+CZ-805,Opava,cs
+CZ-806,Ostrava-město,cs
+DE-BB,Brandenburg,de
+DE-BE,Berlin,de
+DE-BW,Baden-Württemberg,de
+DE-BY,Bayern,de
+DE-HB,Bremen,de
+DE-HE,Hessen,de
+DE-HH,Hamburg,de
+DE-MV,Mecklenburg-Vorpommern,de
+DE-NI,Niedersachsen,de
+DE-NW,Nordrhein-Westfalen,de
+DE-RP,Rheinland-Pfalz,de
+DE-SH,Schleswig-Holstein,de
+DE-SL,Saarland,de
+DE-SN,Sachsen,de
+DE-ST,Sachsen-Anhalt,de
+DE-TH,Thüringen,de
+DJ-AR,Arta,fr
+DJ-AS,Ali Sabieh,fr
+DJ-DI,Dikhil,fr
+DJ-DJ,Djibouti,fr
+DJ-OB,Obock,fr
+DJ-TA,Tadjourah,fr
+DK-81,Nordjylland,da
+DK-82,Midtjylland,da
+DK-83,Syddanmark,da
+DK-84,Hovedstaden,da
+DK-85,Sjælland,da
+DM-02,Saint Andrew,en
+DM-03,Saint David,en
+DM-04,Saint George,en
+DM-05,Saint John,en
+DM-06,Saint Joseph,en
+DM-07,Saint Luke,en
+DM-08,Saint Mark,en
+DM-09,Saint Patrick,en
+DM-10,Saint Paul,en
+DM-11,Saint Peter,en
+DO-01,Distrito Nacional (Santo Domingo),es
+DO-02,Azua,es
+DO-03,Baoruco,es
+DO-04,Barahona,es
+DO-05,Dajabón,es
+DO-06,Duarte,es
+DO-07,Elías Piña,es
+DO-08,El Seibo,es
+DO-09,Espaillat,es
+DO-10,Independencia,es
+DO-11,La Altagracia,es
+DO-12,La Romana,es
+DO-13,La Vega,es
+DO-14,María Trinidad Sánchez,es
+DO-15,Monte Cristi,es
+DO-16,Pedernales,es
+DO-17,Peravia,es
+DO-18,Puerto Plata,es
+DO-19,Hermanas Mirabal,es
+DO-20,Samaná,es
+DO-21,San Cristóbal,es
+DO-22,San Juan,es
+DO-23,San Pedro de Macorís,es
+DO-24,Sánchez Ramírez,es
+DO-25,Santiago,es
+DO-26,Santiago Rodríguez,es
+DO-27,Valverde,es
+DO-28,Monseñor Nouel,es
+DO-29,Monte Plata,es
+DO-30,Hato Mayor,es
+DO-31,San José de Ocoa,es
+DO-32,Santo Domingo,es
+DO-33,Cibao Nordeste,es
+DO-34,Cibao Noroeste,es
+DO-35,Cibao Norte,es
+DO-36,Cibao Sur,es
+DO-37,El Valle,es
+DO-38,Enriquillo,es
+DO-39,Higuamo,es
+DO-40,Ozama,es
+DO-41,Valdesia,es
+DO-42,Yuma,es
+DZ-01,Adrar,ar
+DZ-02,Chlef,ar
+DZ-03,Laghouat,ar
+DZ-04,Oum el Bouaghi,ar
+DZ-05,Batna,ar
+DZ-06,Béjaïa,ar
+DZ-07,Biskra,ar
+DZ-08,Béchar,ar
+DZ-09,Blida,ar
+DZ-10,Bouira,ar
+DZ-11,Tamanrasset,ar
+DZ-12,Tébessa,ar
+DZ-13,Tlemcen,ar
+DZ-14,Tiaret,ar
+DZ-15,Tizi Ouzou,ar
+DZ-16,Alger,ar
+DZ-17,Djelfa,ar
+DZ-18,Jijel,ar
+DZ-19,Sétif,ar
+DZ-20,Saïda,ar
+DZ-21,Skikda,ar
+DZ-22,Sidi Bel Abbès,ar
+DZ-23,Annaba,ar
+DZ-24,Guelma,ar
+DZ-25,Constantine,ar
+DZ-26,Médéa,ar
+DZ-27,Mostaganem,ar
+DZ-28,M'sila,ar
+DZ-29,Mascara,ar
+DZ-30,Ouargla,ar
+DZ-31,Oran,ar
+DZ-32,El Bayadh,ar
+DZ-33,Illizi,ar
+DZ-34,Bordj Bou Arréridj,ar
+DZ-35,Boumerdès,ar
+DZ-36,El Tarf,ar
+DZ-37,Tindouf,ar
+DZ-38,Tissemsilt,ar
+DZ-39,El Oued,ar
+DZ-40,Khenchela,ar
+DZ-41,Souk Ahras,ar
+DZ-42,Tipaza,ar
+DZ-43,Mila,ar
+DZ-44,Aïn Defla,ar
+DZ-45,Naama,ar
+DZ-46,Aïn Témouchent,ar
+DZ-47,Ghardaïa,ar
+DZ-48,Relizane,ar
+DZ-49,Timimoun,ar
+DZ-50,Bordj Badji Mokhtar,ar
+DZ-51,Ouled Djellal,ar
+DZ-52,Béni Abbès,ar
+DZ-53,In Salah,ar
+DZ-54,In Guezzam,ar
+DZ-55,Touggourt,ar
+DZ-56,Djanet,ar
+DZ-57,El Meghaier,ar
+DZ-58,El Meniaa,ar
+EC-A,Azuay,es
+EC-B,Bolívar,es
+EC-C,Carchi,es
+EC-D,Orellana,es
+EC-E,Esmeraldas,es
+EC-F,Cañar,es
+EC-G,Guayas,es
+EC-H,Chimborazo,es
+EC-I,Imbabura,es
+EC-L,Loja,es
+EC-M,Manabí,es
+EC-N,Napo,es
+EC-O,El Oro,es
+EC-P,Pichincha,es
+EC-R,Los Ríos,es
+EC-S,Morona Santiago,es
+EC-SD,Santo Domingo de los Tsáchilas,es
+EC-SE,Santa Elena,es
+EC-T,Tungurahua,es
+EC-U,Sucumbíos,es
+EC-W,Galápagos,es
+EC-X,Cotopaxi,es
+EC-Y,Pastaza,es
+EC-Z,Zamora Chinchipe,es
+EE-130,Alutaguse,et
+EE-141,Anija,et
+EE-142,Antsla,et
+EE-171,Elva,et
+EE-184,Haapsalu,et
+EE-191,Haljala,et
+EE-198,Harku,et
+EE-205,Hiiumaa,et
+EE-214,Häädemeeste,et
+EE-245,Jõelähtme,et
+EE-247,Jõgeva,et
+EE-251,Jõhvi,et
+EE-255,Järva,et
+EE-272,Kadrina,et
+EE-283,Kambja,et
+EE-284,Kanepi,et
+EE-291,Kastre,et
+EE-293,Kehtna,et
+EE-296,Keila,et
+EE-303,Kihnu,et
+EE-305,Kiili,et
+EE-317,Kohila,et
+EE-321,Kohtla-Järve,et
+EE-338,Kose,et
+EE-353,Kuusalu,et
+EE-37,Harjumaa,et
+EE-39,Hiiumaa,et
+EE-424,Loksa,et
+EE-430,Lääneranna,et
+EE-431,Lääne-Harju,et
+EE-432,Luunja,et
+EE-441,Lääne-Nigula,et
+EE-442,Lüganuse,et
+EE-446,Maardu,et
+EE-45,Ida-Virumaa,et
+EE-478,Muhu,et
+EE-480,Mulgi,et
+EE-486,Mustvee,et
+EE-50,Jõgevamaa,et
+EE-503,Märjamaa,et
+EE-511,Narva,et
+EE-514,Narva-Jõesuu,et
+EE-52,Järvamaa,et
+EE-528,Nõo,et
+EE-557,Otepää,et
+EE-56,Läänemaa,et
+EE-567,Paide,et
+EE-586,Peipsiääre,et
+EE-60,Lääne-Virumaa,et
+EE-615,Põhja-Sakala,et
+EE-618,Põltsamaa,et
+EE-622,Põlva,et
+EE-624,Pärnu,et
+EE-638,Põhja-Pärnumaa,et
+EE-64,Põlvamaa,et
+EE-651,Raasiku,et
+EE-653,Rae,et
+EE-661,Rakvere,et
+EE-663,Rakvere,et
+EE-668,Rapla,et
+EE-68,Pärnumaa,et
+EE-689,Ruhnu,et
+EE-698,Rõuge,et
+EE-708,Räpina,et
+EE-71,Raplamaa,et
+EE-712,Saarde,et
+EE-714,Saaremaa,et
+EE-719,Saku,et
+EE-726,Saue,et
+EE-732,Setomaa,et
+EE-735,Sillamäe,et
+EE-74,Saaremaa,et
+EE-784,Tallinn,et
+EE-79,Tartumaa,et
+EE-792,Tapa,et
+EE-793,Tartu,et
+EE-796,Tartu,et
+EE-803,Toila,et
+EE-809,Tori,et
+EE-81,Valgamaa,et
+EE-824,Tõrva,et
+EE-834,Türi,et
+EE-84,Viljandimaa,et
+EE-855,Valga,et
+EE-87,Võrumaa,et
+EE-890,Viimsi,et
+EE-897,Viljandi,et
+EE-899,Viljandi,et
+EE-901,Vinni,et
+EE-903,Viru-Nigula,et
+EE-907,Vormsi,et
+EE-917,Võru,et
+EE-919,Võru,et
+EE-928,Väike-Maarja,et
+EG-ALX,Al Iskandarīyah,ar
+EG-ASN,Aswān,ar
+EG-AST,Asyūţ,ar
+EG-BA,Al Baḩr al Aḩmar,ar
+EG-BH,Al Buḩayrah,ar
+EG-BNS,Banī Suwayf,ar
+EG-C,Al Qāhirah,ar
+EG-DK,Ad Daqahlīyah,ar
+EG-DT,Dumyāţ,ar
+EG-FYM,Al Fayyūm,ar
+EG-GH,Al Gharbīyah,ar
+EG-GZ,Al Jīzah,ar
+EG-IS,Al Ismā'īlīyah,ar
+EG-JS,Janūb Sīnā',ar
+EG-KB,Al Qalyūbīyah,ar
+EG-KFS,Kafr ash Shaykh,ar
+EG-KN,Qinā,ar
+EG-LX,Al Uqşur,ar
+EG-MN,Al Minyā,ar
+EG-MNF,Al Minūfīyah,ar
+EG-MT,Maţrūḩ,ar
+EG-PTS,Būr Sa‘īd,ar
+EG-SHG,Sūhāj,ar
+EG-SHR,Ash Sharqīyah,ar
+EG-SIN,Shamāl Sīnā',ar
+EG-SUZ,As Suways,ar
+EG-WAD,Al Wādī al Jadīd,ar
+ER-AN,Ansabā,ti
+ER-DK,Debubawi K’eyyĭḥ Baḥri,ti
+ER-DU,Al Janūbī,ti
+ER-GB,Gash-Barka,ti
+ER-MA,Al Awsaţ,ti
+ER-SK,Semienawi K’eyyĭḥ Baḥri,ti
+ES-A,Alacant*,es
+ES-AB,Albacete,es
+ES-AL,Almería,es
+ES-AN,Andalucía,es
+ES-AR,Aragón,es
+ES-AS,"Asturias, Principado de",es
+ES-AV,Ávila,es
+ES-B,Barcelona [Barcelona],es
+ES-BA,Badajoz,es
+ES-BI,Bizkaia,es
+ES-BU,Burgos,es
+ES-C,A Coruña [La Coruña],es
+ES-CA,Cádiz,es
+ES-CB,Cantabria,es
+ES-CC,Cáceres,es
+ES-CE,Ceuta,es
+ES-CL,Castilla y León,es
+ES-CM,Castilla-La Mancha,es
+ES-CN,Canarias,es
+ES-CO,Córdoba,es
+ES-CR,Ciudad Real,es
+ES-CS,Castelló*,es
+ES-CT,Catalunya [Cataluña],ca
+ES-CU,Cuenca,es
+ES-EX,Extremadura,es
+ES-GA,Galicia [Galicia],es
+ES-GC,Las Palmas,es
+ES-GI,Girona [Gerona],es
+ES-GR,Granada,es
+ES-GU,Guadalajara,es
+ES-H,Huelva,es
+ES-HU,Huesca,es
+ES-IB,Illes Balears [Islas Baleares],ca
+ES-J,Jaén,es
+ES-L,Lleida [Lérida],es
+ES-LE,León,es
+ES-LO,La Rioja,es
+ES-LU,Lugo [Lugo],es
+ES-M,Madrid,es
+ES-MA,Málaga,es
+ES-MC,"Murcia, Región de",es
+ES-MD,"Madrid, Comunidad de",es
+ES-ML,Melilla,es
+ES-MU,Murcia,es
+ES-NA,Nafarroa*,es
+ES-NC,Nafarroako Foru Komunitatea*,es
+ES-O,Asturias,es
+ES-OR,Ourense [Orense],es
+ES-P,Palencia,es
+ES-PM,Illes Balears [Islas Baleares],es
+ES-PO,Pontevedra [Pontevedra],es
+ES-PV,Euskal Herria,es
+ES-RI,La Rioja,es
+ES-S,Cantabria,es
+ES-SA,Salamanca,es
+ES-SE,Sevilla,es
+ES-SG,Segovia,es
+ES-SO,Soria,es
+ES-SS,Gipuzkoa,es
+ES-T,Tarragona [Tarragona],es
+ES-TE,Teruel,es
+ES-TF,Santa Cruz de Tenerife,es
+ES-TO,Toledo,es
+ES-V,Valencia,es
+ES-VA,Valladolid,es
+ES-VC,"Valenciana, Comunidad",es
+ES-VI,Araba*,es
+ES-Z,Zaragoza,es
+ES-ZA,Zamora,es
+ET-AA,Addis Ababa,am
+ET-AF,Afar,am
+ET-AM,Amara,am
+ET-BE,Benshangul-Gumaz,am
+ET-DD,Dire Dawa,am
+ET-GA,Gambela Peoples,am
+ET-HA,Harari People,am
+ET-OR,Oromia,am
+ET-SI,Sidama,am
+ET-SN,"Southern Nations, Nationalities and Peoples",am
+ET-SO,Somali,am
+ET-SW,Southwest Ethiopia Peoples,am
+ET-TI,Tigrai,am
+FI-01,Landskapet Åland,fi
+FI-02,Etelä-Karjala,fi
+FI-03,Etelä-Pohjanmaa,fi
+FI-04,Etelä-Savo,fi
+FI-05,Kainuu,fi
+FI-06,Kanta-Häme,fi
+FI-07,Keski-Pohjanmaa,fi
+FI-08,Keski-Suomi,fi
+FI-09,Kymenlaakso,fi
+FI-10,Lappi,fi
+FI-11,Pirkanmaa,fi
+FI-12,Pohjanmaa,fi
+FI-13,Pohjois-Karjala,fi
+FI-14,Pohjois-Pohjanmaa,fi
+FI-15,Pohjois-Savo,fi
+FI-16,Päijät-Häme,fi
+FI-17,Satakunta,fi
+FI-18,Uusimaa,fi
+FI-19,Varsinais-Suomi,fi
+FJ-01,Ba,en
+FJ-02,Bua,en
+FJ-03,Cakaudrove,en
+FJ-04,Kadavu,en
+FJ-05,Lau,en
+FJ-06,Lomaiviti,en
+FJ-07,Macuata,en
+FJ-08,Nadroga and Navosa,en
+FJ-09,Naitasiri,en
+FJ-10,Namosi,en
+FJ-11,Ra,en
+FJ-12,Rewa,en
+FJ-13,Serua,en
+FJ-14,Tailevu,en
+FJ-C,Central,en
+FJ-E,Eastern,en
+FJ-N,Northern,en
+FJ-R,Rotuma,en
+FJ-W,Western,en
+FM-KSA,Kosrae,en
+FM-PNI,Pohnpei,en
+FM-TRK,Chuuk,en
+FM-YAP,Yap,en
+FR-01,Ain,fr
+FR-02,Aisne,fr
+FR-03,Allier,fr
+FR-04,Alpes-de-Haute-Provence,fr
+FR-05,Hautes-Alpes,fr
+FR-06,Alpes-Maritimes,fr
+FR-07,Ardèche,fr
+FR-08,Ardennes,fr
+FR-09,Ariège,fr
+FR-10,Aube,fr
+FR-11,Aude,fr
+FR-12,Aveyron,fr
+FR-13,Bouches-du-Rhône,fr
+FR-14,Calvados,fr
+FR-15,Cantal,fr
+FR-16,Charente,fr
+FR-17,Charente-Maritime,fr
+FR-18,Cher,fr
+FR-19,Corrèze,fr
+FR-20R,Corse,fr
+FR-21,Côte-d'Or,fr
+FR-22,Côtes-d'Armor,fr
+FR-23,Creuse,fr
+FR-24,Dordogne,fr
+FR-25,Doubs,fr
+FR-26,Drôme,fr
+FR-27,Eure,fr
+FR-28,Eure-et-Loir,fr
+FR-29,Finistère,fr
+FR-2A,Corse-du-Sud,fr
+FR-2B,Haute-Corse,fr
+FR-30,Gard,fr
+FR-31,Haute-Garonne,fr
+FR-32,Gers,fr
+FR-33,Gironde,fr
+FR-34,Hérault,fr
+FR-35,Ille-et-Vilaine,fr
+FR-36,Indre,fr
+FR-37,Indre-et-Loire,fr
+FR-38,Isère,fr
+FR-39,Jura,fr
+FR-40,Landes,fr
+FR-41,Loir-et-Cher,fr
+FR-42,Loire,fr
+FR-43,Haute-Loire,fr
+FR-44,Loire-Atlantique,fr
+FR-45,Loiret,fr
+FR-46,Lot,fr
+FR-47,Lot-et-Garonne,fr
+FR-48,Lozère,fr
+FR-49,Maine-et-Loire,fr
+FR-50,Manche,fr
+FR-51,Marne,fr
+FR-52,Haute-Marne,fr
+FR-53,Mayenne,fr
+FR-54,Meurthe-et-Moselle,fr
+FR-55,Meuse,fr
+FR-56,Morbihan,fr
+FR-57,Moselle,fr
+FR-58,Nièvre,fr
+FR-59,Nord,fr
+FR-60,Oise,fr
+FR-61,Orne,fr
+FR-62,Pas-de-Calais,fr
+FR-63,Puy-de-Dôme,fr
+FR-64,Pyrénées-Atlantiques,fr
+FR-65,Hautes-Pyrénées,fr
+FR-66,Pyrénées-Orientales,fr
+FR-67,Bas-Rhin,fr
+FR-68,Haut-Rhin,fr
+FR-69,Rhône,fr
+FR-69M,Métropole de Lyon,fr
+FR-6AE,Alsace,fr
+FR-70,Haute-Saône,fr
+FR-71,Saône-et-Loire,fr
+FR-72,Sarthe,fr
+FR-73,Savoie,fr
+FR-74,Haute-Savoie,fr
+FR-75C,Paris,fr
+FR-76,Seine-Maritime,fr
+FR-77,Seine-et-Marne,fr
+FR-78,Yvelines,fr
+FR-79,Deux-Sèvres,fr
+FR-80,Somme,fr
+FR-81,Tarn,fr
+FR-82,Tarn-et-Garonne,fr
+FR-83,Var,fr
+FR-84,Vaucluse,fr
+FR-85,Vendée,fr
+FR-86,Vienne,fr
+FR-87,Haute-Vienne,fr
+FR-88,Vosges,fr
+FR-89,Yonne,fr
+FR-90,Territoire de Belfort,fr
+FR-91,Essonne,fr
+FR-92,Hauts-de-Seine,fr
+FR-93,Seine-Saint-Denis,fr
+FR-94,Val-de-Marne,fr
+FR-95,Val-d'Oise,fr
+FR-971,Guadeloupe,fr
+FR-972,Martinique,fr
+FR-973,Guyane (française),fr
+FR-974,La Réunion,fr
+FR-976,Mayotte,fr
+FR-ARA,Auvergne-Rhône-Alpes,fr
+FR-BFC,Bourgogne-Franche-Comté,fr
+FR-BL,Saint-Barthélemy,fr
+FR-BRE,Bretagne,fr
+FR-CP,Clipperton,fr
+FR-CVL,Centre-Val de Loire,fr
+FR-GES,Grand-Est,fr
+FR-HDF,Hauts-de-France,fr
+FR-IDF,Île-de-France,fr
+FR-MF,Saint-Martin,fr
+FR-NAQ,Nouvelle-Aquitaine,fr
+FR-NC,Nouvelle-Calédonie,fr
+FR-NOR,Normandie,fr
+FR-OCC,Occitanie,fr
+FR-PAC,Provence-Alpes-Côte-d’Azur,fr
+FR-PDL,Pays-de-la-Loire,fr
+FR-PF,Polynésie française,fr
+FR-PM,Saint-Pierre-et-Miquelon,fr
+FR-TF,Terres australes françaises,fr
+FR-WF,Wallis-et-Futuna,fr
+GA-1,Estuaire,fr
+GA-2,Haut-Ogooué,fr
+GA-3,Moyen-Ogooué,fr
+GA-4,Ngounié,fr
+GA-5,Nyanga,fr
+GA-6,Ogooué-Ivindo,fr
+GA-7,Ogooué-Lolo,fr
+GA-8,Ogooué-Maritime,fr
+GA-9,Woleu-Ntem,fr
+GB-ABC,"Armagh City, Banbridge and Craigavon",en
+GB-ABD,Aberdeenshire,en
+GB-ABE,Aberdeen City,en
+GB-AGB,Argyll and Bute,en
+GB-AGY,Isle of Anglesey [Sir Ynys Môn GB-YNM],en
+GB-AND,Ards and North Down,en
+GB-ANN,Antrim and Newtownabbey,en
+GB-ANS,Angus,en
+GB-BAS,Bath and North East Somerset,en
+GB-BBD,Blackburn with Darwen,en
+GB-BCP,"Bournemouth, Christchurch and Poole",en
+GB-BDF,Bedford,en
+GB-BDG,Barking and Dagenham,en
+GB-BEN,Brent,en
+GB-BEX,Bexley,en
+GB-BFS,Belfast City,en
+GB-BGE,Bridgend [Pen-y-bont ar Ogwr GB-POG],en
+GB-BGW,Blaenau Gwent,en
+GB-BIR,Birmingham,en
+GB-BKM,Buckinghamshire,en
+GB-BNE,Barnet,en
+GB-BNH,Brighton and Hove,en
+GB-BNS,Barnsley,en
+GB-BOL,Bolton,en
+GB-BPL,Blackpool,en
+GB-BRC,Bracknell Forest,en
+GB-BRD,Bradford,en
+GB-BRY,Bromley,en
+GB-BST,"Bristol, City of",en
+GB-BUR,Bury,en
+GB-CAM,Cambridgeshire,en
+GB-CAY,Caerphilly [Caerffili GB-CAF],en
+GB-CBF,Central Bedfordshire,en
+GB-CCG,Causeway Coast and Glens,en
+GB-CGN,Ceredigion [Sir Ceredigion],en
+GB-CHE,Cheshire East,en
+GB-CHW,Cheshire West and Chester,en
+GB-CLD,Calderdale,en
+GB-CLK,Clackmannanshire,en
+GB-CMA,Cumbria,en
+GB-CMD,Camden,en
+GB-CMN,Carmarthenshire [Sir Gaerfyrddin GB-GFY],en
+GB-CON,Cornwall,en
+GB-COV,Coventry,en
+GB-CRF,Cardiff [Caerdydd GB-CRD],en
+GB-CRY,Croydon,en
+GB-CWY,Conwy,en
+GB-DAL,Darlington,en
+GB-DBY,Derbyshire,en
+GB-DEN,Denbighshire [Sir Ddinbych GB-DDB],en
+GB-DER,Derby,en
+GB-DEV,Devon,en
+GB-DGY,Dumfries and Galloway,en
+GB-DNC,Doncaster,en
+GB-DND,Dundee City,en
+GB-DOR,Dorset,en
+GB-DRS,Derry and Strabane,en
+GB-DUD,Dudley,en
+GB-DUR,"Durham, County",en
+GB-EAL,Ealing,en
+GB-EAY,East Ayrshire,en
+GB-EDH,"Edinburgh, City of",en
+GB-EDU,East Dunbartonshire,en
+GB-ELN,East Lothian,en
+GB-ELS,Eilean Siar,en
+GB-ENF,Enfield,en
+GB-ENG,England,en
+GB-ERW,East Renfrewshire,en
+GB-ERY,East Riding of Yorkshire,en
+GB-ESS,Essex,en
+GB-ESX,East Sussex,en
+GB-FAL,Falkirk,en
+GB-FIF,Fife,en
+GB-FLN,Flintshire [Sir y Fflint GB-FFL],en
+GB-FMO,Fermanagh and Omagh,en
+GB-GAT,Gateshead,en
+GB-GLG,Glasgow City,en
+GB-GLS,Gloucestershire,en
+GB-GRE,Greenwich,en
+GB-GWN,Gwynedd,en
+GB-HAL,Halton,en
+GB-HAM,Hampshire,en
+GB-HAV,Havering,en
+GB-HCK,Hackney,en
+GB-HEF,Herefordshire,en
+GB-HIL,Hillingdon,en
+GB-HLD,Highland,en
+GB-HMF,Hammersmith and Fulham,en
+GB-HNS,Hounslow,en
+GB-HPL,Hartlepool,en
+GB-HRT,Hertfordshire,en
+GB-HRW,Harrow,en
+GB-HRY,Haringey,en
+GB-IOS,Isles of Scilly,en
+GB-IOW,Isle of Wight,en
+GB-ISL,Islington,en
+GB-IVC,Inverclyde,en
+GB-KEC,Kensington and Chelsea,en
+GB-KEN,Kent,en
+GB-KHL,Kingston upon Hull,en
+GB-KIR,Kirklees,en
+GB-KTT,Kingston upon Thames,en
+GB-KWL,Knowsley,en
+GB-LAN,Lancashire,en
+GB-LBC,Lisburn and Castlereagh,en
+GB-LBH,Lambeth,en
+GB-LCE,Leicester,en
+GB-LDS,Leeds,en
+GB-LEC,Leicestershire,en
+GB-LEW,Lewisham,en
+GB-LIN,Lincolnshire,en
+GB-LIV,Liverpool,en
+GB-LND,"London, City of",en
+GB-LUT,Luton,en
+GB-MAN,Manchester,en
+GB-MDB,Middlesbrough,en
+GB-MDW,Medway,en
+GB-MEA,Mid and East Antrim,en
+GB-MIK,Milton Keynes,en
+GB-MLN,Midlothian,en
+GB-MON,Monmouthshire [Sir Fynwy GB-FYN],en
+GB-MRT,Merton,en
+GB-MRY,Moray,en
+GB-MTY,Merthyr Tydfil [Merthyr Tudful GB-MTU],en
+GB-MUL,Mid-Ulster,en
+GB-NAY,North Ayrshire,en
+GB-NBL,Northumberland,en
+GB-NEL,North East Lincolnshire,en
+GB-NET,Newcastle upon Tyne,en
+GB-NFK,Norfolk,en
+GB-NGM,Nottingham,en
+GB-NIR,Northern Ireland,en
+GB-NLK,North Lanarkshire,en
+GB-NLN,North Lincolnshire,en
+GB-NMD,"Newry, Mourne and Down",en
+GB-NNH,North Northamptonshire,en
+GB-NSM,North Somerset,en
+GB-NTL,Neath Port Talbot [Castell-nedd Port Talbot GB-CTL],en
+GB-NTT,Nottinghamshire,en
+GB-NTY,North Tyneside,en
+GB-NWM,Newham,en
+GB-NWP,Newport [Casnewydd GB-CNW],en
+GB-NYK,North Yorkshire,en
+GB-OLD,Oldham,en
+GB-ORK,Orkney Islands,en
+GB-OXF,Oxfordshire,en
+GB-PEM,Pembrokeshire [Sir Benfro GB-BNF],en
+GB-PKN,Perth and Kinross,en
+GB-PLY,Plymouth,en
+GB-POR,Portsmouth,en
+GB-POW,Powys,en
+GB-PTE,Peterborough,en
+GB-RCC,Redcar and Cleveland,en
+GB-RCH,Rochdale,en
+GB-RCT,Rhondda Cynon Taff [Rhondda CynonTaf],en
+GB-RDB,Redbridge,en
+GB-RDG,Reading,en
+GB-RFW,Renfrewshire,en
+GB-RIC,Richmond upon Thames,en
+GB-ROT,Rotherham,en
+GB-RUT,Rutland,en
+GB-SAW,Sandwell,en
+GB-SAY,South Ayrshire,en
+GB-SCB,Scottish Borders,en
+GB-SCT,Scotland,en
+GB-SFK,Suffolk,en
+GB-SFT,Sefton,en
+GB-SGC,South Gloucestershire,en
+GB-SHF,Sheffield,en
+GB-SHN,St. Helens,en
+GB-SHR,Shropshire,en
+GB-SKP,Stockport,en
+GB-SLF,Salford,en
+GB-SLG,Slough,en
+GB-SLK,South Lanarkshire,en
+GB-SND,Sunderland,en
+GB-SOL,Solihull,en
+GB-SOM,Somerset,en
+GB-SOS,Southend-on-Sea,en
+GB-SRY,Surrey,en
+GB-STE,Stoke-on-Trent,en
+GB-STG,Stirling,en
+GB-STH,Southampton,en
+GB-STN,Sutton,en
+GB-STS,Staffordshire,en
+GB-STT,Stockton-on-Tees,en
+GB-STY,South Tyneside,en
+GB-SWA,Swansea [Abertawe GB-ATA],en
+GB-SWD,Swindon,en
+GB-SWK,Southwark,en
+GB-TAM,Tameside,en
+GB-TFW,Telford and Wrekin,en
+GB-THR,Thurrock,en
+GB-TOB,Torbay,en
+GB-TOF,Torfaen [Tor-faen],en
+GB-TRF,Trafford,en
+GB-TWH,Tower Hamlets,en
+GB-VGL,"Vale of Glamorgan, The [Bro Morgannwg GB-BMG]",en
+GB-WAR,Warwickshire,en
+GB-WBK,West Berkshire,en
+GB-WDU,West Dunbartonshire,en
+GB-WFT,Waltham Forest,en
+GB-WGN,Wigan,en
+GB-WIL,Wiltshire,en
+GB-WKF,Wakefield,en
+GB-WLL,Walsall,en
+GB-WLN,West Lothian,en
+GB-WLS,Wales [Cymru GB-CYM],cy
+GB-WLV,Wolverhampton,en
+GB-WND,Wandsworth,en
+GB-WNH,West Northamptonshire,en
+GB-WNM,Windsor and Maidenhead,en
+GB-WOK,Wokingham,en
+GB-WOR,Worcestershire,en
+GB-WRL,Wirral,en
+GB-WRT,Warrington,en
+GB-WRX,Wrexham [Wrecsam GB-WRC],en
+GB-WSM,Westminster,en
+GB-WSX,West Sussex,en
+GB-YOR,York,en
+GB-ZET,Shetland Islands,en
+GD-01,Saint Andrew,en
+GD-02,Saint David,en
+GD-03,Saint George,en
+GD-04,Saint John,en
+GD-05,Saint Mark,en
+GD-06,Saint Patrick,en
+GD-10,Southern Grenadine Islands,en
+GE-AB,Abkhazia,ka
+GE-AJ,Ajaria,ka
+GE-GU,Guria,ka
+GE-IM,Imereti,ka
+GE-KA,K'akheti,ka
+GE-KK,Kvemo Kartli,ka
+GE-MM,Mtskheta-Mtianeti,ka
+GE-RL,Rach'a-Lechkhumi-Kvemo Svaneti,ka
+GE-SJ,Samtskhe-Javakheti,ka
+GE-SK,Shida Kartli,ka
+GE-SZ,Samegrelo-Zemo Svaneti,ka
+GE-TB,Tbilisi,ka
+GH-AA,Greater Accra,en
+GH-AF,Ahafo,en
+GH-AH,Ashanti,en
+GH-BE,Bono East,en
+GH-BO,Bono,en
+GH-CP,Central,en
+GH-EP,Eastern,en
+GH-NE,North East,en
+GH-NP,Northern,en
+GH-OT,Oti,en
+GH-SV,Savannah,en
+GH-TV,Volta,en
+GH-UE,Upper East,en
+GH-UW,Upper West,en
+GH-WN,Western North,en
+GH-WP,Western,en
+GL-AV,Avannaata Kommunia,kl
+GL-KU,Kommune Kujalleq,kl
+GL-QE,Qeqqata Kommunia,kl
+GL-QT,Kommune Qeqertalik,kl
+GL-SM,Kommuneqarfik Sermersooq,kl
+GM-B,Banjul,en
+GM-L,Lower River,en
+GM-M,Central River,en
+GM-N,North Bank,en
+GM-U,Upper River,en
+GM-W,Western,en
+GN-B,Boké,fr
+GN-BE,Beyla,fr
+GN-BF,Boffa,fr
+GN-BK,Boké,fr
+GN-C,Conakry,fr
+GN-CO,Coyah,fr
+GN-D,Kindia,fr
+GN-DB,Dabola,fr
+GN-DI,Dinguiraye,fr
+GN-DL,Dalaba,fr
+GN-DU,Dubréka,fr
+GN-F,Faranah,fr
+GN-FA,Faranah,fr
+GN-FO,Forécariah,fr
+GN-FR,Fria,fr
+GN-GA,Gaoual,fr
+GN-GU,Guékédou,fr
+GN-K,Kankan,fr
+GN-KA,Kankan,fr
+GN-KB,Koubia,fr
+GN-KD,Kindia,fr
+GN-KE,Kérouané,fr
+GN-KN,Koundara,fr
+GN-KO,Kouroussa,fr
+GN-KS,Kissidougou,fr
+GN-L,Labé,fr
+GN-LA,Labé,fr
+GN-LE,Lélouma,fr
+GN-LO,Lola,fr
+GN-M,Mamou,fr
+GN-MC,Macenta,fr
+GN-MD,Mandiana,fr
+GN-ML,Mali,fr
+GN-MM,Mamou,fr
+GN-N,Nzérékoré,fr
+GN-NZ,Nzérékoré,fr
+GN-PI,Pita,fr
+GN-SI,Siguiri,fr
+GN-TE,Télimélé,fr
+GN-TO,Tougué,fr
+GN-YO,Yomou,fr
+GQ-AN,Annobon,es
+GQ-BN,Bioko Nord,es
+GQ-BS,Bioko Sud,es
+GQ-C,Région Continentale,es
+GQ-CS,Centro Sud,es
+GQ-DJ,Djibloho,es
+GQ-I,Région Insulaire,es
+GQ-KN,Kié-Ntem,es
+GQ-LI,Littoral,es
+GQ-WN,Wele-Nzas,es
+GR-69,Ágion Óros,el
+GR-A,Anatolikí Makedonía kai Thráki,el
+GR-B,Kentrikí Makedonía,el
+GR-C,Dytikí Makedonía,el
+GR-D,Ípeiros,el
+GR-E,Thessalía,el
+GR-F,Ionía Nísia,el
+GR-G,Dytikí Elláda,el
+GR-H,Stereá Elláda,el
+GR-I,Attikí,el
+GR-J,Pelopónnisos,el
+GR-K,Vóreio Aigaío,el
+GR-L,Nótio Aigaío,el
+GR-M,Kríti,el
+GT-01,Guatemala,es
+GT-02,El Progreso,es
+GT-03,Sacatepéquez,es
+GT-04,Chimaltenango,es
+GT-05,Escuintla,es
+GT-06,Santa Rosa,es
+GT-07,Sololá,es
+GT-08,Totonicapán,es
+GT-09,Quetzaltenango,es
+GT-10,Suchitepéquez,es
+GT-11,Retalhuleu,es
+GT-12,San Marcos,es
+GT-13,Huehuetenango,es
+GT-14,Quiché,es
+GT-15,Baja Verapaz,es
+GT-16,Alta Verapaz,es
+GT-17,Petén,es
+GT-18,Izabal,es
+GT-19,Zacapa,es
+GT-20,Chiquimula,es
+GT-21,Jalapa,es
+GT-22,Jutiapa,es
+GW-BA,Bafatá,pt
+GW-BL,Bolama / Bijagós,pt
+GW-BM,Biombo,pt
+GW-BS,Bissau,pt
+GW-CA,Cacheu,pt
+GW-GA,Gabú,pt
+GW-L,Leste,pt
+GW-N,Norte,pt
+GW-OI,Oio,pt
+GW-QU,Quinara,pt
+GW-S,Sul,pt
+GW-TO,Tombali,pt
+GY-BA,Barima-Waini,en
+GY-CU,Cuyuni-Mazaruni,en
+GY-DE,Demerara-Mahaica,en
+GY-EB,East Berbice-Corentyne,en
+GY-ES,Essequibo Islands-West Demerara,en
+GY-MA,Mahaica-Berbice,en
+GY-PM,Pomeroon-Supenaam,en
+GY-PT,Potaro-Siparuni,en
+GY-UD,Upper Demerara-Berbice,en
+GY-UT,Upper Takutu-Upper Essequibo,en
+HN-AT,Atlántida,es
+HN-CH,Choluteca,es
+HN-CL,Colón,es
+HN-CM,Comayagua,es
+HN-CP,Copán,es
+HN-CR,Cortés,es
+HN-EP,El Paraíso,es
+HN-FM,Francisco Morazán,es
+HN-GD,Gracias a Dios,es
+HN-IB,Islas de la Bahía,es
+HN-IN,Intibucá,es
+HN-LE,Lempira,es
+HN-LP,La Paz,es
+HN-OC,Ocotepeque,es
+HN-OL,Olancho,es
+HN-SB,Santa Bárbara,es
+HN-VA,Valle,es
+HN-YO,Yoro,es
+HR-01,Zagrebačka županija,hr
+HR-02,Krapinsko-zagorska županija,hr
+HR-03,Sisačko-moslavačka županija,hr
+HR-04,Karlovačka županija,hr
+HR-05,Varaždinska županija,hr
+HR-06,Koprivničko-križevačka županija,hr
+HR-07,Bjelovarsko-bilogorska županija,hr
+HR-08,Primorsko-goranska županija,hr
+HR-09,Ličko-senjska županija,hr
+HR-10,Virovitičko-podravska županija,hr
+HR-11,Požeško-slavonska županija,hr
+HR-12,Brodsko-posavska županija,hr
+HR-13,Zadarska županija,hr
+HR-14,Osječko-baranjska županija,hr
+HR-15,Šibensko-kninska županija,hr
+HR-16,Vukovarsko-srijemska županija,hr
+HR-17,Splitsko-dalmatinska županija,hr
+HR-18,Istarska županija,hr
+HR-19,Dubrovačko-neretvanska županija,hr
+HR-20,Međimurska županija,hr
+HR-21,Grad Zagreb,hr
+HT-AR,Artibonite,ht
+HT-CE,Centre,ht
+HT-GA,Grande’Anse,ht
+HT-ND,Nord,ht
+HT-NE,Nord-Est,ht
+HT-NI,Nippes,ht
+HT-NO,Nord-Ouest,ht
+HT-OU,Ouest,ht
+HT-SD,Sud,ht
+HT-SE,Sud-Est,ht
+HU-BA,Baranya,hu
+HU-BC,Békéscsaba,hu
+HU-BE,Békés,hu
+HU-BK,Bács-Kiskun,hu
+HU-BU,Budapest,hu
+HU-BZ,Borsod-Abaúj-Zemplén,hu
+HU-CS,Csongrád-Csanád,hu
+HU-DE,Debrecen,hu
+HU-DU,Dunaújváros,hu
+HU-EG,Eger,hu
+HU-ER,Érd,hu
+HU-FE,Fejér,hu
+HU-GS,Győr-Moson-Sopron,hu
+HU-GY,Győr,hu
+HU-HB,Hajdú-Bihar,hu
+HU-HE,Heves,hu
+HU-HV,Hódmezővásárhely,hu
+HU-JN,Jász-Nagykun-Szolnok,hu
+HU-KE,Komárom-Esztergom,hu
+HU-KM,Kecskemét,hu
+HU-KV,Kaposvár,hu
+HU-MI,Miskolc,hu
+HU-NK,Nagykanizsa,hu
+HU-NO,Nógrád,hu
+HU-NY,Nyíregyháza,hu
+HU-PE,Pest,hu
+HU-PS,Pécs,hu
+HU-SD,Szeged,hu
+HU-SF,Székesfehérvár,hu
+HU-SH,Szombathely,hu
+HU-SK,Szolnok,hu
+HU-SN,Sopron,hu
+HU-SO,Somogy,hu
+HU-SS,Szekszárd,hu
+HU-ST,Salgótarján,hu
+HU-SZ,Szabolcs-Szatmár-Bereg,hu
+HU-TB,Tatabánya,hu
+HU-TO,Tolna,hu
+HU-VA,Vas,hu
+HU-VE,Veszprém,hu
+HU-VM,Veszprém,hu
+HU-ZA,Zala,hu
+HU-ZE,Zalaegerszeg,hu
+ID-AC,Aceh,id
+ID-BA,Bali,id
+ID-BB,Kepulauan Bangka Belitung,id
+ID-BE,Bengkulu,id
+ID-BT,Banten,id
+ID-GO,Gorontalo,id
+ID-JA,Jambi,id
+ID-JB,Jawa Barat,id
+ID-JI,Jawa Timur,id
+ID-JK,Jakarta Raya,id
+ID-JT,Jawa Tengah,id
+ID-JW,Jawa,id
+ID-KA,Kalimantan,id
+ID-KB,Kalimantan Barat,id
+ID-KI,Kalimantan Timur,id
+ID-KR,Kepulauan Riau,id
+ID-KS,Kalimantan Selatan,id
+ID-KT,Kalimantan Tengah,id
+ID-KU,Kalimantan Utara,id
+ID-LA,Lampung,id
+ID-MA,Maluku,id
+ID-ML,Maluku,id
+ID-MU,Maluku Utara,id
+ID-NB,Nusa Tenggara Barat,id
+ID-NT,Nusa Tenggara Timur,id
+ID-NU,Nusa Tenggara,id
+ID-PA,Papua,id
+ID-PB,Papua Barat,id
+ID-PD,Papua Barat Daya,id
+ID-PE,Papua Pengunungan,id
+ID-PP,Papua,id
+ID-PS,Papua Selatan,id
+ID-PT,Papua Tengah,id
+ID-RI,Riau,id
+ID-SA,Sulawesi Utara,id
+ID-SB,Sumatera Barat,id
+ID-SG,Sulawesi Tenggara,id
+ID-SL,Sulawesi,id
+ID-SM,Sumatera,id
+ID-SN,Sulawesi Selatan,id
+ID-SR,Sulawesi Barat,id
+ID-SS,Sumatera Selatan,id
+ID-ST,Sulawesi Tengah,id
+ID-SU,Sumatera Utara,id
+ID-YO,Yogyakarta,id
+IE-C,Connaught,en
+IE-CE,Clare,en
+IE-CN,Cavan,en
+IE-CO,Cork,en
+IE-CW,Carlow,en
+IE-D,Dublin,en
+IE-DL,Donegal,en
+IE-G,Galway,en
+IE-KE,Kildare,en
+IE-KK,Kilkenny,en
+IE-KY,Kerry,en
+IE-L,Leinster,en
+IE-LD,Longford,en
+IE-LH,Louth,en
+IE-LK,Limerick,en
+IE-LM,Leitrim,en
+IE-LS,Laois,en
+IE-M,Munster,en
+IE-MH,Meath,en
+IE-MN,Monaghan,en
+IE-MO,Mayo,en
+IE-OY,Offaly,en
+IE-RN,Roscommon,en
+IE-SO,Sligo,en
+IE-TA,Tipperary,en
+IE-U,Ulster,en
+IE-WD,Waterford,en
+IE-WH,Westmeath,en
+IE-WW,Wicklow,en
+IE-WX,Wexford,en
+IL-D,Al Janūbī,he
+IL-HA,H̱efa,he
+IL-JM,Al Quds,he
+IL-M,Al Awsaţ,he
+IL-TA,Tall Abīb,he
+IL-Z,Ash Shamālī,he
+IN-AN,Andaman and Nicobar Islands,hi
+IN-AP,Andhra Pradesh,te
+IN-AR,Arunāchal Pradesh,hi
+IN-AS,Assam,hi
+IN-BR,Bihār,hi
+IN-CG,Chhattīsgarh,hi
+IN-CH,Chandīgarh,hi
+IN-DH,Dādra and Nagar Haveli and Damān and Diu,hi
+IN-DL,Delhi,hi
+IN-GA,Goa,hi
+IN-GJ,Gujarāt,gu
+IN-HP,Himāchal Pradesh,hi
+IN-HR,Haryāna,hi
+IN-JH,Jhārkhand,hi
+IN-JK,Jammu and Kashmīr,hi
+IN-KA,Karnātaka,kn
+IN-KL,Kerala,ml
+IN-LA,Ladākh,hi
+IN-LD,Lakshadweep,hi
+IN-MH,Mahārāshtra,mr
+IN-ML,Meghālaya,hi
+IN-MN,Manipur,hi
+IN-MP,Madhya Pradesh,hi
+IN-MZ,Mizoram,hi
+IN-NL,Nāgāland,hi
+IN-OD,Odisha,hi
+IN-PB,Punjab,pa
+IN-PY,Puducherry,hi
+IN-RJ,Rājasthān,hi
+IN-SK,Sikkim,hi
+IN-TN,Tamil Nādu,ta
+IN-TR,Tripura,hi
+IN-TS,Telangāna,hi
+IN-UK,Uttarākhand,hi
+IN-UP,Uttar Pradesh,hi
+IN-WB,West Bengal,bn
+IQ-AN,Al Anbār,ar
+IQ-AR,Arbīl,ar
+IQ-BA,Al Başrah,ar
+IQ-BB,Bābil,ar
+IQ-BG,Baghdād,ar
+IQ-DA,Dahūk,ar
+IQ-DI,Diyālá,ar
+IQ-DQ,Dhī Qār,ar
+IQ-KA,Karbalā’,ar
+IQ-KI,Kirkūk,ar
+IQ-KR,Herêm-î Kurdistan,ar
+IQ-MA,Maysān,ar
+IQ-MU,Al Muthanná,ar
+IQ-NA,An Najaf,ar
+IQ-NI,Nīnawá,ar
+IQ-QA,Al Qādisīyah,ar
+IQ-SD,Şalāḩ ad Dīn,ar
+IQ-SU,As Sulaymānīyah,ar
+IQ-WA,Wāsiţ,ar
+IR-00,Markazī,fa
+IR-01,Gīlān,fa
+IR-02,Māzandarān,fa
+IR-03,Āz̄ārbāyjān-e Shārqī,fa
+IR-04,Āz̄ārbāyjān-e Ghārbī,fa
+IR-05,Kermānshāh,fa
+IR-06,Khūzestān,fa
+IR-07,Fārs,fa
+IR-08,Kermān,fa
+IR-09,Khorāsān-e Raẕavī,fa
+IR-10,Eşfahān,fa
+IR-11,Sīstān va Balūchestān,fa
+IR-12,Kordestān,fa
+IR-13,Hamadān,fa
+IR-14,Chahār Maḩāl va Bakhtīārī,fa
+IR-15,Lorestān,fa
+IR-16,Īlām,fa
+IR-17,Kohgīlūyeh va Bowyer Aḩmad,fa
+IR-18,Būshehr,fa
+IR-19,Zanjān,fa
+IR-20,Semnān,fa
+IR-21,Yazd,fa
+IR-22,Hormozgān,fa
+IR-23,Tehrān,fa
+IR-24,Ardabīl,fa
+IR-25,Qom,fa
+IR-26,Qazvīn,fa
+IR-27,Golestān,fa
+IR-28,Khorāsān-e Shomālī,fa
+IR-29,Khorāsān-e Jonūbī,fa
+IR-30,Alborz,fa
+IS-1,Höfuðborgarsvæði,is
+IS-2,Suðurnes,is
+IS-3,Vesturland,is
+IS-4,Vestfirðir,is
+IS-5,Norðurland vestra,is
+IS-6,Norðurland eystra,is
+IS-7,Austurland,is
+IS-8,Suðurland,is
+IS-AKN,Akraneskaupstaður,is
+IS-AKU,Akureyrarbær,is
+IS-ARN,Árneshreppur,is
+IS-ASA,Ásahreppur,is
+IS-BLA,Bláskógabyggð,is
+IS-BOG,Borgarbyggð,is
+IS-BOL,Bolungarvíkurkaupstaður,is
+IS-DAB,Dalabyggð,is
+IS-DAV,Dalvíkurbyggð,is
+IS-EOM,Eyja- og Miklaholtshreppur,is
+IS-EYF,Eyjafjarðarsveit,is
+IS-FJD,Fjarðabyggð,is
+IS-FJL,Fjallabyggð,is
+IS-FLA,Flóahreppur,is
+IS-FLR,Fljótsdalshreppur,is
+IS-GAR,Garðabær,is
+IS-GOG,Grímsnes- og Grafningshreppur,is
+IS-GRN,Grindavíkurbær,is
+IS-GRU,Grundarfjarðarbær,is
+IS-GRY,Grýtubakkahreppur,is
+IS-HAF,Hafnarfjarðarkaupstaður,is
+IS-HRG,Hörgársveit,is
+IS-HRU,Hrunamannahreppur,is
+IS-HUG,Húnabyggð,is
+IS-HUV,Húnaþing vestra,is
+IS-HVA,Hvalfjarðarsveit,is
+IS-HVE,Hveragerðisbær,is
+IS-ISA,Ísafjarðarbær,is
+IS-KAL,Kaldrananeshreppur,is
+IS-KJO,Kjósarhreppur,is
+IS-KOP,Kópavogsbær,is
+IS-LAN,Langanesbyggð,is
+IS-MOS,Mosfellsbær,is
+IS-MUL,Múlaþing,is
+IS-MYR,Mýrdalshreppur,is
+IS-NOR,Norðurþing,is
+IS-RGE,Rangárþing eystra,is
+IS-RGY,Rangárþing ytra,is
+IS-RHH,Reykhólahreppur,is
+IS-RKN,Reykjanesbær,is
+IS-RKV,Reykjavíkurborg,is
+IS-SBT,Svalbarðsstrandarhreppur,is
+IS-SDN,Suðurnesjabær,is
+IS-SDV,Súðavíkurhreppur,is
+IS-SEL,Seltjarnarnesbær,is
+IS-SFA,Sveitarfélagið Árborg,is
+IS-SHF,Sveitarfélagið Hornafjörður,is
+IS-SKF,Skaftárhreppur,is
+IS-SKG,Skagabyggð,is
+IS-SKO,Skorradalshreppur,is
+IS-SKR,Skagafjörður,is
+IS-SNF,Snæfellsbær,is
+IS-SOG,Skeiða- og Gnúpverjahreppur,is
+IS-SOL,Sveitarfélagið Ölfus,is
+IS-SSS,Sveitarfélagið Skagaströnd,is
+IS-STR,Strandabyggð,is
+IS-STY,Stykkishólmsbær,is
+IS-SVG,Sveitarfélagið Vogar,is
+IS-TAL,Tálknafjarðarhreppur,is
+IS-THG,Þingeyjarsveit,is
+IS-TJO,Tjörneshreppur,is
+IS-VEM,Vestmannaeyjabær,is
+IS-VER,Vesturbyggð,is
+IS-VOP,Vopnafjarðarhreppur,is
+IT-21,Piemonte,it
+IT-23,Val d'Aoste,it
+IT-25,Lombardia,it
+IT-32,Trentino-Alto Adige,it
+IT-34,Veneto,it
+IT-36,Friuli Venezia Giulia,it
+IT-42,Liguria,it
+IT-45,Emilia-Romagna,it
+IT-52,Toscana,it
+IT-55,Umbria,it
+IT-57,Marche,it
+IT-62,Lazio,it
+IT-65,Abruzzo,it
+IT-67,Molise,it
+IT-72,Campania,it
+IT-75,Puglia,it
+IT-77,Basilicata,it
+IT-78,Calabria,it
+IT-82,Sicilia,it
+IT-88,Sardegna,it
+IT-AG,Agrigento,it
+IT-AL,Alessandria,it
+IT-AN,Ancona,it
+IT-AP,Ascoli Piceno,it
+IT-AQ,L'Aquila,it
+IT-AR,Arezzo,it
+IT-AT,Asti,it
+IT-AV,Avellino,it
+IT-BA,Bari,it
+IT-BG,Bergamo,it
+IT-BI,Biella,it
+IT-BL,Belluno,it
+IT-BN,Benevento,it
+IT-BO,Bologna,it
+IT-BR,Brindisi,it
+IT-BS,Brescia,it
+IT-BT,Barletta-Andria-Trani,it
+IT-BZ,Bolzano,it
+IT-CA,Cagliari,it
+IT-CB,Campobasso,it
+IT-CE,Caserta,it
+IT-CH,Chieti,it
+IT-CL,Caltanissetta,it
+IT-CN,Cuneo,it
+IT-CO,Como,it
+IT-CR,Cremona,it
+IT-CS,Cosenza,it
+IT-CT,Catania,it
+IT-CZ,Catanzaro,it
+IT-EN,Enna,it
+IT-FC,Forlì-Cesena,it
+IT-FE,Ferrara,it
+IT-FG,Foggia,it
+IT-FI,Firenze,it
+IT-FM,Fermo,it
+IT-FR,Frosinone,it
+IT-GE,Genova,it
+IT-GO,Gorizia,it
+IT-GR,Grosseto,it
+IT-IM,Imperia,it
+IT-IS,Isernia,it
+IT-KR,Crotone,it
+IT-LC,Lecco,it
+IT-LE,Lecce,it
+IT-LI,Livorno,it
+IT-LO,Lodi,it
+IT-LT,Latina,it
+IT-LU,Lucca,it
+IT-MB,Monza e Brianza,it
+IT-MC,Macerata,it
+IT-ME,Messina,it
+IT-MI,Milano,it
+IT-MN,Mantova,it
+IT-MO,Modena,it
+IT-MS,Massa-Carrara,it
+IT-MT,Matera,it
+IT-NA,Napoli,it
+IT-NO,Novara,it
+IT-NU,Nuoro,it
+IT-OR,Oristano,it
+IT-PA,Palermo,it
+IT-PC,Piacenza,it
+IT-PD,Padova,it
+IT-PE,Pescara,it
+IT-PG,Perugia,it
+IT-PI,Pisa,it
+IT-PN,Pordenone,it
+IT-PO,Prato,it
+IT-PR,Parma,it
+IT-PT,Pistoia,it
+IT-PU,Pesaro e Urbino,it
+IT-PV,Pavia,it
+IT-PZ,Potenza,it
+IT-RA,Ravenna,it
+IT-RC,Reggio Calabria,it
+IT-RE,Reggio Emilia,it
+IT-RG,Ragusa,it
+IT-RI,Rieti,it
+IT-RM,Roma,it
+IT-RN,Rimini,it
+IT-RO,Rovigo,it
+IT-SA,Salerno,it
+IT-SI,Siena,it
+IT-SO,Sondrio,it
+IT-SP,La Spezia,it
+IT-SR,Siracusa,it
+IT-SS,Sassari,it
+IT-SU,Sud Sardegna,it
+IT-SV,Savona,it
+IT-TA,Taranto,it
+IT-TE,Teramo,it
+IT-TN,Trento,it
+IT-TO,Torino,it
+IT-TP,Trapani,it
+IT-TR,Terni,it
+IT-TS,Trieste,it
+IT-TV,Treviso,it
+IT-UD,Udine,it
+IT-VA,Varese,it
+IT-VB,Verbano-Cusio-Ossola,it
+IT-VC,Vercelli,it
+IT-VE,Venezia,it
+IT-VI,Vicenza,it
+IT-VR,Verona,it
+IT-VT,Viterbo,it
+IT-VV,Vibo Valentia,it
+JM-01,Kingston,en
+JM-02,Saint Andrew,en
+JM-03,Saint Thomas,en
+JM-04,Portland,en
+JM-05,Saint Mary,en
+JM-06,Saint Ann,en
+JM-07,Trelawny,en
+JM-08,Saint James,en
+JM-09,Hanover,en
+JM-10,Westmoreland,en
+JM-11,Saint Elizabeth,en
+JM-12,Manchester,en
+JM-13,Clarendon,en
+JM-14,Saint Catherine,en
+JO-AJ,‘Ajlūn,ar
+JO-AM,Al ‘A̅şimah,ar
+JO-AQ,Al ‘Aqabah,ar
+JO-AT,Aţ Ţafīlah,ar
+JO-AZ,Az Zarqā’,ar
+JO-BA,Al Balqā’,ar
+JO-IR,Irbid,ar
+JO-JA,Jarash,ar
+JO-KA,Al Karak,ar
+JO-MA,Al Mafraq,ar
+JO-MD,Mādabā,ar
+JO-MN,Ma‘ān,ar
+JP-01,Hokkaido,ja
+JP-02,Aomori,ja
+JP-03,Iwate,ja
+JP-04,Miyagi,ja
+JP-05,Akita,ja
+JP-06,Yamagata,ja
+JP-07,Fukushima,ja
+JP-08,Ibaraki,ja
+JP-09,Tochigi,ja
+JP-10,Gunma,ja
+JP-11,Saitama,ja
+JP-12,Chiba,ja
+JP-13,Tokyo,ja
+JP-14,Kanagawa,ja
+JP-15,Niigata,ja
+JP-16,Toyama,ja
+JP-17,Ishikawa,ja
+JP-18,Fukui,ja
+JP-19,Yamanashi,ja
+JP-20,Nagano,ja
+JP-21,Gifu,ja
+JP-22,Shizuoka,ja
+JP-23,Aichi,ja
+JP-24,Mie,ja
+JP-25,Shiga,ja
+JP-26,Kyoto,ja
+JP-27,Osaka,ja
+JP-28,Hyogo,ja
+JP-29,Nara,ja
+JP-30,Wakayama,ja
+JP-31,Tottori,ja
+JP-32,Shimane,ja
+JP-33,Okayama,ja
+JP-34,Hiroshima,ja
+JP-35,Yamaguchi,ja
+JP-36,Tokushima,ja
+JP-37,Kagawa,ja
+JP-38,Ehime,ja
+JP-39,Kochi,ja
+JP-40,Fukuoka,ja
+JP-41,Saga,ja
+JP-42,Nagasaki,ja
+JP-43,Kumamoto,ja
+JP-44,Oita,ja
+JP-45,Miyazaki,ja
+JP-46,Kagoshima,ja
+JP-47,Okinawa,ja
+KE-01,Baringo,sw
+KE-02,Bomet,sw
+KE-03,Bungoma,sw
+KE-04,Busia,sw
+KE-05,Elgeyo/Marakwet,sw
+KE-06,Embu,sw
+KE-07,Garissa,sw
+KE-08,Homa Bay,sw
+KE-09,Isiolo,sw
+KE-10,Kajiado,sw
+KE-11,Kakamega,sw
+KE-12,Kericho,sw
+KE-13,Kiambu,sw
+KE-14,Kilifi,sw
+KE-15,Kirinyaga,sw
+KE-16,Kisii,sw
+KE-17,Kisumu,sw
+KE-18,Kitui,sw
+KE-19,Kwale,sw
+KE-20,Laikipia,sw
+KE-21,Lamu,sw
+KE-22,Machakos,sw
+KE-23,Makueni,sw
+KE-24,Mandera,sw
+KE-25,Marsabit,sw
+KE-26,Meru,sw
+KE-27,Migori,sw
+KE-28,Mombasa,sw
+KE-29,Murang'a,sw
+KE-30,Nairobi City,sw
+KE-31,Nakuru,sw
+KE-32,Nandi,sw
+KE-33,Narok,sw
+KE-34,Nyamira,sw
+KE-35,Nyandarua,sw
+KE-36,Nyeri,sw
+KE-37,Samburu,sw
+KE-38,Siaya,sw
+KE-39,Taita/Taveta,sw
+KE-40,Tana River,sw
+KE-41,Tharaka-Nithi,sw
+KE-42,Trans Nzoia,sw
+KE-43,Turkana,sw
+KE-44,Uasin Gishu,sw
+KE-45,Vihiga,sw
+KE-46,Wajir,sw
+KE-47,West Pokot,sw
+KG-B,Batken,ky
+KG-C,Chuyskaya oblast',ky
+KG-GB,Bishkek Shaary,ky
+KG-GO,Gorod Osh,ky
+KG-J,Dzhalal-Abadskaya oblast',ky
+KG-N,Naryn,ky
+KG-O,Osh,ky
+KG-T,Talas,ky
+KG-Y,Issyk-Kul'skaja oblast',ky
+KH-1,Banteay Mean Choăy,km
+KH-10,Kracheh,km
+KH-11,Mondol Kiri,km
+KH-12,Phnom Penh,km
+KH-13,Preah Vihear,km
+KH-14,Prey Veaeng,km
+KH-15,Pousaat,km
+KH-16,Rotanak Kiri,km
+KH-17,Siem Reab,km
+KH-18,Preah Sihanouk,km
+KH-19,Stoĕng Trêng,km
+KH-2,Baat Dambang,km
+KH-20,Svaay Rieng,km
+KH-21,Taakaev,km
+KH-22,Otdar Mean Chey,km
+KH-23,Kaeb,km
+KH-24,Pailin,km
+KH-25,Tbong Khmum,km
+KH-3,Kampong Chaam,km
+KH-4,Kampong Chhnang,km
+KH-5,Kampong Spueu,km
+KH-6,Kampong Thum,km
+KH-7,Kampot,km
+KH-8,Kandaal,km
+KH-9,Kaoh Kong,km
+KI-G,Gilbert Islands,en
+KI-L,Line Islands,en
+KI-P,Phoenix Islands,en
+KM-A,Anjouan,ar
+KM-G,Grande Comore,ar
+KM-M,Mohéli,ar
+KN-01,Christ Church Nichola Town,en
+KN-02,Saint Anne Sandy Point,en
+KN-03,Saint George Basseterre,en
+KN-04,Saint George Gingerland,en
+KN-05,Saint James Windward,en
+KN-06,Saint John Capisterre,en
+KN-07,Saint John Figtree,en
+KN-08,Saint Mary Cayon,en
+KN-09,Saint Paul Capisterre,en
+KN-10,Saint Paul Charlestown,en
+KN-11,Saint Peter Basseterre,en
+KN-12,Saint Thomas Lowland,en
+KN-13,Saint Thomas Middle Island,en
+KN-15,Trinity Palmetto Point,en
+KN-K,Saint Kitts,en
+KN-N,Nevis,en
+KP-01,P'yǒngyang,ko
+KP-02,P'yǒngan-namdo,ko
+KP-03,P'yǒngan-bukto,ko
+KP-04,Chagang-do,ko
+KP-05,Hwanghae-namdo,ko
+KP-06,Hwanghae-bukto,ko
+KP-07,Kangweonto,ko
+KP-08,Hamgyǒng-namdo,ko
+KP-09,Hamgyǒng-bukto,ko
+KP-10,Ryanggang-do,ko
+KP-13,Raseon,ko
+KP-14,Nampho,ko
+KP-15,Kaeseong,ko
+KR-11,Seoul-teukbyeolsi,ko
+KR-26,Busan-gwangyeoksi,ko
+KR-27,Daegu-gwangyeoksi,ko
+KR-28,Incheon-gwangyeoksi,ko
+KR-29,Gwangju-gwangyeoksi,ko
+KR-30,Daejeon-gwangyeoksi,ko
+KR-31,Ulsan-gwangyeoksi,ko
+KR-41,Gyeonggi-do,ko
+KR-42,Gangwon-teukbyeoljachido,ko
+KR-43,Chungcheongbuk-do,ko
+KR-44,Chungcheongnam-do,ko
+KR-45,Jeollabuk-do,ko
+KR-46,Jeollanam-do,ko
+KR-47,Gyeongsangbuk-do,ko
+KR-48,Gyeongsangnam-do,ko
+KR-49,Jeju-teukbyeoljachido,ko
+KR-50,Sejong,ko
+KW-AH,Al Aḩmadī,ar
+KW-FA,Al Farwānīyah,ar
+KW-HA,Ḩawallī,ar
+KW-JA,Al Jahrā’,ar
+KW-KU,Al ‘Āşimah,ar
+KW-MU,Mubārak al Kabīr,ar
+KZ-10,Abajskaja oblast’,ru
+KZ-11,Akmolinskaja oblast',ru
+KZ-15,Aktjubinskaja oblast',ru
+KZ-19,Almatinskaja oblast',ru
+KZ-23,Atyrauskaja oblast',ru
+KZ-27,Batys Qazaqstan oblysy,ru
+KZ-31,Zhambyl oblysy,ru
+KZ-33,Zhetisū oblysy,ru
+KZ-35,Karagandinskaja oblast',ru
+KZ-39,Kostanajskaja oblast',ru
+KZ-43,Kyzylordinskaja oblast',ru
+KZ-47,Mangghystaū oblysy,ru
+KZ-55,Pavlodar oblysy,ru
+KZ-59,Severo-Kazahstanskaja oblast',ru
+KZ-61,Turkestankaya oblast',ru
+KZ-62,Ulytauskaja oblast’,ru
+KZ-63,Shyghys Qazaqstan oblysy,ru
+KZ-71,Astana,ru
+KZ-75,Almaty,ru
+KZ-79,Shymkent,ru
+LA-AT,Attapu,lo
+LA-BK,Bokèo,lo
+LA-BL,Bolikhamxai,lo
+LA-CH,Champasak,lo
+LA-HO,Houaphan,lo
+LA-KH,Khammouan,lo
+LA-LM,Louang Namtha,lo
+LA-LP,Louangphabang,lo
+LA-OU,Oudômxai,lo
+LA-PH,Phôngsali,lo
+LA-SL,Salavan,lo
+LA-SV,Savannakhét,lo
+LA-VI,Viangchan,lo
+LA-VT,Viangchan,lo
+LA-XA,Xaignabouli,lo
+LA-XE,Xékong,lo
+LA-XI,Xiangkhouang,lo
+LA-XS,Xaisômboun,lo
+LB-AK,Aakkâr,ar
+LB-AS,Ash Shimāl,ar
+LB-BA,Bayrūt,ar
+LB-BH,Baalbek-Hermel,ar
+LB-BI,Al Biqā‘,ar
+LB-JA,Al Janūb,ar
+LB-JL,Jabal Lubnān,ar
+LB-NA,An Nabaţīyah,ar
+LC-01,Anse la Raye,en
+LC-02,Castries,en
+LC-03,Choiseul,en
+LC-05,Dennery,en
+LC-06,Gros Islet,en
+LC-07,Laborie,en
+LC-08,Micoud,en
+LC-10,Soufrière,en
+LC-11,Vieux Fort,en
+LC-12,Canaries,en
+LI-01,Balzers,de
+LI-02,Eschen,de
+LI-03,Gamprin,de
+LI-04,Mauren,de
+LI-05,Planken,de
+LI-06,Ruggell,de
+LI-07,Schaan,de
+LI-08,Schellenberg,de
+LI-09,Triesen,de
+LI-10,Triesenberg,de
+LI-11,Vaduz,de
+LK-1,Western Province,si
+LK-11,Colombo,si
+LK-12,Gampaha,si
+LK-13,Kalutara,si
+LK-2,Central Province,si
+LK-21,Kandy,si
+LK-22,Matale,si
+LK-23,Nuwara Eliya,si
+LK-3,Southern Province,si
+LK-31,Galle,si
+LK-32,Matara,si
+LK-33,Hambantota,si
+LK-4,Northern Province,si
+LK-41,Jaffna,si
+LK-42,Kilinochchi,si
+LK-43,Mannar,si
+LK-44,Vavuniya,si
+LK-45,Mullaittivu,si
+LK-5,Eastern Province,si
+LK-51,Batticaloa,si
+LK-52,Ampara,si
+LK-53,Trincomalee,si
+LK-6,North Western Province,si
+LK-61,Kurunegala,si
+LK-62,Puttalam,si
+LK-7,North Central Province,si
+LK-71,Anuradhapura,si
+LK-72,Polonnaruwa,si
+LK-8,Uva Province,si
+LK-81,Badulla,si
+LK-82,Monaragala,si
+LK-9,Sabaragamuwa Province,si
+LK-91,Ratnapura,si
+LK-92,Kegalla,si
+LR-BG,Bong,en
+LR-BM,Bomi,en
+LR-CM,Grand Cape Mount,en
+LR-GB,Grand Bassa,en
+LR-GG,Grand Gedeh,en
+LR-GK,Grand Kru,en
+LR-GP,Gbarpolu,en
+LR-LO,Lofa,en
+LR-MG,Margibi,en
+LR-MO,Montserrado,en
+LR-MY,Maryland,en
+LR-NI,Nimba,en
+LR-RG,River Gee,en
+LR-RI,River Cess,en
+LR-SI,Sinoe,en
+LS-A,Maseru,st
+LS-B,Botha-Bothe,st
+LS-C,Leribe,st
+LS-D,Berea,st
+LS-E,Mafeteng,st
+LS-F,Mohale's Hoek,st
+LS-G,Quthing,st
+LS-H,Qacha's Nek,st
+LS-J,Mokhotlong,st
+LS-K,Thaba-Tseka,st
+LT-01,Akmenė,lt
+LT-02,Alytaus miestas,lt
+LT-03,Alytus,lt
+LT-04,Anykščiai,lt
+LT-05,Birštonas,lt
+LT-06,Biržai,lt
+LT-07,Druskininkai,lt
+LT-08,Elektrėnai,lt
+LT-09,Ignalina,lt
+LT-10,Jonava,lt
+LT-11,Joniškis,lt
+LT-12,Jurbarkas,lt
+LT-13,Kaišiadorys,lt
+LT-14,Kalvarija,lt
+LT-15,Kauno miestas,lt
+LT-16,Kaunas,lt
+LT-17,Kazlų Rūdos,lt
+LT-18,Kėdainiai,lt
+LT-19,Kelmė,lt
+LT-20,Klaipėdos miestas,lt
+LT-21,Klaipėda,lt
+LT-22,Kretinga,lt
+LT-23,Kupiškis,lt
+LT-24,Lazdijai,lt
+LT-25,Marijampolė,lt
+LT-26,Mažeikiai,lt
+LT-27,Molėtai,lt
+LT-28,Neringa,lt
+LT-29,Pagėgiai,lt
+LT-30,Pakruojis,lt
+LT-31,Palangos miestas,lt
+LT-32,Panevėžio miestas,lt
+LT-33,Panevėžys,lt
+LT-34,Pasvalys,lt
+LT-35,Plungė,lt
+LT-36,Prienai,lt
+LT-37,Radviliškis,lt
+LT-38,Raseiniai,lt
+LT-39,Rietavas,lt
+LT-40,Rokiškis,lt
+LT-41,Šakiai,lt
+LT-42,Šalčininkai,lt
+LT-43,Šiaulių miestas,lt
+LT-44,Šiauliai,lt
+LT-45,Šilalė,lt
+LT-46,Šilutė,lt
+LT-47,Širvintos,lt
+LT-48,Skuodas,lt
+LT-49,Švenčionys,lt
+LT-50,Tauragė,lt
+LT-51,Telšiai,lt
+LT-52,Trakai,lt
+LT-53,Ukmergė,lt
+LT-54,Utena,lt
+LT-55,Varėna,lt
+LT-56,Vilkaviškis,lt
+LT-57,Vilniaus miestas,lt
+LT-58,Vilnius,lt
+LT-59,Visaginas,lt
+LT-60,Zarasai,lt
+LT-AL,Alytaus apskritis,lt
+LT-KL,Klaipėdos apskritis,lt
+LT-KU,Kauno apskritis,lt
+LT-MR,Marijampolės apskritis,lt
+LT-PN,Panevėžio apskritis,lt
+LT-SA,Šiaulių apskritis,lt
+LT-TA,Tauragės apskritis,lt
+LT-TE,Telšių apskritis,lt
+LT-UT,Utenos apskritis,lt
+LT-VL,Vilniaus apskritis,lt
+LU-CA,Capellen,fr
+LU-CL,Clervaux,fr
+LU-DI,Diekirch,fr
+LU-EC,Echternach,fr
+LU-ES,Esch-sur-Alzette,fr
+LU-GR,Grevenmacher,fr
+LU-LU,Luxembourg,fr
+LU-ME,Mersch,fr
+LU-RD,Redange,fr
+LU-RM,Remich,fr
+LU-VD,Vianden,fr
+LU-WI,Wiltz,fr
+LV-002,Aizkraukles novads,lv
+LV-007,Alūksnes novads,lv
+LV-011,Ādažu novads,lv
+LV-015,Balvu novads,lv
+LV-016,Bauskas novads,lv
+LV-022,Cēsu novads,lv
+LV-026,Dobeles novads,lv
+LV-033,Gulbenes novads,lv
+LV-041,Jelgavas novads,lv
+LV-042,Jēkabpils novads,lv
+LV-047,Krāslavas novads,lv
+LV-050,Kuldīgas novads,lv
+LV-052,Ķekavas novads,lv
+LV-054,Limbažu novads,lv
+LV-056,Līvānu novads,lv
+LV-058,Ludzas novads,lv
+LV-059,Madonas novads,lv
+LV-062,Mārupes novads,lv
+LV-067,Ogres novads,lv
+LV-068,Olaines novads,lv
+LV-073,Preiļu novads,lv
+LV-077,Rēzeknes novads,lv
+LV-080,Ropažu novads,lv
+LV-087,Salaspils novads,lv
+LV-088,Saldus novads,lv
+LV-089,Saulkrastu novads,lv
+LV-091,Siguldas novads,lv
+LV-094,Smiltenes novads,lv
+LV-097,Talsu novads,lv
+LV-099,Tukuma novads,lv
+LV-101,Valkas novads,lv
+LV-102,Varakļānu novads,lv
+LV-106,Ventspils novads,lv
+LV-111,Augšdaugavas novads,lv
+LV-112,Dienvidkurzemes Novads,lv
+LV-113,Valmieras Novads,lv
+LV-DGV,Daugavpils,lv
+LV-JEL,Jelgava,lv
+LV-JUR,Jūrmala,lv
+LV-LPX,Liepāja,lv
+LV-REZ,Rēzekne,lv
+LV-RIX,Rīga,lv
+LV-VEN,Ventspils,lv
+LY-BA,Banghāzī,ar
+LY-BU,Al Buţnān,ar
+LY-DR,Darnah,ar
+LY-GT,Ghāt,ar
+LY-JA,Al Jabal al Akhḑar,ar
+LY-JG,Al Jabal al Gharbī,ar
+LY-JI,Al Jafārah,ar
+LY-JU,Al Jufrah,ar
+LY-KF,Al Kufrah,ar
+LY-MB,Al Marqab,ar
+LY-MI,Mişrātah,ar
+LY-MJ,Al Marj,ar
+LY-MQ,Murzuq,ar
+LY-NL,Nālūt,ar
+LY-NQ,An Nuqāţ al Khams,ar
+LY-SB,Sabhā,ar
+LY-SR,Surt,ar
+LY-TB,Ţarābulus,ar
+LY-WA,Al Wāḩāt,ar
+LY-WD,Wādī al Ḩayāt,ar
+LY-WS,Wādī ash Shāţi’,ar
+LY-ZA,Az Zāwiyah,ar
+MA-01,Tanger-Tétouan-Al Hoceïma,ar
+MA-02,L'Oriental,ar
+MA-03,Fès-Meknès,ar
+MA-04,Rabat-Salé-Kénitra,ar
+MA-05,Béni Mellal-Khénifra,ar
+MA-06,Casablanca-Settat,ar
+MA-07,Marrakech-Safi,ar
+MA-08,Drâa-Tafilalet,ar
+MA-09,Souss-Massa,ar
+MA-10,Guelmim-Oued Noun (EH-partial),ar
+MA-11,Laâyoune-Sakia El Hamra (EH-partial),ar
+MA-12,Dakhla-Oued Ed-Dahab (EH),ar
+MA-AGD,Agadir-Ida-Ou-Tanane,ar
+MA-AOU,Aousserd (EH),ar
+MA-ASZ,Assa-Zag (EH-partial),ar
+MA-AZI,Azilal,ar
+MA-BEM,Béni Mellal,ar
+MA-BER,Berkane,ar
+MA-BES,Benslimane,ar
+MA-BOD,Boujdour (EH),ar
+MA-BOM,Boulemane,ar
+MA-BRR,Berrechid,ar
+MA-CAS,Casablanca,ar
+MA-CHE,Chefchaouen,ar
+MA-CHI,Chichaoua,ar
+MA-CHT,Chtouka-Ait Baha,ar
+MA-DRI,Driouch,ar
+MA-ERR,Errachidia,ar
+MA-ESI,Essaouira,ar
+MA-ESM,Es-Semara (EH-partial),ar
+MA-FAH,Fahs-Anjra,ar
+MA-FES,Fès,ar
+MA-FIG,Figuig,ar
+MA-FQH,Fquih Ben Salah,ar
+MA-GUE,Guelmim,ar
+MA-GUF,Guercif,ar
+MA-HAJ,El Hajeb,ar
+MA-HAO,Al Haouz,ar
+MA-HOC,Al Hoceïma,ar
+MA-IFR,Ifrane,ar
+MA-INE,Inezgane-Ait Melloul,ar
+MA-JDI,El Jadida,ar
+MA-JRA,Jerada,ar
+MA-KEN,Kénitra,ar
+MA-KES,El Kelâa des Sraghna,ar
+MA-KHE,Khémisset,ar
+MA-KHN,Khénifra,ar
+MA-KHO,Khouribga,ar
+MA-LAA,Laâyoune (EH),ar
+MA-LAR,Larache,ar
+MA-MAR,Marrakech,ar
+MA-MDF,M’diq-Fnideq,ar
+MA-MED,Médiouna,ar
+MA-MEK,Meknès,ar
+MA-MID,Midelt,ar
+MA-MOH,Mohammadia,ar
+MA-MOU,Moulay Yacoub,ar
+MA-NAD,Nador,ar
+MA-NOU,Nouaceur,ar
+MA-OUA,Ouarzazate,ar
+MA-OUD,Oued Ed-Dahab (EH),ar
+MA-OUJ,Oujda-Angad,ar
+MA-OUZ,Ouezzane,ar
+MA-RAB,Rabat,ar
+MA-REH,Rehamna,ar
+MA-SAF,Safi,ar
+MA-SAL,Salé,ar
+MA-SEF,Sefrou,ar
+MA-SET,Settat,ar
+MA-SIB,Sidi Bennour,ar
+MA-SIF,Sidi Ifni,ar
+MA-SIK,Sidi Kacem,ar
+MA-SIL,Sidi Slimane,ar
+MA-SKH,Skhirate-Témara,ar
+MA-TAF,Tarfaya (EH-partial),ar
+MA-TAI,Taourirt,ar
+MA-TAO,Taounate,ar
+MA-TAR,Taroudannt,ar
+MA-TAT,Tata,ar
+MA-TAZ,Taza,ar
+MA-TET,Tétouan,ar
+MA-TIN,Tinghir,ar
+MA-TIZ,Tiznit,ar
+MA-TNG,Tanger-Assilah,ar
+MA-TNT,Tan-Tan (EH-partial),ar
+MA-YUS,Youssoufia,ar
+MA-ZAG,Zagora,ar
+MC-CL,La Colle,fr
+MC-CO,La Condamine,fr
+MC-FO,Fontvieille,fr
+MC-GA,La Gare,fr
+MC-JE,Jardin Exotique,fr
+MC-LA,Larvotto,fr
+MC-MA,Malbousquet,fr
+MC-MC,Monte-Carlo,fr
+MC-MG,Moneghetti,fr
+MC-MO,Monaco-Ville,fr
+MC-MU,Moulins,fr
+MC-PH,Port-Hercule,fr
+MC-SD,Sainte-Dévote,fr
+MC-SO,La Source,fr
+MC-SP,Spélugues,fr
+MC-SR,Saint-Roman,fr
+MC-VR,Vallon de la Rousse,fr
+MD-AN,Anenii Noi,ro
+MD-BA,Bălți,ro
+MD-BD,Bender [Tighina],ro
+MD-BR,Briceni,ro
+MD-BS,Basarabeasca,ro
+MD-CA,Cahul,ro
+MD-CL,Călărași,ro
+MD-CM,Cimișlia,ro
+MD-CR,Criuleni,ro
+MD-CS,Căușeni,ro
+MD-CT,Cantemir,ro
+MD-CU,Chișinău,ro
+MD-DO,Dondușeni,ro
+MD-DR,Drochia,ro
+MD-DU,Dubăsari,ro
+MD-ED,Edineț,ro
+MD-FA,Fălești,ro
+MD-FL,Florești,ro
+MD-GA,"Găgăuzia, Unitatea teritorială autonomă (UTAG)",ro
+MD-GL,Glodeni,ro
+MD-HI,Hîncești,ro
+MD-IA,Ialoveni,ro
+MD-LE,Leova,ro
+MD-NI,Nisporeni,ro
+MD-OC,Ocnița,ro
+MD-OR,Orhei,ro
+MD-RE,Rezina,ro
+MD-RI,Rîșcani,ro
+MD-SD,Șoldănești,ro
+MD-SI,Sîngerei,ro
+MD-SN,"Stînga Nistrului, unitatea teritorială din",ro
+MD-SO,Soroca,ro
+MD-ST,Strășeni,ro
+MD-SV,Ștefan Vodă,ro
+MD-TA,Taraclia,ro
+MD-TE,Telenești,ro
+MD-UN,Ungheni,ro
+ME-01,Andrijevica,sr
+ME-02,Bar,sr
+ME-03,Berane,sr
+ME-04,Bijelo Polje,sr
+ME-05,Budva,sr
+ME-06,Cetinje,sr
+ME-07,Danilovgrad,sr
+ME-08,Herceg-Novi,sr
+ME-09,Kolašin,sr
+ME-10,Kotor,sr
+ME-11,Mojkovac,sr
+ME-12,Nikšić,sr
+ME-13,Plav,sr
+ME-14,Pljevlja,sr
+ME-15,Plužine,sr
+ME-16,Podgorica,sr
+ME-17,Rožaje,sr
+ME-18,Šavnik,sr
+ME-19,Tivat,sr
+ME-20,Ulcinj,sr
+ME-21,Žabljak,sr
+ME-22,Gusinje,sr
+ME-23,Petnjica,sr
+ME-24,Tuzi,sr
+ME-25,Zeta,sr
+MG-A,Toamasina,mg
+MG-D,Antsiranana,mg
+MG-F,Fianarantsoa,mg
+MG-M,Mahajanga,mg
+MG-T,Antananarivo,mg
+MG-U,Toliara,mg
+MH-ALK,Ailuk,en
+MH-ALL,Ailinglaplap,en
+MH-ARN,Arno,en
+MH-AUR,Aur,en
+MH-EBO,Ebon,en
+MH-ENI,Enewetak & Ujelang,en
+MH-JAB,Jabat,en
+MH-JAL,Jaluit,en
+MH-KIL,Bikini & Kili,en
+MH-KWA,Kwajalein,en
+MH-L,Ralik chain,en
+MH-LAE,Lae,en
+MH-LIB,Lib,en
+MH-LIK,Likiep,en
+MH-MAJ,Majuro,en
+MH-MAL,Maloelap,en
+MH-MEJ,Mejit,en
+MH-MIL,Mili,en
+MH-NMK,Namdrik,en
+MH-NMU,Namu,en
+MH-RON,Rongelap,en
+MH-T,Ratak chain,en
+MH-UJA,Ujae,en
+MH-UTI,Utrik,en
+MH-WTH,Wotho,en
+MH-WTJ,Wotje,en
+MK-101,Veles,mk
+MK-102,Gradsko,mk
+MK-103,Demir Kapija,mk
+MK-104,Kavadarci,mk
+MK-105,Lozovo,mk
+MK-106,Negotino,mk
+MK-107,Rosoman,mk
+MK-108,Sveti Nikole,mk
+MK-109,Čaška,mk
+MK-201,Berovo,mk
+MK-202,Vinica,mk
+MK-203,Delčevo,mk
+MK-204,Zrnovci,mk
+MK-205,Karbinci,mk
+MK-206,Kočani,mk
+MK-207,Makedonska Kamenica,mk
+MK-208,Pehčevo,mk
+MK-209,Probištip,mk
+MK-210,Češinovo-Obleševo,mk
+MK-211,Štip,mk
+MK-301,Vevčani,mk
+MK-303,Debar,mk
+MK-304,Debrca,mk
+MK-307,Kičevo,mk
+MK-308,Makedonski Brod,mk
+MK-310,Ohrid,mk
+MK-311,Plasnica,mk
+MK-312,Struga,mk
+MK-313,Centar Župa,mk
+MK-401,Bogdanci,mk
+MK-402,Bosilovo,mk
+MK-403,Valandovo,mk
+MK-404,Vasilevo,mk
+MK-405,Gevgelija,mk
+MK-406,Dojran,mk
+MK-407,Konče,mk
+MK-408,Novo Selo,mk
+MK-409,Radoviš,mk
+MK-410,Strumica,mk
+MK-501,Bitola,mk
+MK-502,Demir Hisar,mk
+MK-503,Dolneni,mk
+MK-504,Krivogaštani,mk
+MK-505,Kruševo,mk
+MK-506,Mogila,mk
+MK-507,Novaci,mk
+MK-508,Prilep,mk
+MK-509,Resen,mk
+MK-601,Bogovinje,mk
+MK-602,Brvenica,mk
+MK-603,Vrapčište,mk
+MK-604,Gostivar,mk
+MK-605,Želino,mk
+MK-606,Jegunovce,mk
+MK-607,Mavrovo i Rostuše,mk
+MK-608,Tearce,mk
+MK-609,Tetovo,mk
+MK-701,Kratovo,mk
+MK-702,Kriva Palanka,mk
+MK-703,Kumanovo,mk
+MK-704,Lipkovo,mk
+MK-705,Rankovce,mk
+MK-706,Staro Nagoričane,mk
+MK-801,Aerodrom †,mk
+MK-802,Aračinovo,mk
+MK-803,Butel †,mk
+MK-804,Gazi Baba †,mk
+MK-805,Gjorče Petrov †,mk
+MK-806,Zelenikovo,mk
+MK-807,Ilinden,mk
+MK-808,Karpoš †,mk
+MK-809,Kisela Voda †,mk
+MK-810,Petrovec,mk
+MK-811,Saraj †,mk
+MK-812,Sopište,mk
+MK-813,Studeničani,mk
+MK-814,Centar †,mk
+MK-815,Čair †,mk
+MK-816,Čučer-Sandevo,mk
+MK-817,Šuto Orizari †,mk
+ML-1,Kayes,fr
+ML-10,Taoudénit,fr
+ML-2,Koulikoro,fr
+ML-3,Sikasso,fr
+ML-4,Ségou,fr
+ML-5,Mopti,fr
+ML-6,Tombouctou,fr
+ML-7,Gao,fr
+ML-8,Kidal,fr
+ML-9,Ménaka,fr
+ML-BKO,Bamako,fr
+MM-01,Sagaing,my
+MM-02,Bago,my
+MM-03,Magway,my
+MM-04,Mandalay,my
+MM-05,Tanintharyi,my
+MM-06,Yangon,my
+MM-07,Ayeyarwady,my
+MM-11,Kachin,my
+MM-12,Kayah,my
+MM-13,Kayin,my
+MM-14,Chin,my
+MM-15,Mon,my
+MM-16,Rakhine,my
+MM-17,Shan,my
+MM-18,Nay Pyi Taw,my
+MN-035,Orhon,mn
+MN-037,Darhan uul,mn
+MN-039,Hentiy,mn
+MN-041,Hövsgöl,mn
+MN-043,Hovd,mn
+MN-046,Uvs,mn
+MN-047,Töv,mn
+MN-049,Selenge,mn
+MN-051,Sühbaatar,mn
+MN-053,Ömnögovĭ,mn
+MN-055,Övörhangay,mn
+MN-057,Dzavhan,mn
+MN-059,Dundgovĭ,mn
+MN-061,Dornod,mn
+MN-063,Dornogovĭ,mn
+MN-064,Govĭ-Sümber,mn
+MN-065,Govĭ-Altay,mn
+MN-067,Bulgan,mn
+MN-069,Bayanhongor,mn
+MN-071,Bayan-Ölgiy,mn
+MN-073,Arhangay,mn
+MN-1,Ulaanbaatar,mn
+MR-01,Hodh ech Chargui,ar
+MR-02,Hodh el Gharbi,ar
+MR-03,Assaba,ar
+MR-04,Gorgol,ar
+MR-05,Brakna,ar
+MR-06,Trarza,ar
+MR-07,Adrar,ar
+MR-08,Dakhlet Nouâdhibou,ar
+MR-09,Tagant,ar
+MR-10,Guidimaka,ar
+MR-11,Tiris Zemmour,ar
+MR-12,Inchiri,ar
+MR-13,Nouakchott Ouest,ar
+MR-14,Nouakchott Nord,ar
+MR-15,Nouakchott Sud,ar
+MT-01,Attard,mt
+MT-02,Balzan,mt
+MT-03,Birgu,mt
+MT-04,Birkirkara,mt
+MT-05,Birżebbuġa,mt
+MT-06,Bormla,mt
+MT-07,Dingli,mt
+MT-08,Fgura,mt
+MT-09,Floriana,mt
+MT-10,Fontana,mt
+MT-11,Gudja,mt
+MT-12,Gżira,mt
+MT-13,Għajnsielem,mt
+MT-14,Għarb,mt
+MT-15,Għargħur,mt
+MT-16,Għasri,mt
+MT-17,Għaxaq,mt
+MT-18,Ħamrun,mt
+MT-19,Iklin,mt
+MT-20,Isla,mt
+MT-21,Kalkara,mt
+MT-22,Kerċem,mt
+MT-23,Kirkop,mt
+MT-24,Lija,mt
+MT-25,Luqa,mt
+MT-26,Marsa,mt
+MT-27,Marsaskala,mt
+MT-28,Marsaxlokk,mt
+MT-29,Mdina,mt
+MT-30,Mellieħa,mt
+MT-31,Mġarr,mt
+MT-32,Mosta,mt
+MT-33,Mqabba,mt
+MT-34,Msida,mt
+MT-35,Mtarfa,mt
+MT-36,Munxar,mt
+MT-37,Nadur,mt
+MT-38,Naxxar,mt
+MT-39,Paola,mt
+MT-40,Pembroke,mt
+MT-41,Pietà,mt
+MT-42,Qala,mt
+MT-43,Qormi,mt
+MT-44,Qrendi,mt
+MT-45,Rabat Gozo,mt
+MT-46,Rabat Malta,mt
+MT-47,Safi,mt
+MT-48,Saint Julian's,mt
+MT-49,Saint John,mt
+MT-50,Saint Lawrence,mt
+MT-51,Saint Paul's Bay,mt
+MT-52,Sannat,mt
+MT-53,Saint Lucia's,mt
+MT-54,Santa Venera,mt
+MT-55,Siġġiewi,mt
+MT-56,Sliema,mt
+MT-57,Swieqi,mt
+MT-58,Ta' Xbiex,mt
+MT-59,Tarxien,mt
+MT-60,Valletta,mt
+MT-61,Xagħra,mt
+MT-62,Xewkija,mt
+MT-63,Xgħajra,mt
+MT-64,Żabbar,mt
+MT-65,Żebbuġ Gozo,mt
+MT-66,Żebbuġ Malta,mt
+MT-67,Żejtun,mt
+MT-68,Żurrieq,mt
+MU-AG,Agalega Islands,fr
+MU-BL,Black River,fr
+MU-CC,Cargados Carajos Shoals,fr
+MU-FL,Flacq,fr
+MU-GP,Grand Port,fr
+MU-MO,Moka,fr
+MU-PA,Pamplemousses,fr
+MU-PL,Port Louis,fr
+MU-PW,Plaines Wilhems,fr
+MU-RO,Rodrigues Island,fr
+MU-RR,Rivière du Rempart,fr
+MU-SA,Savanne,fr
+MV-00,South Ari Atoll,dv
+MV-01,Addu City,dv
+MV-02,North Ari Atoll,dv
+MV-03,Faadhippolhu,dv
+MV-04,Felidhu Atoll,dv
+MV-05,Hahdhunmathi,dv
+MV-07,North Thiladhunmathi,dv
+MV-08,Kolhumadulu,dv
+MV-12,Mulaku Atoll,dv
+MV-13,North Maalhosmadulu,dv
+MV-14,North Nilandhe Atoll,dv
+MV-17,South Nilandhe Atoll,dv
+MV-20,South Maalhosmadulu,dv
+MV-23,South Thiladhunmathi,dv
+MV-24,North Miladhunmadulu,dv
+MV-25,South Miladhunmadulu,dv
+MV-26,Male Atoll,dv
+MV-27,North Huvadhu Atoll,dv
+MV-28,South Huvadhu Atoll,dv
+MV-29,Fuvammulah,dv
+MV-MLE,Male,dv
+MW-BA,Balaka,en
+MW-BL,Blantyre,en
+MW-C,Central Region,en
+MW-CK,Chikwawa,en
+MW-CR,Chiradzulu,en
+MW-CT,Chitipa,en
+MW-DE,Dedza,en
+MW-DO,Dowa,en
+MW-KR,Karonga,en
+MW-KS,Kasungu,en
+MW-LI,Lilongwe,en
+MW-LK,Likoma,en
+MW-MC,Mchinji,en
+MW-MG,Mangochi,en
+MW-MH,Machinga,en
+MW-MU,Mulanje,en
+MW-MW,Mwanza,en
+MW-MZ,Mzimba,en
+MW-N,Northern Region,en
+MW-NB,Nkhata Bay,en
+MW-NE,Neno,en
+MW-NI,Ntchisi,en
+MW-NK,Nkhotakota,en
+MW-NS,Nsanje,en
+MW-NU,Ntcheu,en
+MW-PH,Phalombe,en
+MW-RU,Rumphi,en
+MW-S,Southern Region,en
+MW-SA,Salima,en
+MW-TH,Thyolo,en
+MW-ZO,Zomba,en
+MX-AGU,Aguascalientes,es
+MX-BCN,Baja California,es
+MX-BCS,Baja California Sur,es
+MX-CAM,Campeche,es
+MX-CHH,Chihuahua,es
+MX-CHP,Chiapas,es
+MX-CMX,Ciudad de México,es
+MX-COA,Coahuila de Zaragoza,es
+MX-COL,Colima,es
+MX-DUR,Durango,es
+MX-GRO,Guerrero,es
+MX-GUA,Guanajuato,es
+MX-HID,Hidalgo,es
+MX-JAL,Jalisco,es
+MX-MEX,México,es
+MX-MIC,Michoacán de Ocampo,es
+MX-MOR,Morelos,es
+MX-NAY,Nayarit,es
+MX-NLE,Nuevo León,es
+MX-OAX,Oaxaca,es
+MX-PUE,Puebla,es
+MX-QUE,Querétaro,es
+MX-ROO,Quintana Roo,es
+MX-SIN,Sinaloa,es
+MX-SLP,San Luis Potosí,es
+MX-SON,Sonora,es
+MX-TAB,Tabasco,es
+MX-TAM,Tamaulipas,es
+MX-TLA,Tlaxcala,es
+MX-VER,Veracruz de Ignacio de la Llave,es
+MX-YUC,Yucatán,es
+MX-ZAC,Zacatecas,es
+MY-01,Johor,ms
+MY-02,Kedah,ms
+MY-03,Kelantan,ms
+MY-04,Melaka,ms
+MY-05,Negeri Sembilan,ms
+MY-06,Pahang,ms
+MY-07,Pulau Pinang,ms
+MY-08,Perak,ms
+MY-09,Perlis,ms
+MY-10,Selangor,ms
+MY-11,Terengganu,ms
+MY-12,Sabah,ms
+MY-13,Sarawak,ms
+MY-14,Wilayah Persekutuan Kuala Lumpur,ms
+MY-15,Wilayah Persekutuan Labuan,ms
+MY-16,Wilayah Persekutuan Putrajaya,ms
+MZ-A,Niassa,pt
+MZ-B,Manica,pt
+MZ-G,Gaza,pt
+MZ-I,Inhambane,pt
+MZ-L,Maputo,pt
+MZ-MPM,Maputo,pt
+MZ-N,Nampula,pt
+MZ-P,Cabo Delgado,pt
+MZ-Q,Zambézia,pt
+MZ-S,Sofala,pt
+MZ-T,Tete,pt
+NA-CA,Zambezi,en
+NA-ER,Erongo,en
+NA-HA,Hardap,en
+NA-KA,//Karas,en
+NA-KE,Kavango East,en
+NA-KH,Khomas,en
+NA-KU,Kunene,en
+NA-KW,Kavango West,en
+NA-OD,Otjozondjupa,en
+NA-OH,Omaheke,en
+NA-ON,Oshana,en
+NA-OS,Omusati,en
+NA-OT,Oshikoto,en
+NA-OW,Ohangwena,en
+NE-1,Agadez,fr
+NE-2,Diffa,fr
+NE-3,Dosso,fr
+NE-4,Maradi,fr
+NE-5,Tahoua,fr
+NE-6,Tillabéri,fr
+NE-7,Zinder,fr
+NE-8,Niamey,fr
+NG-AB,Abia,en
+NG-AD,Adamawa,en
+NG-AK,Akwa Ibom,en
+NG-AN,Anambra,en
+NG-BA,Bauchi,en
+NG-BE,Benue,en
+NG-BO,Borno,en
+NG-BY,Bayelsa,en
+NG-CR,Cross River,en
+NG-DE,Delta,en
+NG-EB,Ebonyi,en
+NG-ED,Edo,en
+NG-EK,Ekiti,en
+NG-EN,Enugu,en
+NG-FC,Abuja Federal Capital Territory,en
+NG-GO,Gombe,en
+NG-IM,Imo,en
+NG-JI,Jigawa,en
+NG-KD,Kaduna,en
+NG-KE,Kebbi,en
+NG-KN,Kano,en
+NG-KO,Kogi,en
+NG-KT,Katsina,en
+NG-KW,Kwara,en
+NG-LA,Lagos,en
+NG-NA,Nasarawa,en
+NG-NI,Niger,en
+NG-OG,Ogun,en
+NG-ON,Ondo,en
+NG-OS,Osun,en
+NG-OY,Oyo,en
+NG-PL,Plateau,en
+NG-RI,Rivers,en
+NG-SO,Sokoto,en
+NG-TA,Taraba,en
+NG-YO,Yobe,en
+NG-ZA,Zamfara,en
+NI-AN,Costa Caribe Norte,es
+NI-AS,Costa Caribe Sur,es
+NI-BO,Boaco,es
+NI-CA,Carazo,es
+NI-CI,Chinandega,es
+NI-CO,Chontales,es
+NI-ES,Estelí,es
+NI-GR,Granada,es
+NI-JI,Jinotega,es
+NI-LE,León,es
+NI-MD,Madriz,es
+NI-MN,Managua,es
+NI-MS,Masaya,es
+NI-MT,Matagalpa,es
+NI-NS,Nueva Segovia,es
+NI-RI,Rivas,es
+NI-SJ,Río San Juan,es
+NL-AW,Aruba,nl
+NL-BQ1,Bonaire,nl
+NL-BQ2,Saba,nl
+NL-BQ3,Sint Eustatius,nl
+NL-CW,Curaçao,nl
+NL-DR,Drenthe,nl
+NL-FL,Flevoland,nl
+NL-FR,Fryslân,nl
+NL-GE,Gelderland,nl
+NL-GR,Groningen,nl
+NL-LI,Limburg,nl
+NL-NB,Noord-Brabant,nl
+NL-NH,Noord-Holland,nl
+NL-OV,Overijssel,nl
+NL-SX,Sint Maarten,nl
+NL-UT,Utrecht,nl
+NL-ZE,Zeeland,nl
+NL-ZH,Zuid-Holland,nl
+NO-03,Oslo,no
+NO-11,Rogaland,no
+NO-15,Møre og Romsdal,no
+NO-18,Nordland,no
+NO-21,Svalbard (Arctic Region),no
+NO-22,Jan Mayen (Arctic Region),no
+NO-30,Viken,no
+NO-34,Innlandet,no
+NO-38,Vestfold og Telemark,no
+NO-42,Agder,no
+NO-46,Vestland,no
+NO-50,Trööndelage,no
+NO-54,Romssa ja Finnmárkku,no
+NP-P1,Koshi,ne
+NP-P2,Madhesh,ne
+NP-P3,Bagmati,ne
+NP-P4,Gandaki,ne
+NP-P5,Lumbini,ne
+NP-P6,Karnali,ne
+NP-P7,Sudurpashchim,ne
+NR-01,Aiwo,en
+NR-02,Anabar,en
+NR-03,Anetan,en
+NR-04,Anibare,en
+NR-05,Baitsi,en
+NR-06,Boe,en
+NR-07,Buada,en
+NR-08,Denigomodu,en
+NR-09,Ewa,en
+NR-10,Ijuw,en
+NR-11,Meneng,en
+NR-12,Nibok,en
+NR-13,Uaboe,en
+NR-14,Yaren,en
+NZ-AUK,Auckland,en
+NZ-BOP,Bay of Plenty,en
+NZ-CAN,Canterbury,en
+NZ-CIT,Chatham Islands Territory,en
+NZ-GIS,Gisborne,en
+NZ-HKB,Hawke's Bay,en
+NZ-MBH,Marlborough,en
+NZ-MWT,Manawatū-Whanganui,en
+NZ-NSN,Nelson,en
+NZ-NTL,Northland,en
+NZ-OTA,Otago,en
+NZ-STL,Southland,en
+NZ-TAS,Tasman,en
+NZ-TKI,Taranaki,en
+NZ-WGN,Greater Wellington,en
+NZ-WKO,Waikato,en
+NZ-WTC,West Coast,en
+OM-BJ,Janūb al Bāţinah,ar
+OM-BS,Shamāl al Bāţinah,ar
+OM-BU,Al Buraymī,ar
+OM-DA,Ad Dākhilīyah,ar
+OM-MA,Masqaţ,ar
+OM-MU,Musandam,ar
+OM-SJ,Janūb ash Sharqīyah,ar
+OM-SS,Shamāl ash Sharqīyah,ar
+OM-WU,Al Wusţá,ar
+OM-ZA,Az̧ Z̧āhirah,ar
+OM-ZU,Z̧ufār,ar
+PA-1,Bocas del Toro,es
+PA-10,Panamá Oeste,es
+PA-2,Coclé,es
+PA-3,Colón,es
+PA-4,Chiriquí,es
+PA-5,Darién,es
+PA-6,Herrera,es
+PA-7,Los Santos,es
+PA-8,Panamá,es
+PA-9,Veraguas,es
+PA-EM,Emberá,es
+PA-KY,Guna Yala,es
+PA-NB,Ngäbe-Buglé,es
+PA-NT,Naso Tjër Di,es
+PE-AMA,Amarumayu,es
+PE-ANC,Ancash,es
+PE-APU,Apurimaq,es
+PE-ARE,Arequipa,es
+PE-AYA,Ayacucho,es
+PE-CAJ,Cajamarca,es
+PE-CAL,El Callao,es
+PE-CUS,Cusco,es
+PE-HUC,Huánuco,es
+PE-HUV,Huancavelica,es
+PE-ICA,Ica,es
+PE-JUN,Hunin,es
+PE-LAL,La Libertad,es
+PE-LAM,Lambayeque,es
+PE-LIM,Lima,es
+PE-LMA,Lima hatun llaqta,es
+PE-LOR,Loreto,es
+PE-MDD,Madre de Dios,es
+PE-MOQ,Moquegua,es
+PE-PAS,Pasco,es
+PE-PIU,Piura,es
+PE-PUN,Puno,es
+PE-SAM,San Martin,es
+PE-TAC,Tacna,es
+PE-TUM,Tumbes,es
+PE-UCA,Ucayali,es
+PG-CPK,Chimbu,tpi
+PG-CPM,Central,tpi
+PG-EBR,East New Britain,tpi
+PG-EHG,Eastern Highlands,tpi
+PG-EPW,Enga,tpi
+PG-ESW,East Sepik,tpi
+PG-GPK,Gulf,tpi
+PG-HLA,Hela,tpi
+PG-JWK,Jiwaka,tpi
+PG-MBA,Milne Bay,tpi
+PG-MPL,Morobe,tpi
+PG-MPM,Madang,tpi
+PG-MRL,Manus,tpi
+PG-NCD,National Capital District (Port Moresby),tpi
+PG-NIK,New Ireland,tpi
+PG-NPP,Northern,tpi
+PG-NSB,Bougainville,tpi
+PG-SAN,West Sepik,tpi
+PG-SHM,Southern Highlands,tpi
+PG-WBK,West New Britain,tpi
+PG-WHM,Western Highlands,tpi
+PG-WPD,Western,tpi
+PH-00,National Capital Region,en
+PH-01,Ilocos (Region I),en
+PH-02,Cagayan Valley (Region II),en
+PH-03,Central Luzon (Region III),en
+PH-05,Bicol (Region V),en
+PH-06,Western Visayas (Region VI),en
+PH-07,Central Visayas (Region VII),en
+PH-08,Eastern Visayas (Region VIII),en
+PH-09,Zamboanga Peninsula (Region IX),en
+PH-10,Northern Mindanao (Region X),en
+PH-11,Davao (Region XI),en
+PH-12,Soccsksargen (Region XII),en
+PH-13,Caraga (Region XIII),en
+PH-14,Autonomous Region in Muslim Mindanao (ARMM),en
+PH-15,Cordillera Administrative Region (CAR),en
+PH-40,Calabarzon (Region IV-A),en
+PH-41,Mimaropa (Region IV-B),en
+PH-ABR,Abra,en
+PH-AGN,Agusan del Norte,en
+PH-AGS,Agusan del Sur,en
+PH-AKL,Aklan,en
+PH-ALB,Albay,en
+PH-ANT,Antique,en
+PH-APA,Apayao,en
+PH-AUR,Aurora,en
+PH-BAN,Bataan,en
+PH-BAS,Basilan,en
+PH-BEN,Benguet,en
+PH-BIL,Biliran,en
+PH-BOH,Bohol,en
+PH-BTG,Batangas,en
+PH-BTN,Batanes,en
+PH-BUK,Bukidnon,en
+PH-BUL,Bulacan,en
+PH-CAG,Cagayan,en
+PH-CAM,Camiguin,en
+PH-CAN,Camarines Norte,en
+PH-CAP,Capiz,en
+PH-CAS,Camarines Sur,en
+PH-CAT,Catanduanes,en
+PH-CAV,Cavite,en
+PH-CEB,Cebu,en
+PH-COM,Davao de Oro,en
+PH-DAO,Davao Oriental,en
+PH-DAS,Davao del Sur,en
+PH-DAV,Davao del Norte,en
+PH-DIN,Dinagat Islands,en
+PH-DVO,Davao Occidental,en
+PH-EAS,Eastern Samar,en
+PH-GUI,Guimaras,en
+PH-IFU,Ifugao,en
+PH-ILI,Iloilo,en
+PH-ILN,Ilocos Norte,en
+PH-ILS,Ilocos Sur,en
+PH-ISA,Isabela,en
+PH-KAL,Kalinga,en
+PH-LAG,Laguna,en
+PH-LAN,Lanao del Norte,en
+PH-LAS,Lanao del Sur,en
+PH-LEY,Leyte,en
+PH-LUN,La Union,en
+PH-MAD,Marinduque,en
+PH-MAS,Masbate,en
+PH-MDC,Mindoro Occidental,en
+PH-MDR,Mindoro Oriental,en
+PH-MGN,Maguindanao del Norte,en
+PH-MGS,Maguindanao del Sur,en
+PH-MOU,Mountain Province,en
+PH-MSC,Misamis Occidental,en
+PH-MSR,Misamis Oriental,en
+PH-NCO,Cotabato,en
+PH-NEC,Negros Occidental,en
+PH-NER,Negros Oriental,en
+PH-NSA,Northern Samar,en
+PH-NUE,Nueva Ecija,en
+PH-NUV,Nueva Vizcaya,en
+PH-PAM,Pampanga,en
+PH-PAN,Pangasinan,en
+PH-PLW,Palawan,en
+PH-QUE,Quezon,en
+PH-QUI,Quirino,en
+PH-RIZ,Rizal,en
+PH-ROM,Romblon,en
+PH-SAR,Sarangani,en
+PH-SCO,South Cotabato,en
+PH-SIG,Siquijor,en
+PH-SLE,Southern Leyte,en
+PH-SLU,Sulu,en
+PH-SOR,Sorsogon,en
+PH-SUK,Sultan Kudarat,en
+PH-SUN,Surigao del Norte,en
+PH-SUR,Surigao del Sur,en
+PH-TAR,Tarlac,en
+PH-TAW,Tawi-Tawi,en
+PH-WSA,Samar,en
+PH-ZAN,Zamboanga del Norte,en
+PH-ZAS,Zamboanga del Sur,en
+PH-ZMB,Zambales,en
+PH-ZSI,Zamboanga Sibugay,en
+PK-BA,Balochistan,ur
+PK-GB,Gilgit-Baltistan,ur
+PK-IS,Islamabad,ur
+PK-JK,Azad Jammu and Kashmir,ur
+PK-KP,Khyber Pakhtunkhwa,ur
+PK-PB,Punjab,ur
+PK-SD,Sindh,ur
+PL-02,Dolnośląskie,pl
+PL-04,Kujawsko-Pomorskie,pl
+PL-06,Lubelskie,pl
+PL-08,Lubuskie,pl
+PL-10,Łódzkie,pl
+PL-12,Małopolskie,pl
+PL-14,Mazowieckie,pl
+PL-16,Opolskie,pl
+PL-18,Podkarpackie,pl
+PL-20,Podlaskie,pl
+PL-22,Pomorskie,pl
+PL-24,Śląskie,pl
+PL-26,Świętokrzyskie,pl
+PL-28,Warmińsko-Mazurskie,pl
+PL-30,Wielkopolskie,pl
+PL-32,Zachodniopomorskie,pl
+PS-BTH,Bethlehem,ar
+PS-DEB,Deir El Balah,ar
+PS-GZA,Gaza,ar
+PS-HBN,Hebron,ar
+PS-JEM,Jerusalem,ar
+PS-JEN,Jenin,ar
+PS-JRH,Jericho and Al Aghwar,ar
+PS-KYS,Khan Yunis,ar
+PS-NBS,Nablus,ar
+PS-NGZ,North Gaza,ar
+PS-QQA,Qalqilya,ar
+PS-RBH,Ramallah,ar
+PS-RFH,Rafah,ar
+PS-SLT,Salfit,ar
+PS-TBS,Tubas,ar
+PS-TKM,Tulkarm,ar
+PT-01,Aveiro,pt
+PT-02,Beja,pt
+PT-03,Braga,pt
+PT-04,Bragança,pt
+PT-05,Castelo Branco,pt
+PT-06,Coimbra,pt
+PT-07,Évora,pt
+PT-08,Faro,pt
+PT-09,Guarda,pt
+PT-10,Leiria,pt
+PT-11,Lisboa,pt
+PT-12,Portalegre,pt
+PT-13,Porto,pt
+PT-14,Santarém,pt
+PT-15,Setúbal,pt
+PT-16,Viana do Castelo,pt
+PT-17,Vila Real,pt
+PT-18,Viseu,pt
+PT-20,Região Autónoma dos Açores,pt
+PT-30,Região Autónoma da Madeira,pt
+PW-002,Aimeliik,pau
+PW-004,Airai,pau
+PW-010,Angaur,pau
+PW-050,Hatohobei,pau
+PW-100,Kayangel,pau
+PW-150,Koror,pau
+PW-212,Melekeok,pau
+PW-214,Ngaraard,pau
+PW-218,Ngarchelong,pau
+PW-222,Ngardmau,pau
+PW-224,Ngatpang,pau
+PW-226,Ngchesar,pau
+PW-227,Ngeremlengui,pau
+PW-228,Ngiwal,pau
+PW-350,Peleliu,pau
+PW-370,Sonsorol,pau
+PY-1,Concepción,gn
+PY-10,Alto Paraná,gn
+PY-11,Central,gn
+PY-12,Ñeembucú,gn
+PY-13,Amambay,gn
+PY-14,Canindeyú,gn
+PY-15,Presidente Hayes,gn
+PY-16,Alto Paraguay,gn
+PY-19,Boquerón,gn
+PY-2,San Pedro,gn
+PY-3,Cordillera,gn
+PY-4,Guairá,gn
+PY-5,Caaguazú,gn
+PY-6,Caazapá,gn
+PY-7,Itapúa,gn
+PY-8,Misiones,gn
+PY-9,Paraguarí,gn
+PY-ASU,Asunción,gn
+QA-DA,Ad Dawḩah,ar
+QA-KH,Al Khawr wa adh Dhakhīrah,ar
+QA-MS,Ash Shamāl,ar
+QA-RA,Ar Rayyān,ar
+QA-SH,Ash Shīḩānīyah,ar
+QA-US,Umm Şalāl,ar
+QA-WA,Al Wakrah,ar
+QA-ZA,Az̧ Z̧a‘āyin,ar
+RO-AB,Alba,ro
+RO-AG,Argeș,ro
+RO-AR,Arad,ro
+RO-B,București,ro
+RO-BC,Bacău,ro
+RO-BH,Bihor,ro
+RO-BN,Bistrița-Năsăud,ro
+RO-BR,Brăila,ro
+RO-BT,Botoșani,ro
+RO-BV,Brașov,ro
+RO-BZ,Buzău,ro
+RO-CJ,Cluj,ro
+RO-CL,Călărași,ro
+RO-CS,Caraș-Severin,ro
+RO-CT,Constanța,ro
+RO-CV,Covasna,ro
+RO-DB,Dâmbovița,ro
+RO-DJ,Dolj,ro
+RO-GJ,Gorj,ro
+RO-GL,Galați,ro
+RO-GR,Giurgiu,ro
+RO-HD,Hunedoara,ro
+RO-HR,Harghita,ro
+RO-IF,Ilfov,ro
+RO-IL,Ialomița,ro
+RO-IS,Iași,ro
+RO-MH,Mehedinți,ro
+RO-MM,Maramureș,ro
+RO-MS,Mureș,ro
+RO-NT,Neamț,ro
+RO-OT,Olt,ro
+RO-PH,Prahova,ro
+RO-SB,Sibiu,ro
+RO-SJ,Sălaj,ro
+RO-SM,Satu Mare,ro
+RO-SV,Suceava,ro
+RO-TL,Tulcea,ro
+RO-TM,Timiș,ro
+RO-TR,Teleorman,ro
+RO-VL,Vâlcea,ro
+RO-VN,Vrancea,ro
+RO-VS,Vaslui,ro
+RS-00,Beograd,sr
+RS-01,Severnobački okrug,sr
+RS-02,Srednjebanatski okrug,sr
+RS-03,Severnobanatski okrug,sr
+RS-04,Južnobanatski okrug,sr
+RS-05,Zapadnobački okrug,sr
+RS-06,Južnobački okrug,sr
+RS-07,Sremski okrug,sr
+RS-08,Mačvanski okrug,sr
+RS-09,Kolubarski okrug,sr
+RS-10,Podunavski okrug,sr
+RS-11,Braničevski okrug,sr
+RS-12,Šumadijski okrug,sr
+RS-13,Pomoravski okrug,sr
+RS-14,Borski okrug,sr
+RS-15,Zaječarski okrug,sr
+RS-16,Zlatiborski okrug,sr
+RS-17,Moravički okrug,sr
+RS-18,Raški okrug,sr
+RS-19,Rasinski okrug,sr
+RS-20,Nišavski okrug,sr
+RS-21,Toplički okrug,sr
+RS-22,Pirotski okrug,sr
+RS-23,Jablanički okrug,sr
+RS-24,Pčinjski okrug,sr
+RS-25,Kosovski okrug,sr
+RS-26,Pećki okrug,sr
+RS-27,Prizrenski okrug,sr
+RS-28,Kosovsko-Mitrovački okrug,sr
+RS-29,Kosovsko-Pomoravski okrug,sr
+RS-KM,Kosovo-Metohija,sr
+RS-VO,Vojvodina,sr
+RU-AD,"Adygeja, Respublika",ru
+RU-AL,"Altaj, Respublika",ru
+RU-ALT,Altajskij kraj,ru
+RU-AMU,Amurskaja oblast',ru
+RU-ARK,Arhangel'skaja oblast',ru
+RU-AST,Astrahanskaja oblast',ru
+RU-BA,"Bashkortostan, Respublika",ru
+RU-BEL,Belgorodskaja oblast',ru
+RU-BRY,Brjanskaja oblast',ru
+RU-BU,"Burjatija, Respublika",ru
+RU-CE,Chechenskaya Respublika,ru
+RU-CHE,Chelyabinskaya oblast',ru
+RU-CHU,Chukotskiy avtonomnyy okrug,ru
+RU-CU,Chuvashskaya Respublika,ru
+RU-DA,"Dagestan, Respublika",ru
+RU-IN,"Ingushetiya, Respublika",ru
+RU-IRK,Irkutskaja oblast',ru
+RU-IVA,Ivanovskaja oblast',ru
+RU-KAM,Kamchatskiy kray,ru
+RU-KB,Kabardino-Balkarskaja Respublika,ru
+RU-KC,Karachayevo-Cherkesskaya Respublika,ru
+RU-KDA,Krasnodarskij kraj,ru
+RU-KEM,Kemerovskaja oblast',ru
+RU-KGD,Kaliningradskaja oblast',ru
+RU-KGN,Kurganskaja oblast',ru
+RU-KHA,Habarovskij kraj,ru
+RU-KHM,Hanty-Mansijskij avtonomnyj okrug,ru
+RU-KIR,Kirovskaja oblast',ru
+RU-KK,"Hakasija, Respublika",ru
+RU-KL,"Kalmykija, Respublika",ru
+RU-KLU,Kaluzhskaya oblast',ru
+RU-KO,"Komi, Respublika",ru
+RU-KOS,Kostromskaja oblast',ru
+RU-KR,"Karelija, Respublika",ru
+RU-KRS,Kurskaja oblast',ru
+RU-KYA,Krasnojarskij kraj,ru
+RU-LEN,Leningradskaja oblast',ru
+RU-LIP,Lipeckaja oblast',ru
+RU-MAG,Magadanskaja oblast',ru
+RU-ME,"Marij Èl, Respublika",ru
+RU-MO,"Mordovija, Respublika",ru
+RU-MOS,Moskovskaja oblast',ru
+RU-MOW,Moskva,ru
+RU-MUR,Murmanskaja oblast',ru
+RU-NEN,Neneckij avtonomnyj okrug,ru
+RU-NGR,Novgorodskaja oblast',ru
+RU-NIZ,Nizhegorodskaya oblast',ru
+RU-NVS,Novosibirskaja oblast',ru
+RU-OMS,Omskaja oblast',ru
+RU-ORE,Orenburgskaja oblast',ru
+RU-ORL,Orlovskaja oblast',ru
+RU-PER,Permskij kraj,ru
+RU-PNZ,Penzenskaja oblast',ru
+RU-PRI,Primorskij kraj,ru
+RU-PSK,Pskovskaja oblast',ru
+RU-ROS,Rostovskaja oblast',ru
+RU-RYA,Rjazanskaja oblast',ru
+RU-SA,"Saha, Respublika",ru
+RU-SAK,Sahalinskaja oblast',ru
+RU-SAM,Samarskaja oblast',ru
+RU-SAR,Saratovskaja oblast',ru
+RU-SE,"Severnaja Osetija, Respublika",ru
+RU-SMO,Smolenskaja oblast',ru
+RU-SPE,Sankt-Peterburg,ru
+RU-STA,Stavropol'skij kraj,ru
+RU-SVE,Sverdlovskaja oblast',ru
+RU-TA,"Tatarstan, Respublika",ru
+RU-TAM,Tambovskaja oblast',ru
+RU-TOM,Tomskaja oblast',ru
+RU-TUL,Tul'skaja oblast',ru
+RU-TVE,Tverskaja oblast',ru
+RU-TY,"Tyva, Respublika",ru
+RU-TYU,Tjumenskaja oblast',ru
+RU-UD,Udmurtskaja Respublika,ru
+RU-ULY,Ul'janovskaja oblast',ru
+RU-VGG,Volgogradskaja oblast',ru
+RU-VLA,Vladimirskaja oblast',ru
+RU-VLG,Vologodskaja oblast',ru
+RU-VOR,Voronezhskaya oblast',ru
+RU-YAN,Jamalo-Neneckij avtonomnyj okrug,ru
+RU-YAR,Jaroslavskaja oblast',ru
+RU-YEV,Evrejskaja avtonomnaja oblast',ru
+RU-ZAB,Zabajkal'skij kraj,ru
+RW-01,City of Kigali,rw
+RW-02,Eastern,rw
+RW-03,Northern,rw
+RW-04,Western,rw
+RW-05,Southern,rw
+SA-01,Ar Riyāḑ,ar
+SA-02,Makkah al Mukarramah,ar
+SA-03,Al Madīnah al Munawwarah,ar
+SA-04,Ash Sharqīyah,ar
+SA-05,Al Qaşīm,ar
+SA-06,Ḩā'il,ar
+SA-07,Tabūk,ar
+SA-08,Al Ḩudūd ash Shamālīyah,ar
+SA-09,Jāzān,ar
+SA-10,Najrān,ar
+SA-11,Al Bāḩah,ar
+SA-12,Al Jawf,ar
+SA-14,'Asīr,ar
+SB-CE,Central,en
+SB-CH,Choiseul,en
+SB-CT,Capital Territory (Honiara),en
+SB-GU,Guadalcanal,en
+SB-IS,Isabel,en
+SB-MK,Makira-Ulawa,en
+SB-ML,Malaita,en
+SB-RB,Rennell and Bellona,en
+SB-TE,Temotu,en
+SB-WE,Western,en
+SC-01,Anse aux Pins,fr
+SC-02,Anse Boileau,fr
+SC-03,Anse Etoile,fr
+SC-04,Au Cap,fr
+SC-05,Anse Royale,fr
+SC-06,Baie Lazare,fr
+SC-07,Baie Sainte Anne,fr
+SC-08,Beau Vallon,fr
+SC-09,Bel Air,fr
+SC-10,Bel Ombre,fr
+SC-11,Cascade,fr
+SC-12,Glacis,fr
+SC-13,Grand Anse Mahe,fr
+SC-14,Grand Anse Praslin,fr
+SC-15,La Digue,fr
+SC-16,English River,fr
+SC-17,Mont Buxton,fr
+SC-18,Mont Fleuri,fr
+SC-19,Plaisance,fr
+SC-20,Pointe Larue,fr
+SC-21,Port Glaud,fr
+SC-22,Saint Louis,fr
+SC-23,Takamaka,fr
+SC-24,Les Mamelles,fr
+SC-25,Roche Caiman,fr
+SC-26,Ile Perseverance I,fr
+SC-27,Ile Perseverance II,fr
+SD-DC,Central Darfur,ar
+SD-DE,East Darfur,ar
+SD-DN,North Darfur,ar
+SD-DS,South Darfur,ar
+SD-DW,West Darfur,ar
+SD-GD,Gedaref,ar
+SD-GK,West Kordofan,ar
+SD-GZ,Gezira,ar
+SD-KA,Kassala,ar
+SD-KH,Khartoum,ar
+SD-KN,North Kordofan,ar
+SD-KS,South Kordofan,ar
+SD-NB,Blue Nile,ar
+SD-NO,Northern,ar
+SD-NR,River Nile,ar
+SD-NW,White Nile,ar
+SD-RS,Red Sea,ar
+SD-SI,Sennar,ar
+SE-AB,Stockholms län [SE-01],sv
+SE-AC,Västerbottens län [SE-24],sv
+SE-BD,Norrbottens län [SE-25],sv
+SE-C,Uppsala län [SE-03],sv
+SE-D,Södermanlands län [SE-04],sv
+SE-E,Östergötlands län [SE-05],sv
+SE-F,Jönköpings län [SE-06],sv
+SE-G,Kronobergs län [SE-07],sv
+SE-H,Kalmar län [SE-08],sv
+SE-I,Gotlands län [SE-09],sv
+SE-K,Blekinge län [SE-10],sv
+SE-M,Skåne län [SE-12],sv
+SE-N,Hallands län [SE-13],sv
+SE-O,Västra Götalands län [SE-14],sv
+SE-S,Värmlands län [SE-17],sv
+SE-T,Örebro län [SE-18],sv
+SE-U,Västmanlands län [SE-19],sv
+SE-W,Dalarnas län [SE-20],sv
+SE-X,Gävleborgs län [SE-21],sv
+SE-Y,Västernorrlands län [SE-22],sv
+SE-Z,Jämtlands län [SE-23],sv
+SG-01,Central Singapore,en
+SG-02,North East,en
+SG-03,North West,en
+SG-04,South East,en
+SG-05,South West,en
+SH-AC,Ascension,en
+SH-HL,Saint Helena,en
+SH-TA,Tristan da Cunha,en
+SI-001,Ajdovščina,sl
+SI-002,Beltinci,sl
+SI-003,Bled,sl
+SI-004,Bohinj,sl
+SI-005,Borovnica,sl
+SI-006,Bovec,sl
+SI-007,Brda,sl
+SI-008,Brezovica,sl
+SI-009,Brežice,sl
+SI-010,Tišina,sl
+SI-011,Celje,sl
+SI-012,Cerklje na Gorenjskem,sl
+SI-013,Cerknica,sl
+SI-014,Cerkno,sl
+SI-015,Črenšovci,sl
+SI-016,Črna na Koroškem,sl
+SI-017,Črnomelj,sl
+SI-018,Destrnik,sl
+SI-019,Divača,sl
+SI-020,Dobrepolje,sl
+SI-021,Dobrova-Polhov Gradec,sl
+SI-022,Dol pri Ljubljani,sl
+SI-023,Domžale,sl
+SI-024,Dornava,sl
+SI-025,Dravograd,sl
+SI-026,Duplek,sl
+SI-027,Gorenja vas-Poljane,sl
+SI-028,Gorišnica,sl
+SI-029,Gornja Radgona,sl
+SI-030,Gornji Grad,sl
+SI-031,Gornji Petrovci,sl
+SI-032,Grosuplje,sl
+SI-033,Šalovci,sl
+SI-034,Hrastnik,sl
+SI-035,Hrpelje-Kozina,sl
+SI-036,Idrija,sl
+SI-037,Ig,sl
+SI-038,Ilirska Bistrica,sl
+SI-039,Ivančna Gorica,sl
+SI-040,Izola,sl
+SI-041,Jesenice,sl
+SI-042,Juršinci,sl
+SI-043,Kamnik,sl
+SI-044,Kanal ob Soči,sl
+SI-045,Kidričevo,sl
+SI-046,Kobarid,sl
+SI-047,Kobilje,sl
+SI-048,Kočevje,sl
+SI-049,Komen,sl
+SI-050,Koper,sl
+SI-051,Kozje,sl
+SI-052,Kranj,sl
+SI-053,Kranjska Gora,sl
+SI-054,Krško,sl
+SI-055,Kungota,sl
+SI-056,Kuzma,sl
+SI-057,Laško,sl
+SI-058,Lenart,sl
+SI-059,Lendava,sl
+SI-060,Litija,sl
+SI-061,Ljubljana,sl
+SI-062,Ljubno,sl
+SI-063,Ljutomer,sl
+SI-064,Logatec,sl
+SI-065,Loška dolina,sl
+SI-066,Loški Potok,sl
+SI-067,Luče,sl
+SI-068,Lukovica,sl
+SI-069,Majšperk,sl
+SI-070,Maribor,sl
+SI-071,Medvode,sl
+SI-072,Mengeš,sl
+SI-073,Metlika,sl
+SI-074,Mežica,sl
+SI-075,Miren-Kostanjevica,sl
+SI-076,Mislinja,sl
+SI-077,Moravče,sl
+SI-078,Moravske Toplice,sl
+SI-079,Mozirje,sl
+SI-080,Murska Sobota,sl
+SI-081,Muta,sl
+SI-082,Naklo,sl
+SI-083,Nazarje,sl
+SI-084,Nova Gorica,sl
+SI-085,Novo Mesto,sl
+SI-086,Odranci,sl
+SI-087,Ormož,sl
+SI-088,Osilnica,sl
+SI-089,Pesnica,sl
+SI-090,Piran,sl
+SI-091,Pivka,sl
+SI-092,Podčetrtek,sl
+SI-093,Podvelka,sl
+SI-094,Postojna,sl
+SI-095,Preddvor,sl
+SI-096,Ptuj,sl
+SI-097,Puconci,sl
+SI-098,Rače-Fram,sl
+SI-099,Radeče,sl
+SI-100,Radenci,sl
+SI-101,Radlje ob Dravi,sl
+SI-102,Radovljica,sl
+SI-103,Ravne na Koroškem,sl
+SI-104,Ribnica,sl
+SI-105,Rogašovci,sl
+SI-106,Rogaška Slatina,sl
+SI-107,Rogatec,sl
+SI-108,Ruše,sl
+SI-109,Semič,sl
+SI-110,Sevnica,sl
+SI-111,Sežana,sl
+SI-112,Slovenj Gradec,sl
+SI-113,Slovenska Bistrica,sl
+SI-114,Slovenske Konjice,sl
+SI-115,Starše,sl
+SI-116,Sveti Jurij ob Ščavnici,sl
+SI-117,Šenčur,sl
+SI-118,Šentilj,sl
+SI-119,Šentjernej,sl
+SI-120,Šentjur,sl
+SI-121,Škocjan,sl
+SI-122,Škofja Loka,sl
+SI-123,Škofljica,sl
+SI-124,Šmarje pri Jelšah,sl
+SI-125,Šmartno ob Paki,sl
+SI-126,Šoštanj,sl
+SI-127,Štore,sl
+SI-128,Tolmin,sl
+SI-129,Trbovlje,sl
+SI-130,Trebnje,sl
+SI-131,Tržič,sl
+SI-132,Turnišče,sl
+SI-133,Velenje,sl
+SI-134,Velike Lašče,sl
+SI-135,Videm,sl
+SI-136,Vipava,sl
+SI-137,Vitanje,sl
+SI-138,Vodice,sl
+SI-139,Vojnik,sl
+SI-140,Vrhnika,sl
+SI-141,Vuzenica,sl
+SI-142,Zagorje ob Savi,sl
+SI-143,Zavrč,sl
+SI-144,Zreče,sl
+SI-146,Železniki,sl
+SI-147,Žiri,sl
+SI-148,Benedikt,sl
+SI-149,Bistrica ob Sotli,sl
+SI-150,Bloke,sl
+SI-151,Braslovče,sl
+SI-152,Cankova,sl
+SI-153,Cerkvenjak,sl
+SI-154,Dobje,sl
+SI-155,Dobrna,sl
+SI-156,Dobrovnik,sl
+SI-157,Dolenjske Toplice,sl
+SI-158,Grad,sl
+SI-159,Hajdina,sl
+SI-160,Hoče-Slivnica,sl
+SI-161,Hodoš,sl
+SI-162,Horjul,sl
+SI-163,Jezersko,sl
+SI-164,Komenda,sl
+SI-165,Kostel,sl
+SI-166,Križevci,sl
+SI-167,Lovrenc na Pohorju,sl
+SI-168,Markovci,sl
+SI-169,Miklavž na Dravskem polju,sl
+SI-170,Mirna Peč,sl
+SI-171,Oplotnica,sl
+SI-172,Podlehnik,sl
+SI-173,Polzela,sl
+SI-174,Prebold,sl
+SI-175,Prevalje,sl
+SI-176,Razkrižje,sl
+SI-177,Ribnica na Pohorju,sl
+SI-178,Selnica ob Dravi,sl
+SI-179,Sodražica,sl
+SI-180,Solčava,sl
+SI-181,Sveta Ana,sl
+SI-182,Sveti Andraž v Slovenskih goricah,sl
+SI-183,Šempeter-Vrtojba,sl
+SI-184,Tabor,sl
+SI-185,Trnovska Vas,sl
+SI-186,Trzin,sl
+SI-187,Velika Polana,sl
+SI-188,Veržej,sl
+SI-189,Vransko,sl
+SI-190,Žalec,sl
+SI-191,Žetale,sl
+SI-192,Žirovnica,sl
+SI-193,Žužemberk,sl
+SI-194,Šmartno pri Litiji,sl
+SI-195,Apače,sl
+SI-196,Cirkulane,sl
+SI-197,Kostanjevica na Krki,sl
+SI-198,Makole,sl
+SI-199,Mokronog-Trebelno,sl
+SI-200,Poljčane,sl
+SI-201,Renče-Vogrsko,sl
+SI-202,Središče ob Dravi,sl
+SI-203,Straža,sl
+SI-204,Sveta Trojica v Slovenskih goricah,sl
+SI-205,Sveti Tomaž,sl
+SI-206,Šmarješke Toplice,sl
+SI-207,Gorje,sl
+SI-208,Log-Dragomer,sl
+SI-209,Rečica ob Savinji,sl
+SI-210,Sveti Jurij v Slovenskih goricah,sl
+SI-211,Šentrupert,sl
+SI-212,Mirna,sl
+SI-213,Ankaran,sl
+SK-BC,Banskobystrický kraj,sk
+SK-BL,Bratislavský kraj,sk
+SK-KI,Košický kraj,sk
+SK-NI,Nitriansky kraj,sk
+SK-PV,Prešovský kraj,sk
+SK-TA,Trnavský kraj,sk
+SK-TC,Trenčiansky kraj,sk
+SK-ZI,Žilinský kraj,sk
+SL-E,Eastern,en
+SL-N,Northern,en
+SL-NW,North Western,en
+SL-S,Southern,en
+SL-W,Western Area (Freetown),en
+SM-01,Acquaviva,it
+SM-02,Chiesanuova,it
+SM-03,Domagnano,it
+SM-04,Faetano,it
+SM-05,Fiorentino,it
+SM-06,Borgo Maggiore,it
+SM-07,Città di San Marino,it
+SM-08,Montegiardino,it
+SM-09,Serravalle,it
+SN-DB,Diourbel,wo
+SN-DK,Dakar,wo
+SN-FK,Fatick,wo
+SN-KA,Kaffrine,wo
+SN-KD,Kolda,wo
+SN-KE,Kédougou,wo
+SN-KL,Kaolack,wo
+SN-LG,Louga,wo
+SN-MT,Matam,wo
+SN-SE,Sédhiou,wo
+SN-SL,Saint-Louis,wo
+SN-TC,Tambacounda,wo
+SN-TH,Thiès,wo
+SN-ZG,Ziguinchor,wo
+SO-AW,Awdal,so
+SO-BK,Bakool,so
+SO-BN,Banaadir,so
+SO-BR,Bari,so
+SO-BY,Bay,so
+SO-GA,Galguduud,so
+SO-GE,Gedo,so
+SO-HI,Hiiraan,so
+SO-JD,Jubbada Dhexe,so
+SO-JH,Jubbada Hoose,so
+SO-MU,Mudug,so
+SO-NU,Nugaal,so
+SO-SA,Sanaag,so
+SO-SD,Shabeellaha Dhexe,so
+SO-SH,Shabeellaha Hoose,so
+SO-SO,Sool,so
+SO-TO,Togdheer,so
+SO-WO,Woqooyi Galbeed,so
+SR-BR,Brokopondo,nl
+SR-CM,Commewijne,nl
+SR-CR,Coronie,nl
+SR-MA,Marowijne,nl
+SR-NI,Nickerie,nl
+SR-PM,Paramaribo,nl
+SR-PR,Para,nl
+SR-SA,Saramacca,nl
+SR-SI,Sipaliwini,nl
+SR-WA,Wanica,nl
+SS-BN,Northern Bahr el Ghazal,en
+SS-BW,Western Bahr el Ghazal,en
+SS-EC,Central Equatoria,en
+SS-EE,Eastern Equatoria,en
+SS-EW,Western Equatoria,en
+SS-JG,Jonglei,en
+SS-LK,Lakes,en
+SS-NU,Upper Nile,en
+SS-UY,Unity,en
+SS-WR,Warrap,en
+ST-01,Água Grande,pt
+ST-02,Cantagalo,pt
+ST-03,Caué,pt
+ST-04,Lembá,pt
+ST-05,Lobata,pt
+ST-06,Mé-Zóchi,pt
+ST-P,Príncipe,pt
+SV-AH,Ahuachapán,es
+SV-CA,Cabañas,es
+SV-CH,Chalatenango,es
+SV-CU,Cuscatlán,es
+SV-LI,La Libertad,es
+SV-MO,Morazán,es
+SV-PA,La Paz,es
+SV-SA,Santa Ana,es
+SV-SM,San Miguel,es
+SV-SO,Sonsonate,es
+SV-SS,San Salvador,es
+SV-SV,San Vicente,es
+SV-UN,La Unión,es
+SV-US,Usulután,es
+SY-DI,Dimashq,ar
+SY-DR,Dar'ā,ar
+SY-DY,Dayr az Zawr,ar
+SY-HA,Al Ḩasakah,ar
+SY-HI,Ḩimş,ar
+SY-HL,Ḩalab,ar
+SY-HM,Ḩamāh,ar
+SY-ID,Idlib,ar
+SY-LA,Al Lādhiqīyah,ar
+SY-QU,Al Qunayţirah,ar
+SY-RA,Ar Raqqah,ar
+SY-RD,Rīf Dimashq,ar
+SY-SU,As Suwaydā',ar
+SY-TA,Ţarţūs,ar
+SZ-HH,Hhohho,en
+SZ-LU,Lubombo,en
+SZ-MA,Manzini,en
+SZ-SH,Shiselweni,en
+TD-BA,Batha,ar
+TD-BG,Bahr el Ghazal,ar
+TD-BO,Borkou,ar
+TD-CB,Chari-Baguirmi,ar
+TD-EE,Ennedi-Est,ar
+TD-EO,Ennedi-Ouest,ar
+TD-GR,Guéra,ar
+TD-HL,Hadjer Lamis,ar
+TD-KA,Kanem,ar
+TD-LC,Lac,ar
+TD-LO,Logone-Occidental,ar
+TD-LR,Logone-Oriental,ar
+TD-MA,Mandoul,ar
+TD-MC,Moyen-Chari,ar
+TD-ME,Mayo-Kebbi-Est,ar
+TD-MO,Mayo-Kebbi-Ouest,ar
+TD-ND,Ville de Ndjamena,ar
+TD-OD,Ouaddaï,ar
+TD-SA,Salamat,ar
+TD-SI,Sila,ar
+TD-TA,Tandjilé,ar
+TD-TI,Tibesti,ar
+TD-WF,Wadi Fira,ar
+TG-C,Centrale,fr
+TG-K,Kara,fr
+TG-M,Maritime (Région),fr
+TG-P,Plateaux,fr
+TG-S,Savanes,fr
+TH-10,Krung Thep Maha Nakhon,th
+TH-11,Samut Prakan,th
+TH-12,Nonthaburi,th
+TH-13,Pathum Thani,th
+TH-14,Phra Nakhon Si Ayutthaya,th
+TH-15,Ang Thong,th
+TH-16,Lop Buri,th
+TH-17,Sing Buri,th
+TH-18,Chai Nat,th
+TH-19,Saraburi,th
+TH-20,Chon Buri,th
+TH-21,Rayong,th
+TH-22,Chanthaburi,th
+TH-23,Trat,th
+TH-24,Chachoengsao,th
+TH-25,Prachin Buri,th
+TH-26,Nakhon Nayok,th
+TH-27,Sa Kaeo,th
+TH-30,Nakhon Ratchasima,th
+TH-31,Buri Ram,th
+TH-32,Surin,th
+TH-33,Si Sa Ket,th
+TH-34,Ubon Ratchathani,th
+TH-35,Yasothon,th
+TH-36,Chaiyaphum,th
+TH-37,Amnat Charoen,th
+TH-38,Bueng Kan,th
+TH-39,Nong Bua Lam Phu,th
+TH-40,Khon Kaen,th
+TH-41,Udon Thani,th
+TH-42,Loei,th
+TH-43,Nong Khai,th
+TH-44,Maha Sarakham,th
+TH-45,Roi Et,th
+TH-46,Kalasin,th
+TH-47,Sakon Nakhon,th
+TH-48,Nakhon Phanom,th
+TH-49,Mukdahan,th
+TH-50,Chiang Mai,th
+TH-51,Lamphun,th
+TH-52,Lampang,th
+TH-53,Uttaradit,th
+TH-54,Phrae,th
+TH-55,Nan,th
+TH-56,Phayao,th
+TH-57,Chiang Rai,th
+TH-58,Mae Hong Son,th
+TH-60,Nakhon Sawan,th
+TH-61,Uthai Thani,th
+TH-62,Kamphaeng Phet,th
+TH-63,Tak,th
+TH-64,Sukhothai,th
+TH-65,Phitsanulok,th
+TH-66,Phichit,th
+TH-67,Phetchabun,th
+TH-70,Ratchaburi,th
+TH-71,Kanchanaburi,th
+TH-72,Suphan Buri,th
+TH-73,Nakhon Pathom,th
+TH-74,Samut Sakhon,th
+TH-75,Samut Songkhram,th
+TH-76,Phetchaburi,th
+TH-77,Prachuap Khiri Khan,th
+TH-80,Nakhon Si Thammarat,th
+TH-81,Krabi,th
+TH-82,Phangnga,th
+TH-83,Phuket,th
+TH-84,Surat Thani,th
+TH-85,Ranong,th
+TH-86,Chumphon,th
+TH-90,Songkhla,th
+TH-91,Satun,th
+TH-92,Trang,th
+TH-93,Phatthalung,th
+TH-94,Pattani,th
+TH-95,Yala,th
+TH-96,Narathiwat,th
+TH-S,Phatthaya,th
+TJ-DU,Dushanbe,tg
+TJ-GB,Kŭhistoni Badakhshon,tg
+TJ-KT,Khatlon,tg
+TJ-RA,nohiyahoi tobei jumhurí,tg
+TJ-SU,Sughd,tg
+TL-AL,Aileu,pt
+TL-AN,Ainaro,pt
+TL-BA,Baucau,pt
+TL-BO,Bobonaro,pt
+TL-CO,Cova Lima,pt
+TL-DI,Díli,pt
+TL-ER,Ermera,pt
+TL-LA,Lautein,pt
+TL-LI,Likisá,pt
+TL-MF,Manufahi,pt
+TL-MT,Manatuto,pt
+TL-OE,Oekusi-Ambenu,pt
+TL-VI,Vikeke,pt
+TM-A,Ahal,tk
+TM-B,Balkan,tk
+TM-D,Daşoguz,tk
+TM-L,Lebap,tk
+TM-M,Mary,tk
+TM-S,Aşgabat,tk
+TN-11,Tunis,ar
+TN-12,L'Ariana,ar
+TN-13,Ben Arous,ar
+TN-14,La Manouba,ar
+TN-21,Nabeul,ar
+TN-22,Zaghouan,ar
+TN-23,Bizerte,ar
+TN-31,Béja,ar
+TN-32,Jendouba,ar
+TN-33,Le Kef,ar
+TN-34,Siliana,ar
+TN-41,Kairouan,ar
+TN-42,Kasserine,ar
+TN-43,Sidi Bouzid,ar
+TN-51,Sousse,ar
+TN-52,Monastir,ar
+TN-53,Mahdia,ar
+TN-61,Sfax,ar
+TN-71,Gafsa,ar
+TN-72,Tozeur,ar
+TN-73,Kébili,ar
+TN-81,Gabès,ar
+TN-82,Médenine,ar
+TN-83,Tataouine,ar
+TO-01,'Eua,to
+TO-02,Ha'apai,to
+TO-03,Niuas,to
+TO-04,Tongatapu,to
+TO-05,Vava'u,to
+TR-01,Adana,tr
+TR-02,Adıyaman,tr
+TR-03,Afyonkarahisar,tr
+TR-04,Ağrı,tr
+TR-05,Amasya,tr
+TR-06,Ankara,tr
+TR-07,Antalya,tr
+TR-08,Artvin,tr
+TR-09,Aydın,tr
+TR-10,Balıkesir,tr
+TR-11,Bilecik,tr
+TR-12,Bingöl,tr
+TR-13,Bitlis,tr
+TR-14,Bolu,tr
+TR-15,Burdur,tr
+TR-16,Bursa,tr
+TR-17,Çanakkale,tr
+TR-18,Çankırı,tr
+TR-19,Çorum,tr
+TR-20,Denizli,tr
+TR-21,Diyarbakır,tr
+TR-22,Edirne,tr
+TR-23,Elazığ,tr
+TR-24,Erzincan,tr
+TR-25,Erzurum,tr
+TR-26,Eskişehir,tr
+TR-27,Gaziantep,tr
+TR-28,Giresun,tr
+TR-29,Gümüşhane,tr
+TR-30,Hakkâri,tr
+TR-31,Hatay,tr
+TR-32,Isparta,tr
+TR-33,Mersin,tr
+TR-34,İstanbul,tr
+TR-35,İzmir,tr
+TR-36,Kars,tr
+TR-37,Kastamonu,tr
+TR-38,Kayseri,tr
+TR-39,Kırklareli,tr
+TR-40,Kırşehir,tr
+TR-41,Kocaeli,tr
+TR-42,Konya,tr
+TR-43,Kütahya,tr
+TR-44,Malatya,tr
+TR-45,Manisa,tr
+TR-46,Kahramanmaraş,tr
+TR-47,Mardin,tr
+TR-48,Muğla,tr
+TR-49,Muş,tr
+TR-50,Nevşehir,tr
+TR-51,Niğde,tr
+TR-52,Ordu,tr
+TR-53,Rize,tr
+TR-54,Sakarya,tr
+TR-55,Samsun,tr
+TR-56,Siirt,tr
+TR-57,Sinop,tr
+TR-58,Sivas,tr
+TR-59,Tekirdağ,tr
+TR-60,Tokat,tr
+TR-61,Trabzon,tr
+TR-62,Tunceli,tr
+TR-63,Şanlıurfa,tr
+TR-64,Uşak,tr
+TR-65,Van,tr
+TR-66,Yozgat,tr
+TR-67,Zonguldak,tr
+TR-68,Aksaray,tr
+TR-69,Bayburt,tr
+TR-70,Karaman,tr
+TR-71,Kırıkkale,tr
+TR-72,Batman,tr
+TR-73,Şırnak,tr
+TR-74,Bartın,tr
+TR-75,Ardahan,tr
+TR-76,Iğdır,tr
+TR-77,Yalova,tr
+TR-78,Karabük,tr
+TR-79,Kilis,tr
+TR-80,Osmaniye,tr
+TR-81,Düzce,tr
+TT-ARI,Arima,en
+TT-CHA,Chaguanas,en
+TT-CTT,Couva-Tabaquite-Talparo,en
+TT-DMN,Diego Martin,en
+TT-MRC,Mayaro-Rio Claro,en
+TT-PED,Penal-Debe,en
+TT-POS,Port of Spain,en
+TT-PRT,Princes Town,en
+TT-PTF,Point Fortin,en
+TT-SFO,San Fernando,en
+TT-SGE,Sangre Grande,en
+TT-SIP,Siparia,en
+TT-SJL,San Juan-Laventille,en
+TT-TOB,Tobago,en
+TT-TUP,Tunapuna-Piarco,en
+TV-FUN,Funafuti,tvl
+TV-NIT,Niutao,tvl
+TV-NKF,Nukufetau,tvl
+TV-NKL,Nukulaelae,tvl
+TV-NMA,Nanumea,tvl
+TV-NMG,Nanumaga,tvl
+TV-NUI,Nui,tvl
+TV-VAI,Vaitupu,tvl
+TW-CHA,Changhua,zh
+TW-CYI,Chiayi,zh
+TW-CYQ,Chiayi,zh
+TW-HSQ,Hsinchu,zh
+TW-HSZ,Hsinchu,zh
+TW-HUA,Hualien,zh
+TW-ILA,Yilan,zh
+TW-KEE,Keelung,zh
+TW-KHH,Kaohsiung,zh
+TW-KIN,Kinmen,zh
+TW-LIE,Lienchiang,zh
+TW-MIA,Miaoli,zh
+TW-NAN,Nantou,zh
+TW-NWT,New Taipei,zh
+TW-PEN,Penghu,zh
+TW-PIF,Pingtung,zh
+TW-TAO,Taoyuan,zh
+TW-TNN,Tainan,zh
+TW-TPE,Taipei,zh
+TW-TTT,Taitung,zh
+TW-TXG,Taichung,zh
+TW-YUN,Yunlin,zh
+TZ-01,Arusha,sw
+TZ-02,Dar es Salaam,sw
+TZ-03,Dodoma,sw
+TZ-04,Iringa,sw
+TZ-05,Kagera,sw
+TZ-06,Pemba North,sw
+TZ-07,Zanzibar North,sw
+TZ-08,Kigoma,sw
+TZ-09,Kilimanjaro,sw
+TZ-10,Pemba South,sw
+TZ-11,Zanzibar South,sw
+TZ-12,Lindi,sw
+TZ-13,Mara,sw
+TZ-14,Mbeya,sw
+TZ-15,Zanzibar West,sw
+TZ-16,Morogoro,sw
+TZ-17,Mtwara,sw
+TZ-18,Mwanza,sw
+TZ-19,Coast,sw
+TZ-20,Rukwa,sw
+TZ-21,Ruvuma,sw
+TZ-22,Shinyanga,sw
+TZ-23,Singida,sw
+TZ-24,Tabora,sw
+TZ-25,Tanga,sw
+TZ-26,Manyara,sw
+TZ-27,Geita,sw
+TZ-28,Katavi,sw
+TZ-29,Njombe,sw
+TZ-30,Simiyu,sw
+TZ-31,Songwe,sw
+UA-05,Vinnytska oblast,uk
+UA-07,Volynska oblast,uk
+UA-09,Luhanska oblast,uk
+UA-12,Dnipropetrovska oblast,uk
+UA-14,Donetska oblast,uk
+UA-18,Zhytomyrska oblast,uk
+UA-21,Zakarpatska oblast,uk
+UA-23,Zaporizka oblast,uk
+UA-26,Ivano-Frankivska oblast,uk
+UA-30,Kyiv,uk
+UA-32,Kyivska oblast,uk
+UA-35,Kirovohradska oblast,uk
+UA-40,Sevastopol,uk
+UA-43,Avtonomna Respublika Krym,uk
+UA-46,Lvivska oblast,uk
+UA-48,Mykolaivska oblast,uk
+UA-51,Odeska oblast,uk
+UA-53,Poltavska oblast,uk
+UA-56,Rivnenska oblast,uk
+UA-59,Sumska oblast,uk
+UA-61,Ternopilska oblast,uk
+UA-63,Kharkivska oblast,uk
+UA-65,Khersonska oblast,uk
+UA-68,Khmelnytska oblast,uk
+UA-71,Cherkaska oblast,uk
+UA-74,Chernihivska oblast,uk
+UA-77,Chernivetska oblast,uk
+UG-101,Kalangala,sw
+UG-102,Kampala,sw
+UG-103,Kiboga,sw
+UG-104,Luwero,sw
+UG-105,Masaka,sw
+UG-106,Mpigi,sw
+UG-107,Mubende,sw
+UG-108,Mukono,sw
+UG-109,Nakasongola,sw
+UG-110,Rakai,sw
+UG-111,Sembabule,sw
+UG-112,Kayunga,sw
+UG-113,Wakiso,sw
+UG-114,Lyantonde,sw
+UG-115,Mityana,sw
+UG-116,Nakaseke,sw
+UG-117,Buikwe,sw
+UG-118,Bukomansibi,sw
+UG-119,Butambala,sw
+UG-120,Buvuma,sw
+UG-121,Gomba,sw
+UG-122,Kalungu,sw
+UG-123,Kyankwanzi,sw
+UG-124,Lwengo,sw
+UG-125,Kyotera,sw
+UG-126,Kasanda,sw
+UG-201,Bugiri,sw
+UG-202,Busia,sw
+UG-203,Iganga,sw
+UG-204,Jinja,sw
+UG-205,Kamuli,sw
+UG-206,Kapchorwa,sw
+UG-207,Katakwi,sw
+UG-208,Kumi,sw
+UG-209,Mbale,sw
+UG-210,Pallisa,sw
+UG-211,Soroti,sw
+UG-212,Tororo,sw
+UG-213,Kaberamaido,sw
+UG-214,Mayuge,sw
+UG-215,Sironko,sw
+UG-216,Amuria,sw
+UG-217,Budaka,sw
+UG-218,Bududa,sw
+UG-219,Bukedea,sw
+UG-220,Bukwo,sw
+UG-221,Butaleja,sw
+UG-222,Kaliro,sw
+UG-223,Manafwa,sw
+UG-224,Namutumba,sw
+UG-225,Bulambuli,sw
+UG-226,Buyende,sw
+UG-227,Kibuku,sw
+UG-228,Kween,sw
+UG-229,Luuka,sw
+UG-230,Namayingo,sw
+UG-231,Ngora,sw
+UG-232,Serere,sw
+UG-233,Butebo,sw
+UG-234,Namisindwa,sw
+UG-235,Bugweri,sw
+UG-236,Kapelebyong,sw
+UG-237,Kalaki,sw
+UG-301,Adjumani,sw
+UG-302,Apac,sw
+UG-303,Arua,sw
+UG-304,Gulu,sw
+UG-305,Kitgum,sw
+UG-306,Kotido,sw
+UG-307,Lira,sw
+UG-308,Moroto,sw
+UG-309,Moyo,sw
+UG-310,Nebbi,sw
+UG-311,Nakapiripirit,sw
+UG-312,Pader,sw
+UG-313,Yumbe,sw
+UG-314,Abim,sw
+UG-315,Amolatar,sw
+UG-316,Amuru,sw
+UG-317,Dokolo,sw
+UG-318,Kaabong,sw
+UG-319,Koboko,sw
+UG-320,Maracha,sw
+UG-321,Oyam,sw
+UG-322,Agago,sw
+UG-323,Alebtong,sw
+UG-324,Amudat,sw
+UG-325,Kole,sw
+UG-326,Lamwo,sw
+UG-327,Napak,sw
+UG-328,Nwoya,sw
+UG-329,Otuke,sw
+UG-330,Zombo,sw
+UG-331,Omoro,sw
+UG-332,Pakwach,sw
+UG-333,Kwania,sw
+UG-334,Nabilatuk,sw
+UG-335,Karenga,sw
+UG-336,Madi-Okollo,sw
+UG-337,Obongi,sw
+UG-401,Bundibugyo,sw
+UG-402,Bushenyi,sw
+UG-403,Hoima,sw
+UG-404,Kabale,sw
+UG-405,Kabarole,sw
+UG-406,Kasese,sw
+UG-407,Kibaale,sw
+UG-408,Kisoro,sw
+UG-409,Masindi,sw
+UG-410,Mbarara,sw
+UG-411,Ntungamo,sw
+UG-412,Rukungiri,sw
+UG-413,Kamwenge,sw
+UG-414,Kanungu,sw
+UG-415,Kyenjojo,sw
+UG-416,Buliisa,sw
+UG-417,Ibanda,sw
+UG-418,Isingiro,sw
+UG-419,Kiruhura,sw
+UG-420,Buhweju,sw
+UG-421,Kiryandongo,sw
+UG-422,Kyegegwa,sw
+UG-423,Mitooma,sw
+UG-424,Ntoroko,sw
+UG-425,Rubirizi,sw
+UG-426,Sheema,sw
+UG-427,Kagadi,sw
+UG-428,Kakumiro,sw
+UG-429,Rubanda,sw
+UG-430,Bunyangabu,sw
+UG-431,Rukiga,sw
+UG-432,Kikuube,sw
+UG-433,Kazo,sw
+UG-434,Kitagwenda,sw
+UG-435,Rwampara,sw
+UG-C,Central,sw
+UG-E,Eastern,sw
+UG-N,Northern,sw
+UG-W,Western,sw
+UM-67,Johnston Atoll,en
+UM-71,Midway Islands,en
+UM-76,Navassa Island,en
+UM-79,Wake Island,en
+UM-81,Baker Island,en
+UM-84,Howland Island,en
+UM-86,Jarvis Island,en
+UM-89,Kingman Reef,en
+UM-95,Palmyra Atoll,en
+US-AK,Alaska,en
+US-AL,Alabama,en
+US-AR,Arkansas,en
+US-AS,American Samoa,en
+US-AZ,Arizona,en
+US-CA,California,en
+US-CO,Colorado,en
+US-CT,Connecticut,en
+US-DC,District of Columbia,en
+US-DE,Delaware,en
+US-FL,Florida,en
+US-GA,Georgia,en
+US-GU,Guam,en
+US-HI,Hawaii,en
+US-IA,Iowa,en
+US-ID,Idaho,en
+US-IL,Illinois,en
+US-IN,Indiana,en
+US-KS,Kansas,en
+US-KY,Kentucky,en
+US-LA,Louisiana,en
+US-MA,Massachusetts,en
+US-MD,Maryland,en
+US-ME,Maine,en
+US-MI,Michigan,en
+US-MN,Minnesota,en
+US-MO,Missouri,en
+US-MP,Northern Mariana Islands,en
+US-MS,Mississippi,en
+US-MT,Montana,en
+US-NC,North Carolina,en
+US-ND,North Dakota,en
+US-NE,Nebraska,en
+US-NH,New Hampshire,en
+US-NJ,New Jersey,en
+US-NM,New Mexico,en
+US-NV,Nevada,en
+US-NY,New York,en
+US-OH,Ohio,en
+US-OK,Oklahoma,en
+US-OR,Oregon,en
+US-PA,Pennsylvania,en
+US-PR,Puerto Rico,es
+US-RI,Rhode Island,en
+US-SC,South Carolina,en
+US-SD,South Dakota,en
+US-TN,Tennessee,en
+US-TX,Texas,en
+US-UM,United States Minor Outlying Islands,en
+US-UT,Utah,en
+US-VA,Virginia,en
+US-VI,"Virgin Islands, U.S.",en
+US-VT,Vermont,en
+US-WA,Washington,en
+US-WI,Wisconsin,en
+US-WV,West Virginia,en
+US-WY,Wyoming,en
+UY-AR,Artigas,es
+UY-CA,Canelones,es
+UY-CL,Cerro Largo,es
+UY-CO,Colonia,es
+UY-DU,Durazno,es
+UY-FD,Florida,es
+UY-FS,Flores,es
+UY-LA,Lavalleja,es
+UY-MA,Maldonado,es
+UY-MO,Montevideo,es
+UY-PA,Paysandú,es
+UY-RN,Río Negro,es
+UY-RO,Rocha,es
+UY-RV,Rivera,es
+UY-SA,Salto,es
+UY-SJ,San José,es
+UY-SO,Soriano,es
+UY-TA,Tacuarembó,es
+UY-TT,Treinta y Tres,es
+UZ-AN,Andijon,uz
+UZ-BU,Buxoro,uz
+UZ-FA,Farg‘ona,uz
+UZ-JI,Jizzax,uz
+UZ-NG,Namangan,uz
+UZ-NW,Navoiy,uz
+UZ-QA,Qashqadaryo,uz
+UZ-QR,Qoraqalpog‘iston Respublikasi,uz
+UZ-SA,Samarqand,uz
+UZ-SI,Sirdaryo,uz
+UZ-SU,Surxondaryo,uz
+UZ-TK,Toshkent,uz
+UZ-TO,Toshkent,uz
+UZ-XO,Xorazm,uz
+VC-01,Charlotte,en
+VC-02,Saint Andrew,en
+VC-03,Saint David,en
+VC-04,Saint George,en
+VC-05,Saint Patrick,en
+VC-06,Grenadines,en
+VE-A,Distrito Capital,es
+VE-B,Anzoátegui,es
+VE-C,Apure,es
+VE-D,Aragua,es
+VE-E,Barinas,es
+VE-F,Bolívar,es
+VE-G,Carabobo,es
+VE-H,Cojedes,es
+VE-I,Falcón,es
+VE-J,Guárico,es
+VE-K,Lara,es
+VE-L,Mérida,es
+VE-M,Miranda,es
+VE-N,Monagas,es
+VE-O,Nueva Esparta,es
+VE-P,Portuguesa,es
+VE-R,Sucre,es
+VE-S,Táchira,es
+VE-T,Trujillo,es
+VE-U,Yaracuy,es
+VE-V,Zulia,es
+VE-W,Dependencias Federales,es
+VE-X,La Guaira,es
+VE-Y,Delta Amacuro,es
+VE-Z,Amazonas,es
+VN-01,Lai Châu,vi
+VN-02,Lào Cai,vi
+VN-03,Hà Giang,vi
+VN-04,Cao Bằng,vi
+VN-05,Sơn La,vi
+VN-06,Yên Bái,vi
+VN-07,Tuyên Quang,vi
+VN-09,Lạng Sơn,vi
+VN-13,Quảng Ninh,vi
+VN-14,Hòa Bình,vi
+VN-18,Ninh Bình,vi
+VN-20,Thái Bình,vi
+VN-21,Thanh Hóa,vi
+VN-22,Nghệ An,vi
+VN-23,Hà Tĩnh,vi
+VN-24,Quảng Bình,vi
+VN-25,Quảng Trị,vi
+VN-26,Thừa Thiên-Huế,vi
+VN-27,Quảng Nam,vi
+VN-28,Kon Tum,vi
+VN-29,Quảng Ngãi,vi
+VN-30,Gia Lai,vi
+VN-31,Bình Định,vi
+VN-32,Phú Yên,vi
+VN-33,Đắk Lắk,vi
+VN-34,Khánh Hòa,vi
+VN-35,Lâm Đồng,vi
+VN-36,Ninh Thuận,vi
+VN-37,Tây Ninh,vi
+VN-39,Đồng Nai,vi
+VN-40,Bình Thuận,vi
+VN-41,Long An,vi
+VN-43,Bà Rịa - Vũng Tàu,vi
+VN-44,An Giang,vi
+VN-45,Đồng Tháp,vi
+VN-46,Tiền Giang,vi
+VN-47,Kiến Giang,vi
+VN-49,Vĩnh Long,vi
+VN-50,Bến Tre,vi
+VN-51,Trà Vinh,vi
+VN-52,Sóc Trăng,vi
+VN-53,Bắc Kạn,vi
+VN-54,Bắc Giang,vi
+VN-55,Bạc Liêu,vi
+VN-56,Bắc Ninh,vi
+VN-57,Bình Dương,vi
+VN-58,Bình Phước,vi
+VN-59,Cà Mau,vi
+VN-61,Hải Dương,vi
+VN-63,Hà Nam,vi
+VN-66,Hưng Yên,vi
+VN-67,Nam Định,vi
+VN-68,Phú Thọ,vi
+VN-69,Thái Nguyên,vi
+VN-70,Vĩnh Phúc,vi
+VN-71,Điện Biên,vi
+VN-72,Đắk Nông,vi
+VN-73,Hậu Giang,vi
+VN-CT,Cần Thơ,vi
+VN-DN,Đà Nẵng,vi
+VN-HN,Hà Nội,vi
+VN-HP,Hải Phòng,vi
+VN-SG,Hồ Chí Minh,vi
+VU-MAP,Malampa,bi
+VU-PAM,Pénama,bi
+VU-SAM,Sanma,bi
+VU-SEE,Shéfa,bi
+VU-TAE,Taféa,bi
+VU-TOB,Torba,bi
+WF-AL,Alo,fr
+WF-SG,Sigave,fr
+WF-UV,Uvea,fr
+WS-AA,A'ana,sm
+WS-AL,Aiga-i-le-Tai,sm
+WS-AT,Atua,sm
+WS-FA,Fa'asaleleaga,sm
+WS-GE,Gaga'emauga,sm
+WS-GI,Gagaifomauga,sm
+WS-PA,Palauli,sm
+WS-SA,Satupa'itea,sm
+WS-TU,Tuamasaga,sm
+WS-VF,Va'a-o-Fonoti,sm
+WS-VS,Vaisigano,sm
+YE-AB,Abyan,ar
+YE-AD,‘Adan,ar
+YE-AM,‘Amrān,ar
+YE-BA,Al Bayḑā’,ar
+YE-DA,Aḑ Ḑāli‘,ar
+YE-DH,Dhamār,ar
+YE-HD,Ḩaḑramawt,ar
+YE-HJ,Ḩajjah,ar
+YE-HU,Al Ḩudaydah,ar
+YE-IB,Ibb,ar
+YE-JA,Al Jawf,ar
+YE-LA,Laḩij,ar
+YE-MA,Ma’rib,ar
+YE-MR,Al Mahrah,ar
+YE-MW,Al Maḩwīt,ar
+YE-RA,Raymah,ar
+YE-SA,Amānat al ‘Āşimah [city],ar
+YE-SD,Şāʻdah,ar
+YE-SH,Shabwah,ar
+YE-SN,Şanʻā’,ar
+YE-SU,Arkhabīl Suquţrá,ar
+YE-TA,Tāʻizz,ar
+ZA-EC,Eastern Cape,en
+ZA-FS,Free State,en
+ZA-GP,Gauteng,en
+ZA-KZN,Kwazulu-Natal,en
+ZA-LP,Limpopo,en
+ZA-MP,Mpumalanga,en
+ZA-NC,Northern Cape,en
+ZA-NW,North-West,en
+ZA-WC,Western Cape,en
+ZM-01,Western,en
+ZM-02,Central,en
+ZM-03,Eastern,en
+ZM-04,Luapula,en
+ZM-05,Northern,en
+ZM-06,North-Western,en
+ZM-07,Southern,en
+ZM-08,Copperbelt,en
+ZM-09,Lusaka,en
+ZM-10,Muchinga,en
+ZW-BU,Bulawayo,sn
+ZW-HA,Harare,sn
+ZW-MA,Manicaland,sn
+ZW-MC,Mashonaland Central,sn
+ZW-ME,Mashonaland East,sn
+ZW-MI,Midlands,sn
+ZW-MN,Matabeleland North,sn
+ZW-MS,Matabeleland South,sn
+ZW-MV,Masvingo,sn
+ZW-MW,Mashonaland West,sn

@@ -233,8 +233,9 @@ resolve_day <- function(day, country, cache, inventory) {
   if (is.null(inventory)) {
     inventory <- build_inventory(day, country, cache)
   } else {
-    stopifnot(identical(inventory$day, as.Date(day)),
-              identical(inventory$country, country))
+    check_gkg_country(country)
+    if (!identical(inventory$day, gkg_date(day)) || !identical(inventory$country, country))
+      stop("The inventory date and country must match the requested day and country.")
   }
   inventory
 }

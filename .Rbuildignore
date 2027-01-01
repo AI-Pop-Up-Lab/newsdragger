@@ -8,3 +8,5 @@
 ^vignettes/.*_files$
 ^data-raw$
 ^local-results$
+^wikipedia_event_page_urls[.]txt$
+^evaluation$

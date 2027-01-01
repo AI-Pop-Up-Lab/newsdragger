@@ -1,3 +1,13 @@
+# Both new downloads and reused inventories accept the same UTC day input.
+gkg_date <- function(day) {
+  stopifnot(length(day) == 1L, !is.na(day),
+            inherits(day, "Date") ||
+              (is.character(day) && grepl("^\\d{4}-\\d{2}-\\d{2}$", day)))
+  date <- as.Date(day, format = "%Y-%m-%d")
+  if (is.na(date) || !is.finite(date)) stop("day must be a valid calendar date in YYYY-MM-DD format.")
+  date
+}
+
 #' List the expected quarter-hour archives for one UTC day
 #'
 #' @param day One Date or a string in YYYY-MM-DD format.
@@ -7,14 +17,19 @@
 #' head(archive_urls("2026-08-26"))
 #' @export
 archive_urls <- function(day) {
-  stopifnot(length(day) == 1L, !is.na(day),
-            inherits(day, "Date") ||
-              (is.character(day) && grepl("^\\d{4}-\\d{2}-\\d{2}$", day)))
-  stamp <- format(as.Date(day), "%Y%m%d")
+  date <- gkg_date(day)
+  stamp <- format(date, "%Y%m%d")
   # Count from midnight in minutes. This avoids local daylight-saving shifts.
   minutes <- seq(0, 1439, 15)
   sprintf("https://data.gdeltproject.org/gdeltv2/%s%02d%02d00.gkg.csv.zip",
           stamp, minutes %/% 60, minutes %% 60)
+}
+
+# Validate before a network request as well as when reading a local archive.
+check_gkg_country <- function(country) {
+  if (!is.null(country) && !(is.character(country) && length(country) == 1L &&
+                             !is.na(country) && grepl("^[A-Z]{2}$", country)))
+    stop("Use two uppercase GDELT country letters, or NULL for all locations.")
 }
 
 #' Read one standard Global Knowledge Graph archive
@@ -30,8 +45,7 @@ archive_urls <- function(day) {
 #'   Keeps repeated URLs. Skips malformed rows and non-web identifiers.
 #' @export
 read_gkg <- function(path, country = "US") {
-  stopifnot(is.null(country) || (is.character(country) && length(country) == 1L &&
-                                  grepl("^[A-Z]{2}$", country)))
+  check_gkg_country(country)
   archive_id <- substr(basename(path), 1, 14)
   member <- utils::unzip(path, list = TRUE)
   stopifnot(grepl("^[0-9]{14}$", archive_id), nrow(member) == 1L, member$Length > 0)
@@ -77,6 +91,7 @@ read_gkg <- function(path, country = "US") {
 #'   Missing downloads or unreadable archives stop the run.
 #' @export
 build_inventory <- function(day, country = "US", cache = tempdir()) {
+  check_gkg_country(country)
   urls <- archive_urls(day)
   dir.create(cache, recursive = TRUE, showWarnings = FALSE)
   chunks <- vector("list", length(urls))

@@ -1,10 +1,10 @@
 # Use the installed version so the citation follows package updates.
 bibentry(
   bibtype = "Manual",
-  key = "cerina_jonaitis_2026_newsdragger",
+  key = "cerina_jonaitis_2027_newsdragger",
   title = "{NewsDragger}",
   author = c(person("Roberto", "Cerina"), person("Danielius", "Jonaitis")),
-  year = "2026",
+  year = "2027",
   note = paste("R package version", meta$Version),
   url = "https://github.com/AI-Pop-Up-Lab/newsdragger"
 )

@@ -427,7 +427,7 @@ reader’s remaining draws use the other available publishers.
 The saved responses render without new requests. Set
 `params = list(live = TRUE)` to repeat the extraction.
 
-To regenerate this page from the repository root with newsdragger 0.4.2,
+To regenerate this page from the repository root with newsdragger 0.5.0,
 knitr, rmarkdown and Pandoc installed, run
 `rmarkdown::render("vignettes/sample.Rmd", "github_document")`. Live
 mode will request the 11 selected pages using the packaged inventory.

@@ -9,7 +9,8 @@ publishers <- function(inventory, query = "") {
   stopifnot(is.character(query), length(query) == 1L, !is.na(query))
   counts <- sort(table(inventory$articles$publisher), decreasing = TRUE)
   # Search loosely here, but require exact domains when sampling.
-  domains <- names(counts)
+  # Preserve both output columns even when no article matched the country.
+  domains <- as.character(names(counts))
   keys <- gsub("[^a-z0-9]", "", tolower(domains))
   needle <- gsub("[^a-z0-9]", "", tolower(query))
   keep <- if (needle == "") rep(TRUE, length(keys)) else grepl(needle, keys, fixed = TRUE)
@@ -42,7 +43,8 @@ candidates <- function(inventory, diet) {
 align_weights <- function(weights, keys) {
   if (is.null(weights)) return(rep(1, length(keys)))
   # Name lookup prevents a sorted spreadsheet from silently changing scores.
-  if (!is.numeric(weights) || anyDuplicated(names(weights)) ||
+  if (!is.numeric(weights) || !is.null(dim(weights)) || is.null(names(weights)) ||
+      anyNA(names(weights)) || anyDuplicated(names(weights)) ||
       !all(keys %in% names(weights)) || any(!is.finite(weights)) || any(weights < 0))
     stop("Supply one finite nonnegative weight for every eligible key.")
   unname(weights[keys])
